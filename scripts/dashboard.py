@@ -235,7 +235,7 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
 .fbody{color:#b8c2cc;font-size:13px}
 </style></head><body>
 
-<h1>Paper Trade — Clea</h1>
+<h1>Paper Trade — Clea <a href="./chart.html" style="float:right;font-size:12px;font-weight:400;color:#2962ff;text-decoration:none;border:1px solid #2a2e39;border-radius:6px;padding:3px 9px">Chart realtime &rarr;</a></h1>
 <div class="sub">Diperbarui %(now)s WIB · sumber: ledger v2 (sinyal scanner 1H)</div>
 
 <div class="card">
