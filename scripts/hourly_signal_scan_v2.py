@@ -559,5 +559,16 @@ def main():
     out += ["", "Sumber: CoinGecko top 250 + BingX perpetual swap 1H (geometri tunggal 1H). DYOR."]
     print('\n'.join(out))
 
+    # Publish the dashboard immediately after a scan, not only on the paper tick.
+    # The scan is the moment the feed changes; waiting for the :06 tick means the
+    # published page can describe a scan that has already been superseded.
+    _dash = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dashboard.py')
+    if os.path.exists(_dash):
+        try:
+            import subprocess
+            subprocess.run(['/usr/bin/python3', _dash], capture_output=True, timeout=120, check=False)
+        except Exception as e:
+            print("(dashboard gagal: %s)" % e, file=sys.stderr)
+
 if __name__=='__main__':
     main()
