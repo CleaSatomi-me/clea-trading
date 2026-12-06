@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Mirror the live trading scripts into the private repo and push.
+#
+# The machine is the source of truth; the repo is a backup plus history.
+# Run manually or from cron. Never touches ledger state, .env, or wallets —
+# .gitignore keeps those out, and this script only copies the five code files
+# plus the analysis notes.
+#
+# Usage: ~/.hermes/scripts/sync_repo.sh ["custom commit message"]
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+SRC="$HOME/.hermes/scripts"
+DATA="$HOME/.hermes/cache/paper"
+REPO="$HOME/repos/clea-trading"
+MSG="${1:-sync: mirror live scripts}"
+
+[ -d "$REPO/.git" ] || { echo "repo tidak ada di $REPO"; exit 1; }
+cd "$REPO"
+
+FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh)
+changed=0
+for f in "${FILES[@]}"; do
+    if ! cmp -s "$SRC/$f" "scripts/$f"; then
+        cp "$SRC/$f" "scripts/$f"
+        changed=1
+    fi
+done
+for m in ANALISIS_zona_volume.md EVAL_v2_temuan_terbuka.md; do
+    [ -f "$DATA/$m" ] || continue
+    if ! cmp -s "$DATA/$m" "data/$m"; then
+        cp "$DATA/$m" "data/$m"
+        changed=1
+    fi
+done
+
+# Guard: refuse to push if anything sensitive slipped in.
+if git add -A && git diff --cached --name-only | grep -qiE '(^|/)\.env|secret|ledger.*\.json|\.xlsx$|\.key$|\.pem$'; then
+    echo "DITOLAK: file sensitif terdeteksi di staging — push dibatalkan" >&2
+    git reset -q
+    exit 2
+fi
+
+if git diff --cached --quiet; then
+    echo "tidak ada perubahan"
+    exit 0
+fi
+
+git commit -q -m "$MSG"
+git push -q origin HEAD
+echo "pushed: $(git log --oneline -1)"
