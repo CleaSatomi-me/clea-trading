@@ -87,3 +87,12 @@ if os.path.exists(_dash):
                        capture_output=True, timeout=120, check=False)
     except Exception:
         pass
+
+# 7. rebuild the chart page so its symbol buttons follow the open positions
+_chart = os.path.expanduser("~/.hermes/scripts/chart_tv.py")
+if os.path.exists(_chart):
+    try:
+        subprocess.run(["/usr/bin/python3", _chart],
+                       capture_output=True, timeout=120, check=False)
+    except Exception:
+        pass
