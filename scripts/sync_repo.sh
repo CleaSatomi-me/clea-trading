@@ -18,7 +18,7 @@ MSG="${1:-sync: mirror live scripts}"
 [ -d "$REPO/.git" ] || { echo "repo tidak ada di $REPO"; exit 1; }
 cd "$REPO"
 
-FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py)
+FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py prices.py)
 changed=0
 for f in "${FILES[@]}"; do
     if ! cmp -s "$SRC/$f" "scripts/$f"; then
@@ -36,6 +36,11 @@ if [ -f "$DATA/dashboard.html" ] && ! cmp -s "$DATA/dashboard.html" "docs/index.
 fi
 if [ -f "$HOME/.hermes/cache/chart.html" ] && ! cmp -s "$HOME/.hermes/cache/chart.html" "docs/chart.html"; then
     cp "$HOME/.hermes/cache/chart.html" "docs/chart.html"
+    changed=1
+fi
+# live mark prices: same-origin JSON the dashboard polls (BingX blocks CORS)
+if [ -f "$DATA/prices.json" ] && ! cmp -s "$DATA/prices.json" "docs/prices.json"; then
+    cp "$DATA/prices.json" "docs/prices.json"
     changed=1
 fi
 for m in ANALISIS_zona_volume.md EVAL_v2_temuan_terbuka.md; do

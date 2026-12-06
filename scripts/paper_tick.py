@@ -69,6 +69,16 @@ if lines:
     lines.append(f"💰 {pt.fmt(eq)} USD ({tot:+.2f}%{extra})".replace(".", ","))
     print("\n".join(lines))
 
+# 4b. post-mortem every stop that just closed -- the user asked for this to be
+#     automatic, not a manual note: "setiap entri yang terkena stop loss kamu
+#     langsung evaluasi". Appends to findings.json, which the dashboard renders.
+try:
+    import postmortem
+    for _pm in postmortem.run(d, limit=6):
+        lines.append("🔍 %s" % _pm["title"])
+except Exception as e:
+    lines.append(f"⚠️ postmortem: {e}")
+
 # 5. refresh the single xlsx ledger (overwrite, never accumulate files)
 import subprocess
 _xlsx = os.path.expanduser("~/.hermes/scripts/export_xlsx.py")

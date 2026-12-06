@@ -135,11 +135,14 @@ def main():
         st = "Menunggu"
         if legs:
             st = "%d leg terealisasi" % len(legs)
+        _s = esc(p.get("symbol", ""))
         open_rows.append(
-            '<tr><td class="sym">%s</td><td class="%s">%s</td>'
-            '<td>%s</td><td>%s</td><td>%s</td><td>%s</td>'
-            '<td class="%s">%s</td><td>%s</td></tr>' % (
-                esc(p.get("symbol", "")),
+            '<tr data-sym="%s"><td class="sym">%s</td><td class="%s">%s</td>'
+            '<td>%s</td><td>%s</td><td>%s</td>'
+            '<td class="live" data-f="last">-</td>'
+            '<td class="live" data-f="r">-</td>'
+            '<td>%s</td><td class="%s">%s</td><td>%s</td></tr>' % (
+                _s, _s,
                 "long" if p.get("side") == "long" else "short",
                 "LONG" if p.get("side") == "long" else "SHORT",
                 fmt_px(p.get("entry", 0)), fmt_px(p.get("sl", 0)),
@@ -236,7 +239,7 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
 </style></head><body>
 
 <h1>Paper Trade — Clea <a href="./chart.html" style="float:right;font-size:12px;font-weight:400;color:#2962ff;text-decoration:none;border:1px solid #2a2e39;border-radius:6px;padding:3px 9px">Chart realtime &rarr;</a></h1>
-<div class="sub">Diperbarui %(now)s WIB · sumber: ledger v2 (sinyal scanner 1H)</div>
+<div class="sub">Diperbarui %(now)s WIB · sumber: ledger v2 (sinyal scanner 1H)<br>Harga live: <span id="livestamp">memuat…</span> · auto-refresh 60 detik</div>
 
 <div class="card">
   <div class="k dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Equity</div>
@@ -270,7 +273,7 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
   <h2>Posisi terbuka (%(no)d)</h2>
   <table>
     <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
-        <th>Buka</th><th>Locked</th><th>Status</th></tr>
+        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr>
     %(openrows)s
   </table>
 </div>
@@ -299,6 +302,44 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
   </div>
 </div>
 
+<script>
+// Live mark prices. prices.json is written on the same host by prices.py,
+// so this is a same-origin read -- no CORS, no third-party proxy. BingX does
+// not send Access-Control-Allow-Origin, so the browser cannot call it directly.
+(function(){
+  function fmt(v){
+    if (v === null || v === undefined || isNaN(v)) return '-';
+    var a = Math.abs(v);
+    var d = a >= 1000 ? 2 : a >= 100 ? 3 : a >= 1 ? 4 : a >= 0.01 ? 5 : 8;
+    return v.toFixed(d).replace('.', ',');
+  }
+  function paint(){
+    fetch('./prices.json?t=' + Date.now(), {cache: 'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (!j) return;
+        var stamp = document.getElementById('livestamp');
+        if (stamp) stamp.textContent = j.updated;
+        var rows = document.querySelectorAll('tr[data-sym]');
+        for (var i = 0; i < rows.length; i++) {
+          var sym = rows[i].getAttribute('data-sym');
+          var p = (j.prices || {})[sym];
+          if (!p) continue;
+          var cLast = rows[i].querySelector('[data-f="last"]');
+          var cR = rows[i].querySelector('[data-f="r"]');
+          if (cLast) cLast.textContent = fmt(p.last);
+          if (cR) {
+            cR.textContent = (p.r >= 0 ? '+' : '') + p.r.toFixed(2).replace('.', ',') + 'R';
+            cR.className = 'live ' + (p.r >= 0 ? 'pos' : 'neg');
+          }
+        }
+      })
+      .catch(function(){});
+  }
+  paint();
+  setInterval(paint, 60000);
+})();
+</script>
 </body></html>
 """ % dict(
         now=datetime.datetime.now(WIB).strftime("%d-%m-%Y %H:%M"),
@@ -308,7 +349,7 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
         n=S["n"], r="%+.2fR" % S["r"], rc2="pos" if S["r"] >= 0 else "neg",
         win=S["win"], aw="%+.2fR" % S["avgw"], al="%+.2fR" % S["avgl"],
         pf=S["pf"], no=len(opens), nh=So["n"],
-        openrows="".join(open_rows) or '<tr><td colspan="8" class="dim">tidak ada</td></tr>',
+        openrows="".join(open_rows) or '<tr><td colspan="10" class="dim">tidak ada</td></tr>',
         closedrows="".join(closed_rows) or '<tr><td colspan="7" class="dim">tidak ada</td></tr>',
         fgen=esc(fgen), nsig=len(fsig), npairs=feed.get("n_pairs", 0),
         sigrows="".join(sig_rows) or '<tr><td colspan="6" class="dim">tidak ada yang lolos</td></tr>',

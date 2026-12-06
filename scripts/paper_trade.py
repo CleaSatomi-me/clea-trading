@@ -410,6 +410,15 @@ def open_from_feed(d, max_open=6):
     return opened, None
 
 
+def wib_stamp(ts):
+    """Epoch seconds -> 'dd-mm-yyyy HH:MM' in WIB, for report labels."""
+    if not ts:
+        return "-"
+    return datetime.fromtimestamp(
+        int(ts), timezone(timedelta(hours=7))
+    ).strftime("%d-%m-%Y %H:%M")
+
+
 def fmt(x):
     """Indonesian style: thousands '.', decimal ','."""
     return f"{x:,.2f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
