@@ -29,6 +29,7 @@ a{color:var(--acc);text-decoration:none}
   <nav id="nav"></nav>
   <div class="meta">
     BingX perpetual &middot; data live TradingView<br>
+    EMA 7/21/50 &middot; warna ubah via menu indikator<br>
     <a href="./index.html">&larr; dashboard</a>
   </div>
 </header>
@@ -60,6 +61,16 @@ function mount(sym) {
     withdateranges: true,
     details: false,
     disabled_features: ['use_localstorage_for_settings'],
+    // EMA 7/21/50 -- the same triplet hourly_signal_scan_v2.py uses for bias
+    // (ema(C,7), ema(C,21), ema(C,50)). inputs:{length} is the only working
+    // override in the free tv.js widget; colour overrides are ignored, so all
+    // three draw in the default blue. Change colour per line via the indicator
+    // settings in the widget itself.
+    studies: [
+      {id: 'MAExp@tv-basicstudies', inputs: {length: 7}},
+      {id: 'MAExp@tv-basicstudies', inputs: {length: 21}},
+      {id: 'MAExp@tv-basicstudies', inputs: {length: 50}},
+    ],
   });
   document.querySelectorAll('#nav button').forEach(b =>
     b.classList.toggle('on', b.dataset.sym === sym));
