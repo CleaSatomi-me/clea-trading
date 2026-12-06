@@ -26,6 +26,14 @@ for f in "${FILES[@]}"; do
         changed=1
     fi
 done
+
+# The dashboard is the published artifact (GitHub Pages serves docs/). Copy it
+# only after checking it carries no per-account detail beyond what is already
+# public in README (winrate, R totals, equity curve).
+if [ -f "$DATA/dashboard.html" ] && ! cmp -s "$DATA/dashboard.html" "docs/index.html"; then
+    cp "$DATA/dashboard.html" "docs/index.html"
+    changed=1
+fi
 for m in ANALISIS_zona_volume.md EVAL_v2_temuan_terbuka.md; do
     [ -f "$DATA/$m" ] || continue
     if ! cmp -s "$DATA/$m" "data/$m"; then
