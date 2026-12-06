@@ -179,6 +179,18 @@ def main():
     rej_txt = ", ".join("%s %d" % (k, v) for k, v in
                         sorted(rej.items(), key=lambda kv: -kv[1])) or "tidak ada"
 
+    # ---- findings panel
+    finds = load(os.path.join(CACHE, "findings.json"), []) or []
+    find_cards = []
+    for f in finds[:8]:
+        tag = f.get("tag", "")
+        find_cards.append(
+            '<div class="finding"><div class="fh"><span class="ftag">%s</span>'
+            '<span class="fdate">%s</span></div>'
+            '<div class="ftitle">%s</div><div class="fbody">%s</div></div>' % (
+                esc(tag), esc(f.get("date", "")), esc(f.get("title", "")),
+                esc(f.get("body", ""))))
+
     html = """<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -213,6 +225,14 @@ margin:0 0 10px;font-weight:600}
 .warn{background:#2d1b00;border-color:#5c3d00;color:#ffb454;font-size:12.5px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
 border:1px solid var(--line);color:var(--dim);margin-right:6px}
+.finding{border-left:2px solid var(--acc);padding:10px 0 10px 12px;margin-bottom:10px}
+.finding:last-child{margin-bottom:0}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ftag{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
+color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
+.fdate{font-size:11px;color:var(--dim)}
+.ftitle{font-weight:600;font-size:14px;margin-bottom:3px}
+.fbody{color:#b8c2cc;font-size:13px}
 </style></head><body>
 
 <h1>Paper Trade — Clea</h1>
@@ -239,6 +259,11 @@ border:1px solid var(--line);color:var(--dim);margin-right:6px}
 <div class="card warn" style="margin-top:12px">
   <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan
   rekomendasi. Trade v2 masih berkorelasi (satu scan = satu batch searah).
+</div>
+
+<div class="card">
+  <h2>Temuan & hipotesis</h2>
+  %(findcards)s
 </div>
 
 <div class="card">
@@ -288,6 +313,7 @@ border:1px solid var(--line);color:var(--dim);margin-right:6px}
         fgen=esc(fgen), nsig=len(fsig), npairs=feed.get("n_pairs", 0),
         sigrows="".join(sig_rows) or '<tr><td colspan="6" class="dim">tidak ada yang lolos</td></tr>',
         rej=esc(rej_txt),
+        findcards="".join(find_cards) or '<div class="dim">belum ada temuan</div>',
     )
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

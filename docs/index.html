@@ -32,10 +32,18 @@ margin:0 0 10px;font-weight:600}
 .warn{background:#2d1b00;border-color:#5c3d00;color:#ffb454;font-size:12.5px}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
 border:1px solid var(--line);color:var(--dim);margin-right:6px}
+.finding{border-left:2px solid var(--acc);padding:10px 0 10px 12px;margin-bottom:10px}
+.finding:last-child{margin-bottom:0}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ftag{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
+color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
+.fdate{font-size:11px;color:var(--dim)}
+.ftitle{font-weight:600;font-size:14px;margin-bottom:3px}
+.fbody{color:#b8c2cc;font-size:13px}
 </style></head><body>
 
 <h1>Paper Trade — Clea</h1>
-<div class="sub">Diperbarui 06-12-2026 23:12 WIB · sumber: ledger v2 (sinyal scanner 1H)</div>
+<div class="sub">Diperbarui 06-12-2026 23:17 WIB · sumber: ledger v2 (sinyal scanner 1H)</div>
 
 <div class="card">
   <div class="k dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Equity</div>
@@ -58,6 +66,11 @@ border:1px solid var(--line);color:var(--dim);margin-right:6px}
 <div class="card warn" style="margin-top:12px">
   <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan
   rekomendasi. Trade v2 masih berkorelasi (satu scan = satu batch searah).
+</div>
+
+<div class="card">
+  <h2>Temuan & hipotesis</h2>
+  <div class="finding"><div class="fh"><span class="ftag">zona</span><span class="fdate">2026-12-06 21:40</span></div><div class="ftitle">Zona entri duduk di volume tipis</div><div class="fbody">Profil volume 200 bar / 40 bucket: median ratio share/base = 0,43x, artinya zona menampung volume &lt; separuh kepadatan merata. Penyebabnya terukur: volume_zones() hanya dipakai menggeser STOP (baris 301/344), tidak pernah dipakai membentuk entry.</div></div><div class="finding"><div class="fh"><span class="ftag">target</span><span class="fdate">2026-12-06 21:40</span></div><div class="ftitle">Target di luar jangkauan median</div><div class="fbody">MFE p50 0,48R (p75 2,06R), sementara TP1 dipasang di 1,92R. Hanya 8 dari 24 trade yang pernah menyentuh 1,9R. Bukan pasar yang pelit — target dipasang untuk sepertiga terbaik.</div></div><div class="finding"><div class="fh"><span class="ftag">stop</span><span class="fdate">2026-12-06 21:40</span></div><div class="ftitle">Stop tidak terlalu rapat</div><div class="fbody">Dari 23 trade yang kena SL, hanya 4 (17%) yang setelah kena stop harga balik &gt;=1R ke arah kita. Kalau stop terlalu sempit angka ini akan tinggi. Mayoritas SL = tesis salah, bukan kena sweep.</div></div><div class="finding"><div class="fh"><span class="ftag">geometri</span><span class="fdate">2026-12-06 23:00</span></div><div class="ftitle">Menang lebih kecil daripada kalah</div><div class="fbody">24 trade v2 tertutup: winrate 29%, avg win +1,09R vs avg loss -1,15R, total -11,95R. Payoff di bawah 1:1 dengan winrate 29% tidak bisa ditolong keberuntungan — aritmetikanya harus berubah.</div></div><div class="finding"><div class="fh"><span class="ftag">bug</span><span class="fdate">2026-12-06 23:12</span></div><div class="ftitle">Label tampilan bukan kontrak</div><div class="fbody">780 dari 922 kontrak hidup BingX punya displayName != symbol (TRUMP-&gt;TRUMPSOL, GRAM-&gt;GRAMTON, MON-&gt;MONAD, LIT-&gt;LIGHTER). Dua label dipakai dua kontrak sekaligus: MASK dan ONE — keduanya sekarang ditolak sebagai ambigu, bukan ditebak urutan dict.</div></div><div class="finding"><div class="fh"><span class="ftag">terbuka</span><span class="fdate">2026-12-06 23:12</span></div><div class="ftitle">Cap 6 posisi per scan belum diuji</div><div class="fbody">Kalau satu scan menghasilkan &gt;6 sinyal, sisanya tidak dibuka. Belum diukur apakah cap ini memotong setup terbaik atau justru menyelamatkan dari eksposur berlebih.</div></div>
 </div>
 
 <div class="card">
