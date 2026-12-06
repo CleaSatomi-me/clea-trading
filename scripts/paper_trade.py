@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""Clea paper-trading ledger.
+
+Every signal Clea publishes gets recorded here and settled against live BingX
+klines. No real money, no exchange keys — just an honest scoreboard.
+
+Commands:
+  scan  [--auto-open]   scan pairs for BOS+EMA setups, optionally open them
+  open  --symbol --side --entry --sl --tp1 --tp2 --tp3
+  update                settle open positions against live klines
+  status                print ledger summary
+"""
+import argparse, json, os, sys, time, urllib.request
+from datetime import datetime, timezone, timedelta
+
+WIB = timezone(timedelta(hours=7))
+BASE = "https://open-api.bingx.com/openApi/swap/v3/quote/klines"
+TICKER = "https://open-api.bingx.com/openApi/swap/v2/quote/ticker"
+LEDGER = os.path.expanduser("~/.hermes/cache/paper/ledger.json")
+
+FEE_SIDE = 0.0005      # BingX perp taker, 5 bps per side
+
+# Slippage: every fill is assumed WORSE than the level by this much ATR.
+# Settling at the exact level (the old behaviour) makes the scoreboard
+# systematically optimistic -- a stop is never filled at the stop price in a
+# real market. Stops slip further than targets (they are market orders hit
+# during a fast move), so they get the larger number.
+SLIP_ENTRY_ATR  = 0.02
+SLIP_STOP_ATR   = 0.05
+SLIP_TARGET_ATR = 0.02
+
+PUB = os.path.expanduser("~/.hermes/cache/charts/signals_latest.json")
+RISK_PCT = 1.0         # % of equity risked per trade
+START_EQUITY = 10_000.0
+TP_SPLIT = (0.4, 0.3, 0.3)   # TP1 / TP2 / TP3 partial fills
+DEFAULT_PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT"]
+
+
+# ---------- data ----------
+def fetch_klines(symbol, interval="1h", limit=500, retries=3):
+    """Fetch klines from BingX, retrying transient rate limits.
+
+    BingX throttles bursts of requests (30 pairs in a tight loop trips it), so a
+    single failure must not be read as "no data for this pair".
+    """
+    url = f"{BASE}?symbol={symbol}&interval={interval}&limit={limit}"
+    last = None
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                d = json.load(r)
+            if d.get("code") != 0:
+                raise RuntimeError(f"BingX error {d.get('code')}: {d.get('msg')}")
+            rows = d["data"]
+            rows.sort(key=lambda x: x["time"])
+            return [{
+                "t": x["time"] // 1000,
+                "o": float(x["open"]), "h": float(x["high"]),
+                "l": float(x["low"]), "c": float(x["close"]), "v": float(x["volume"]),
+            } for x in rows]
+        except Exception as e:
+            last = e
+            if attempt + 1 < retries:
+                time.sleep(1.5 * (attempt + 1))
+    raise last
+
+
+def fetch_price(symbol):
+    with urllib.request.urlopen(f"{TICKER}?symbol={symbol}", timeout=20) as r:
+        d = json.load(r)
+    return float(d["data"]["lastPrice"])
+
+
+# ---------- math ----------
+def ema(vals, n):
+    a = 2 / (n + 1)
+    out = [None] * len(vals)
+    if len(vals) < n:
+        return out
+    out[n - 1] = sum(vals[:n]) / n
+    for i in range(n, len(vals)):
+        out[i] = a * vals[i] + (1 - a) * out[i - 1]
+    return out
+
+
+def swings(rows, k=3):
+    hi, lo = [], []
+    for i in range(k, len(rows) - k):
+        w = rows[i - k:i + k + 1]
+        if rows[i]["h"] == max(x["h"] for x in w):
+            hi.append(i)
+        if rows[i]["l"] == min(x["l"] for x in w):
+            lo.append(i)
+    return hi, lo
+
+
+# ---------- ledger ----------
+def load():
+    if not os.path.exists(LEDGER):
+        return {"equity_start": START_EQUITY, "equity": START_EQUITY,
+                "realized": 0.0, "open": [], "closed": []}
+    with open(LEDGER) as f:
+        return json.load(f)
+
+
+def save(d):
+    os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+    tmp = LEDGER + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f, indent=1)
+    os.replace(tmp, LEDGER)
+
+
+def open_position(d, symbol, side, entry, tp1, tp2, tp3, sl, interval="1h",
+                  note="", opened_at=None, rr_note="", atr_ref=None, slip=None,
+                  entry_slip_px=None):
+    # A worse entry fill is a worse PRICE, never a smaller risk: widening the
+    # stop to keep risk constant would silently re-introduce the bug that made
+    # the structural stop dead in the scanner.
+    risk_per_unit = (sl - entry) if side == "short" else (entry - sl)
+    if risk_per_unit <= 0:
+        raise ValueError(f"invalid stop for {side}: entry={entry} sl={sl}")
+    risk_usd = d["equity"] * RISK_PCT / 100
+    qty = risk_usd / risk_per_unit
+    pos = {
+        "id": f"{symbol}-{interval}-{int(opened_at or time.time())}",
+        "symbol": symbol, "interval": interval, "side": side,
+        "entry": entry, "sl": sl, "sl_initial": sl,
+        "tp": [tp1, tp2, tp3],
+        "qty": qty, "qty_remaining": qty,
+        "notional": qty * entry,
+        "risk_usd": risk_usd,
+        "opened_at": int(opened_at or time.time()),
+        "opened_wib": datetime.fromtimestamp(int(opened_at or time.time()), WIB).strftime("%d-%m-%Y %H:%M:%S"),
+        "filled": [0.0, 0.0, 0.0],
+        "be_moved": False,
+        "realized": 0.0,
+        "fees": 0.0,
+        "status": "open",
+        "note": note,
+        "rr_note": rr_note,
+        "atr_ref": atr_ref,
+        "slip": slip or {"entry": SLIP_ENTRY_ATR, "stop": SLIP_STOP_ATR,
+                         "target": SLIP_TARGET_ATR},
+        "entry_slip_px": entry_slip_px,
+        "source": "v2",
+        "marks": [],
+    }
+    d["open"].append(pos)
+    return pos
+
+
+def close_leg(d, pos, frac, price, reason, at=None):
+    """Close `frac` of the original qty at `price`."""
+    qty = pos["qty"] * frac
+    if pos["side"] == "short":
+        gross = qty * (pos["entry"] - price)
+    else:
+        gross = qty * (price - pos["entry"])
+    fee = qty * (pos["entry"] + price) * FEE_SIDE
+    net = gross - fee
+    pos["realized"] += net
+    pos["fees"] += fee
+    pos["qty_remaining"] -= qty
+    d["equity"] += net
+    d["realized"] = d.get("realized", 0.0) + net
+    pos["marks"].append({
+        "at": int(at if at is not None else time.time()),
+        "frac": frac, "price": round(price, 6),
+        "reason": reason, "net_usd": round(net, 2),
+    })
+
+
+def settle(d):
+    """Walk live klines from each position's open time; apply SL/TP in order."""
+    changed = []
+    for pos in list(d["open"]):
+        rows = fetch_klines(pos["symbol"], pos["interval"], 1000)
+        # entry happens at the CLOSE of the signal candle, so fills start on the next one
+        after = [r for r in rows if r["t"] > pos["opened_at"]]
+        if not after:
+            continue
+        # A position that already has legs filled (seeded/restored, or re-settled)
+        # must not be replayed from opened_at: its stop may already sit at break-even,
+        # which would trigger retroactively on bars that preceded the first fill.
+        # Resume from the last recorded mark instead.
+        if pos.get("marks"):
+            resume_at = max(m["at"] for m in pos["marks"])
+            after = [r for r in after if r["t"] > resume_at]
+            if not after:
+                continue
+        # guard: if the API window does not reach the open time, we cannot settle.
+        # Silently continuing would leave a position frozen forever with no warning.
+        if rows and rows[0]["t"] > pos["opened_at"]:
+            pos.setdefault("settle_warnings", []).append(
+                f"kline window starts {rows[0]['t']} > opened_at {pos['opened_at']}")
+            continue
+
+        for r in after:
+            if pos["status"] != "open":
+                break
+            short = pos["side"] == "short"
+
+            # worst case first: stop before target inside the same candle
+            slp = pos.get("slip", {})
+            atr = pos.get("atr_ref") or 0.0
+            hit_sl = (r["h"] >= pos["sl"]) if short else (r["l"] <= pos["sl"])
+            if hit_sl:
+                remaining_frac = pos["qty_remaining"] / pos["qty"]
+                # a stop is a market order: it fills BEYOND the stop, not at it
+                slip_px = pos["sl"] + slp.get("stop", 0.0)*atr*(1 if short else -1)
+                close_leg(d, pos, remaining_frac, slip_px, "SL", at=r["t"])
+                pos["status"] = "closed"
+                pos["closed_at"] = r["t"]
+                pos["exit_reason"] = "SL" if not pos["be_moved"] else "SL_BE"
+                changed.append(pos["id"])
+                break
+
+            for i, tp in enumerate(pos["tp"]):
+                if pos["filled"][i] > 0:
+                    continue
+                hit = (r["l"] <= tp) if short else (r["h"] >= tp)
+                if hit:
+                    # limit fill, but still not exactly at the level
+                    slip_px = tp + slp.get("target", 0.0)*atr*(-1 if short else 1)
+                    close_leg(d, pos, TP_SPLIT[i], slip_px, f"TP{i+1}", at=r["t"])
+                    pos["filled"][i] = TP_SPLIT[i]
+                    if i == 0 and not pos["be_moved"]:
+                        pos["sl"] = pos["entry"]
+                        pos["be_moved"] = True
+                    changed.append(pos["id"])
+                    if pos["qty_remaining"] <= 1e-12:
+                        pos["status"] = "closed"
+                        pos["closed_at"] = r["t"]
+                        pos["exit_reason"] = f"TP{i+1}"
+                        break
+
+        if pos["status"] != "open":
+            pos["pnl_usd"] = round(pos["realized"], 2)
+            pos["pnl_r"] = round(pos["realized"] / pos["risk_usd"], 2) if pos["risk_usd"] else 0
+            pos["pnl_pct"] = round(pos["realized"] / (pos["notional"] or 1) * 100, 2)
+            d["closed"].append(pos)
+            d["open"].remove(pos)
+    return changed
+
+
+# ---------- scan ----------
+def chart_safety_ok(rows):
+    return len(rows) >= 120
+
+
+def atr14(rows):
+    """ATR(14) per bar, None until enough history."""
+    out = [None] * len(rows)
+    n = 14
+    for i in range(n, len(rows)):
+        trs = []
+        for k in range(i - n + 1, i + 1):
+            h, l, pc = rows[k]["h"], rows[k]["l"], rows[k - 1]["c"]
+            trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+        out[i] = sum(trs) / n
+    return out
+
+
+def scan(symbol, interval="1h", min_stop_atr=2.5, max_stop_atr=4.0):
+    rows = fetch_klines(symbol, interval, 500)
+    if not chart_safety_ok(rows):
+        return None
+    closes = [r["c"] for r in rows]
+    e7, e21, e50 = ema(closes, 7), ema(closes, 21), ema(closes, 50)
+    atr = atr14(rows)
+    hi, lo = swings(rows)
+    n = len(rows) - 2
+    i = n
+    if not hi or not lo or not atr[i]:
+        return None
+
+    past_h = [j for j in hi if j < i]
+    past_l = [j for j in lo if j < i]
+    if not past_h or not past_l:
+        return None
+
+    last_hi = rows[past_h[-1]]["h"]
+    last_lo = rows[past_l[-1]]["l"]
+    c, p = closes[i], closes[i - 1]
+
+    bull = c > last_hi and p <= last_hi and e7[i] > e21[i] > e50[i]
+    bear = c < last_lo and p >= last_lo and e7[i] < e21[i] < e50[i]
+    if not (bull or bear):
+        return None
+
+    side = "long" if bull else "short"
+    entry = c
+    if side == "long":
+        stop = min(rows[j]["l"] for j in past_l[-4:])
+        risk = entry - stop
+        tps = [entry + risk, entry + 2 * risk, entry + 3 * risk]
+    else:
+        stop = max(rows[j]["h"] for j in past_h[-4:])
+        risk = stop - entry
+        tps = [entry - risk, entry - 2 * risk, entry - 3 * risk]
+    if risk <= 0:
+        return None
+    # stop must sit on the correct side of price
+    if side == "long" and stop >= entry:
+        return None
+    if side == "short" and stop <= entry:
+        return None
+
+    # NOTE: tps are defined as multiples of `risk`, so RR(TP1) is always exactly
+    # 1.0. A `min_rr` filter therefore rejects 100% of setups — that bug kept the
+    # hourly cron silent for its whole life. Gate on stop width instead.
+    sl_atr = risk / atr[i] if atr[i] else float("inf")
+    if not (min_stop_atr <= sl_atr <= max_stop_atr):
+        return None
+    return {"symbol": symbol, "interval": interval, "side": side,
+            "entry": entry, "sl": stop, "tp": tps,
+            "risk": risk, "rr": 1.0, "sl_atr": round(sl_atr, 2),
+            "ema": (e7[i], e21[i], e50[i])}
+
+
+def load_feed(max_age_min=150):
+    """Read the scanner's published signal feed.
+
+    One scan, two consumers: the chat report and this ledger read the SAME
+    file, so the scoreboard can never quietly measure a different strategy
+    than the one being published. Returns (payload, error).
+    """
+    import datetime as _dt
+    if not os.path.exists(PUB):
+        return None, "feed belum ada (scanner belum pernah jalan)"
+    try:
+        with open(PUB) as f:
+            d = json.load(f)
+    except Exception as e:
+        return None, "feed tidak terbaca: %s" % e
+    age = (time.time() - float(d.get("generated_at") or 0)) / 60.0
+    if age > max_age_min:
+        return None, "feed kedaluwarsa %.0f menit (batas %d)" % (age, max_age_min)
+    return d, None
+
+
+def _fingerprint(sig):
+    """Anchor identity on the structural level, not the pair name.
+
+    A pair can produce a genuinely new setup later; what makes a signal 'the
+    same one' is that it points at the same level. Without this the ledger
+    would reopen the identical trade every hour it stays in the feed.
+    """
+    return (sig["sym"], sig["side"], round(float(sig["sl"]), 6), round(float(sig["tp"][0]), 6))
+
+
+def _api_symbol(sym, feed_sym=None):
+    """Resolve the BingX contract symbol for a display label.
+
+    The feed carries the real contract name (`api_sym`) because a display label
+    is not a contract: TRUMP/USDT is really TRUMPSOL-USDT, GRAM/USDT is
+    GRAMTON-USDT, and MASK/ONE have two live contracts sharing one label. Only
+    fall back to string substitution for legacy rows with no feed origin.
+    A settlement that fails on every tick is worse than a loud failure: the
+    position freezes forever and the equity line silently keeps the old value.
+    """
+    if feed_sym:
+        return feed_sym
+    return sym.replace("/", "-")
+
+
+def open_from_feed(d, max_open=6):
+    """Open paper positions from the published feed. Returns (opened, skipped)."""
+    feed, err = load_feed()
+    if err:
+        return [], err
+    seen = d.setdefault("seen", {})
+    opened, skipped = [], []
+    # Only one batch per published scan. Otherwise a second tick reads the same
+    # feed, finds the first 6 already seen, and quietly opens the NEXT 6 signals
+    # from the same hour — doubling exposure on a scan that was never meant to
+    # open more than max_open positions.
+    feed_id = str(feed.get("generated_at"))
+    if d.get("last_feed") == feed_id:
+        return [], None
+    d["last_feed"] = feed_id
+    for sig in feed.get("signals", []):
+        if len(opened) >= max_open:
+            skipped.append("cap %d posisi baru per tick" % max_open)
+            break
+        key = "|".join(str(x) for x in _fingerprint(sig))
+        if key in seen:
+            continue
+        if any(o["symbol"] == sig["sym"] for o in d["open"]):
+            skipped.append("%s sudah punya posisi terbuka" % sig["sym"])
+            continue
+        # ATR is recoverable from the published geometry: risk/ATR is known.
+        risk_units = abs(float(sig["sl"]) - float(sig["entry_lo"] if sig["side"]=="SHORT" else sig["entry_hi"]))
+        atr_val = risk_units / float(sig["stop_atr"]) if float(sig["stop_atr"]) else 0.0
+        side = "short" if sig["side"] == "SHORT" else "long"
+        # Worst-case zone fill, then pay entry slippage on top.
+        base = float(sig["entry_lo"]) if side == "short" else float(sig["entry_hi"])
+        entry = base - SLIP_ENTRY_ATR*atr_val if side == "short" else base + SLIP_ENTRY_ATR*atr_val
+        pos = open_position(d, _api_symbol(sig["sym"], sig.get("api_sym")), side, entry,
+                            float(sig["tp"][0]), float(sig["tp"][1]), float(sig["tp"][2]),
+                            float(sig["sl"]), interval="1h",
+                            note=f"v2 {sig.get('bind','')} | TP {sig.get('tp_basis','')} | fee {sig.get('fee_r',0):.2f}R",
+                            atr_ref=atr_val)
+        seen[key] = int(time.time())
+        opened.append(pos)
+    cutoff = int(time.time()) - 7*86400
+    for k in [k for k, v in seen.items() if v < cutoff]:
+        seen.pop(k, None)
+    return opened, None
+
+
+def fmt(x):
+    """Indonesian style: thousands '.', decimal ','."""
+    return f"{x:,.2f}".replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
+def fmt_price(x):
+    """Adaptive decimals so sub-$1 coins don't collapse entry/SL/TP into one number."""
+    ax = abs(x)
+    if ax >= 1000:
+        s = f"{x:,.2f}"
+    elif ax >= 100:
+        s = f"{x:,.3f}"
+    elif ax >= 1:
+        s = f"{x:,.4f}"
+    elif ax >= 0.01:
+        s = f"{x:,.5f}"
+    else:
+        s = f"{x:,.8f}"
+    return s.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
+def pct(x):
+    return f"{x:+.2f}".replace(".", ",") + "%"
+
+
+# ---------- commands ----------
+def cmd_scan(args):
+    d = load()
+    print(f"equity {fmt(d['equity'])} USD | open {len(d['open'])} | closed {len(d['closed'])}")
+    found = []
+    for sym in args.pairs:
+        try:
+            s = scan(sym, args.interval, args.min_stop_atr, args.max_stop_atr)
+        except Exception as e:
+            print(f"  {sym}: error {e}")
+            continue
+        if s:
+            found.append(s)
+            print(f"  SETUP {sym} {s['side'].upper()} entry={fmt(s['entry'])} sl={fmt(s['sl'])} "
+                  f"tp={[round(t,2) for t in s['tp']]} sl_atr={s['sl_atr']}")
+        else:
+            print(f"  {sym}: no setup")
+    if args.auto_open and found:
+        for s in found:
+            if any(p["symbol"] == s["symbol"] and p["status"] == "open" for p in d["open"]):
+                print(f"  skip {s['symbol']}: already open")
+                continue
+            pos = open_position(d, s["symbol"], s["side"], s["entry"],
+                                s["tp"][0], s["tp"][1], s["tp"][2], s["sl"],
+                                interval=s["interval"],
+                                note=f"BOS+EMA {s['interval']} | rr1={s['rr']}")
+            print(f"  OPENED paper {s['symbol']} {s['side']} qty={pos['qty']:.6f} risk={fmt(pos['risk_usd'])} USD")
+        save(d)
+    return found
+
+
+def cmd_update(args):
+    d = load()
+    changed = settle(d)
+    save(d)
+    if changed:
+        print(f"settled {len(set(changed))} position(s)")
+    else:
+        print("no fills yet")
+    for p in d["open"]:
+        px = fetch_price(p["symbol"])
+        unreal = (p["qty_remaining"] * (p["entry"] - px)) if p["side"] == "short" \
+                 else (p["qty_remaining"] * (px - p["entry"]))
+        print(f"  OPEN {p['symbol']} {p['side']} entry={fmt(p['entry'])} now={fmt(px)} "
+              f"unreal={fmt(unreal)} USD sl={fmt(p['sl'])}")
+    for p in d["closed"][-5:]:
+        print(f"  CLOSED {p['symbol']} {p['side']} {p['exit_reason']} "
+              f"pnl={fmt(p['pnl_usd'])} USD ({p.get('pnl_r')}R)")
+
+
+def cmd_open(args):
+    d = load()
+    if any(p["symbol"] == args.symbol and p["status"] == "open" for p in d["open"]):
+        print(f"already open on {args.symbol}")
+        return
+    span = abs(args.entry - args.sl)
+    if span <= 0:
+        print("invalid stop: entry == sl")
+        return
+    pos = open_position(d, args.symbol, args.side, args.entry,
+                        args.tp1, args.tp2, args.tp3, args.sl,
+                        interval=args.interval, note=args.note or "manual")
+    save(d)
+    print(f"OPENED {args.symbol} {args.side} qty={pos['qty']:.6f} "
+          f"notional={fmt(pos['notional'])} risk={fmt(pos['risk_usd'])} USD")
+
+
+def cmd_status(args):
+    d = load()
+    closed = d["closed"]
+    wins = sum(1 for p in closed if p.get("pnl_usd", 0) > 0)
+    total_r = sum(p.get("pnl_r", 0) for p in closed)
+    print(f"start {fmt(d['equity_start'])} -> now {fmt(d['equity'])} "
+          f"({pct((d['equity']/d['equity_start']-1)*100)})")
+    print(f"closed {len(closed)} | open {len(d['open'])} | "
+          f"winrate {(wins/len(closed)*100 if closed else 0):.1f}% | total {total_r:.2f}R")
+    for p in closed:
+        print(f"  {p['opened_wib']} {p['symbol']:9s} {p['side']:5s} {p['exit_reason']:8s} "
+              f"{fmt(p['pnl_usd']):>10s} USD  {p.get('pnl_r',0):>6.2f}R")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("scan")
+    s.add_argument("--pairs", nargs="*", default=DEFAULT_PAIRS)
+    s.add_argument("--interval", default="1h")
+    s.add_argument("--min-stop-atr", type=float, default=2.5)
+    s.add_argument("--max-stop-atr", type=float, default=4.0)
+    s.add_argument("--auto-open", action="store_true")
+    s.set_defaults(func=cmd_scan)
+
+    u = sub.add_parser("update")
+    u.set_defaults(func=cmd_update)
+
+    o = sub.add_parser("open")
+    o.add_argument("--symbol", required=True)
+    o.add_argument("--side", required=True, choices=["long", "short"])
+    o.add_argument("--entry", type=float, required=True)
+    o.add_argument("--sl", type=float, required=True)
+    o.add_argument("--tp1", type=float, required=True)
+    o.add_argument("--tp2", type=float, required=True)
+    o.add_argument("--tp3", type=float, required=True)
+    o.add_argument("--interval", default="1h")
+    o.add_argument("--note", default="")
+    o.set_defaults(func=cmd_open)
+
+    st = sub.add_parser("status")
+    st.set_defaults(func=cmd_status)
+
+    a = ap.parse_args()
+    a.func(a)
+
+
+if __name__ == "__main__":
+    main()

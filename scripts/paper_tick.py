@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Hourly paper-trade tick for cron.
+
+Settles open positions, scans for new setups, opens them, and prints a SHORT
+report. Empty stdout = nothing happened = cron stays silent.
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import paper_trade as pt
+
+PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT",
+         "ADA-USDT", "AVAX-USDT", "LINK-USDT", "LTC-USDT", "DOT-USDT", "TRX-USDT",
+         "NEAR-USDT", "APT-USDT", "ARB-USDT", "OP-USDT", "SUI-USDT", "TIA-USDT",
+         "POL-USDT", "FIL-USDT", "AAVE-USDT", "UNI-USDT", "ATOM-USDT", "INJ-USDT",
+         "SEI-USDT", "ICP-USDT", "ETC-USDT", "1000PEPE-USDT", "WIF-USDT", "MNT-USDT"]
+
+# tps are multiples of risk, so RR(TP1) is always 1.0 — gate on stop width.
+MIN_STOP_ATR = 2.5
+MAX_STOP_ATR = 4.0
+lines = []
+
+d = pt.load()
+before_closed = len(d["closed"])
+
+# 1. settle what is already open
+try:
+    pt.settle(d)
+    pt.save(d)
+except Exception as e:
+    lines.append(f"⚠️ settle error: {e}")
+
+# 2. report closures since last tick
+if before_closed:
+    new_closed = d["closed"][before_closed:]
+else:
+    new_closed = list(d["closed"])
+for p in new_closed:
+    emoji = "✅" if p.get("pnl_usd", 0) > 0 else "❌"
+    lines.append(
+        f"{emoji} {p['symbol']} {p['side'].upper()} {p['exit_reason']} "
+        f"{pt.fmt(p['pnl_usd'])} USD ({p.get('pnl_r'):+.2f}R)"
+    )
+
+# 3. open from the SAME feed the hourly report is built from, so the ledger
+#    measures exactly what gets published. The old path re-scanned with its own
+#    rules (stop 2.5-4.0 ATR, RR always 1.0) and would have rejected 100% of the
+#    v2 geometry (median stop 0.57 ATR) -- a scoreboard for a strategy nobody sees.
+opened, feed_err = pt.open_from_feed(d, max_open=6)
+if feed_err:
+    lines.append(f"⚠️ feed: {feed_err}")
+
+if opened:
+    pt.save(d)
+    for pos in opened:
+        atr = pos.get("atr_ref") or 0.0
+        risk = abs(pos["sl"] - pos["entry"])
+        stop_atr = (risk / atr) if atr else 0.0
+        lines.append(
+            f"🆕 {pos['symbol']} {pos['side'].upper()} @ {pt.fmt_price(pos['entry'])} · "
+            f"SL {pt.fmt_price(pos['sl'])} · TP1 {pt.fmt_price(pos['tp'][0])} · "
+            f"stop {stop_atr:.2f} ATR"
+        )
+
+# 4. one-line equity footer, only when something happened
+if lines:
+    eq = d["equity"]
+    tot = (eq / d["equity_start"] - 1) * 100
+    extra = f" · open {len(d['open'])}" if d["open"] else ""
+    lines.append(f"💰 {pt.fmt(eq)} USD ({tot:+.2f}%{extra})".replace(".", ","))
+    print("\n".join(lines))
+
+# 5. refresh the single xlsx ledger (overwrite, never accumulate files)
+import subprocess
+_xlsx = os.path.expanduser("~/.hermes/scripts/export_xlsx.py")
+if os.path.exists(_xlsx):
+    try:
+        subprocess.run(["/usr/bin/python3", _xlsx],
+                       capture_output=True, timeout=180, check=False)
+    except Exception:
+        pass
+
+# 6. regenerate the HTML dashboard from the same ledger (single source of truth)
+_dash = os.path.expanduser("~/.hermes/scripts/dashboard.py")
+if os.path.exists(_dash):
+    try:
+        subprocess.run(["/usr/bin/python3", _dash],
+                       capture_output=True, timeout=120, check=False)
+    except Exception:
+        pass

@@ -1,0 +1,21 @@
+# credentials — never commit
+.env
+.env.*
+*.env
+
+# ledger / trade state
+ledger*.json
+signals_latest.json
+*.xlsx
+dashboard.html
+
+# wallets & keys
+secret.json
+*.pem
+*.key
+
+# runtime noise
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
