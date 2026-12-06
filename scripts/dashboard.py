@@ -182,6 +182,34 @@ def main():
     rej_txt = ", ".join("%s %d" % (k, v) for k, v in
                         sorted(rej.items(), key=lambda kv: -kv[1])) or "tidak ada"
 
+    # ---- post-mortem of stopped-out trades
+    pms = load(os.path.join(CACHE, "postmortem.json"), []) or []
+    pm_rows, pm_counts = [], {}
+    KIND_ID = {
+        "sl_langsung_dilawan": "masuk lalu dibalas",
+        "sl_bergerak_lalu_balik": "untung lalu balik",
+        "sl_tidak_bergerak": "tidak bergerak",
+        "sl_kena_sweep": "kena sapuan",
+        "tp1_lalu_be": "TP1 lalu BE",
+        "tidak_terbaca": "tidak terbaca",
+    }
+    for x in pms[:14]:
+        k = x.get("kind", "")
+        pm_counts[k] = pm_counts.get(k, 0) + 1
+        r = x.get("pnl_r") or 0
+        cls = "pos" if r > 0 else "neg"
+        ev = x.get("ev") or {}
+        pm_rows.append(
+            '<tr><td class="dim">%s</td><td class="sym">%s</td><td>%s</td>'
+            '<td class="%s">%+.2fR</td><td><b>%s</b></td>'
+            '<td class="dim" style="font-size:11.5px">%s</td></tr>' % (
+                esc(x.get("date", "")), esc(x.get("symbol", "").replace("-USDT", "")),
+                esc((x.get("side") or "").upper()), cls, r,
+                esc(KIND_ID.get(k, k)), esc(x.get("detail", ""))))
+    pm_summary = " · ".join(
+        "%s %d" % (KIND_ID.get(k, k), v)
+        for k, v in sorted(pm_counts.items(), key=lambda kv: -kv[1]))
+
     # ---- findings panel
     finds = load(os.path.join(CACHE, "findings.json"), []) or []
     find_cards = []
@@ -270,6 +298,18 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
 </div>
 
 <div class="card">
+  <h2>Evaluasi tiap SL — otomatis</h2>
+  <div class="dim" style="font-size:11.5px;margin-bottom:8px">
+    Ditulis oleh tick yang sama saat posisi ditutup. %(pmsum)s
+  </div>
+  <table>
+    <tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
+        <th>Bukti</th></tr>
+    %(pmrows)s
+  </table>
+</div>
+
+<div class="card">
   <h2>Posisi terbuka (%(no)d)</h2>
   <table>
     <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
@@ -355,6 +395,8 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
         sigrows="".join(sig_rows) or '<tr><td colspan="6" class="dim">tidak ada yang lolos</td></tr>',
         rej=esc(rej_txt),
         findcards="".join(find_cards) or '<div class="dim">belum ada temuan</div>',
+        pmrows="".join(pm_rows) or '<tr><td colspan="6" class="dim">belum ada SL</td></tr>',
+        pmsum=esc(pm_summary) or "-",
     )
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

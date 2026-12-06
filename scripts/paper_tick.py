@@ -74,8 +74,11 @@ if lines:
 #     langsung evaluasi". Appends to findings.json, which the dashboard renders.
 try:
     import postmortem
-    for _pm in postmortem.run(d, limit=6):
-        lines.append("🔍 %s" % _pm["title"])
+    for _pm in postmortem.run(d):
+        if _pm["kind"] != "tp1_lalu_be":
+            lines.append("🔍 %s %s — %s (%.2fR)" % (
+                _pm["symbol"], _pm["side"].upper(), _pm["headline"],
+                _pm["pnl_r"] or 0))
 except Exception as e:
     lines.append(f"⚠️ postmortem: {e}")
 
