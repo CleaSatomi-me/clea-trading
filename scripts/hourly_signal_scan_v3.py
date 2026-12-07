@@ -6,6 +6,9 @@ SYMBOL_MAP = {}
 BAD = ('usd','stable','tokeniz','fund','swap','financ','warrant','clo','rent',
        'securitize','spiko','midas','janus','stables','yield','deposit',
        'treasury','money market','overnight','xaut','paxg','gho','btcw','wbtc')
+sys.path.insert(0, '/home/hermes/.hermes/scripts')
+import fib
+
 PUB_DIR  = '/home/hermes/.hermes/cache/charts'
 PUB_PATH = PUB_DIR + '/signals_v3.json'   # v3 shadow feed; v2 keeps signals_latest.json
 
@@ -255,6 +258,10 @@ def targets_from_risk(worst, risk, side, price, clusters_list, max_r=4.0, min_r=
 # rejects 100% and a filter that rejects 0% are both broken, and neither is
 # visible unless the rate is printed.
 REJ = {}
+FIBSTAT = {}
+FIBLABEL = {}
+FIBSKIP = {}
+FIB_BLOCK = True   # flip to False to measure without enforcing
 
 def _rej(k):
     REJ[k] = REJ.get(k, 0) + 1
@@ -395,6 +402,32 @@ def build_signal(a, d1h, max_stop_atr=2.0, floor_atr=0.90, buf_atr=0.30, min_ris
         if z['lo'] <= targets[0] <= z['hi']:
             near_zone=z; break
     tp_basis = 'struktur' if n_struct==3 else ('campur %d/3'%n_struct if n_struct else 'aritmetika R')
+
+    # ---- Fibonacci retracement, active only after a break/change of structure.
+    # Measured first (FIBSTAT), enforced second: a filter that silently rejects
+    # everything looks identical to a quiet market, and this project has already
+    # shipped two of those.
+    # The per-bar `bos` flag only fires on the crossing bar, which is never the
+    # bar where price retraces into the entry zone. Use the remembered break
+    # instead, and only when the trade goes WITH that break -- a counter-trend
+    # entry has no impulse leg to retrace, so fib has nothing to say about it
+    # and must abstain rather than reject.
+    fv = None
+    st = fib.structure_state(C, H, L, hi, lo)
+    if st and st['side'] == side and st['bars_ago'] <= 36:
+        fv = fib.check(H, L, hi, lo, len(C)-1, side, entry_lo, entry_hi)
+        if fv:
+            fv['label'] = st['label']
+            fv['bars_ago'] = st['bars_ago']
+        _k = (fv.get('kind') or 'tanpa_leg')
+        FIBSTAT[_k] = FIBSTAT.get(_k, 0) + 1
+        FIBLABEL[st['label']] = FIBLABEL.get(st['label'], 0) + 1
+        if fv.get('ok') is False and FIB_BLOCK:
+            _rej('fib_%s' % _k)
+            return None
+    else:
+        FIBSKIP['tanpa_break_searah'] = FIBSKIP.get('tanpa_break_searah', 0) + 1
+
     return dict(sym=a['sym'], price=a['price'], side=side, entry_lo=entry_lo,
                 n_struct=n_struct, tp_basis=tp_basis,
                 fill_px=(entry_lo if side=='BEAR' else entry_hi),
@@ -402,6 +435,12 @@ def build_signal(a, d1h, max_stop_atr=2.0, floor_atr=0.90, buf_atr=0.30, min_ris
                 atr=atr, risk_worst=risk_worst, stop_atr=stop_atr,
                 fee_r=fee_r, bind=BIND,
                 zone_width_atr=(entry_hi-entry_lo)/atr,
+                fib_kind=(fv or {}).get('kind'),
+                fib_near=(fv or {}).get('near'),
+                fib_far=(fv or {}).get('far'),
+                fib_detail=(fv or {}).get('detail'),
+                fib_label=(fv or {}).get('label'),
+                fib_bars_ago=(fv or {}).get('bars_ago'),
                 zones=zones, target_zone=near_zone, note=note)
 
 FITUR = {'stop_terlalu_lebar':'stop terlalu lebar','rr_di_bawah_1_2':'RR<1,2',
@@ -512,7 +551,11 @@ def main():
                           stop_tp1_r=round(abs(b['tp'][0]-b['fill_px'])/max(abs(b['sl']-b['fill_px']),1e-12),3),
                           zone_width_atr=round(b['zone_width_atr'],3),
                           score=b.get('score',0),
-                          n_struct=b.get('n_struct', 0))
+                          n_struct=b.get('n_struct', 0),
+                          fib_kind=b.get('fib_kind'),
+                          fib_near=b.get('fib_near'),
+                          fib_far=b.get('fib_far'),
+                          fib_label=b.get('fib_label'))
                      for b in candidates],
         )
         os.makedirs(PUB_DIR, exist_ok=True)
@@ -536,6 +579,17 @@ def main():
           f"15m: SHORT {c5s}, LONG {c5l}, flat {c5f}", ""]
 
     out=list(head)
+    if FIBSTAT:
+        _tot = sum(FIBSTAT.values())
+        _pass = sum(v for k, v in FIBSTAT.items()
+                    if k in ('golden', 'sweet_spot', 'sebagian_golden'))
+        _lbl = ", ".join(f"{k} {v}" for k, v in sorted(FIBLABEL.items()))
+        out.append(f"**Fibonacci** — {_tot} kandidat searah struktur: lolos {_pass} "
+                   f"({100*_pass/_tot:.0f}%). " +
+                   ", ".join(f"{k} {v}" for k, v in sorted(FIBSTAT.items(), key=lambda kv: -kv[1]))
+                   + (f". Struktur: {_lbl}" if _lbl else ""))
+        out.append("")
+
     if not picks:
         def _cnt(pred):
             return ", ".join(f"{FITUR.get(k) or k.replace('analyze_','').replace('_',' ')} {v}"
@@ -556,6 +610,11 @@ def main():
             fillstat = 'retest belum terjadi' if b['entry_lo'] > b['price'] or b['entry_hi'] < b['price'] else 'harga di zona'
             reason = (f"{b['note']}. Stop {b['bind'].replace('_',' ')}, TP {b['tp_basis']}, "
                       f"fee ±{b['fee_r']:.2f}R.")
+            if b.get('fib_kind'):
+                _fk = {'golden':'golden pocket','sweet_spot':'sweet spot',
+                       'sebagian_golden':'sebagian golden','di_atas_golden':'di atas golden',
+                       'di_bawah_golden':'di bawah golden'}.get(b['fib_kind'], b['fib_kind'])
+                reason += f" Fib {b.get('fib_label') or 'struktur'} {b['fib_kind'].replace('_',' ')} ({b['fib_near']:.2f}-{b['fib_far']:.2f})."
             px=b['price']
             out += [f"{arrow} **{b['sym']}/USDT** — {num(px)}",
                     f"👉 **ENTRI** : {num(b['entry_lo'],px)}–{num(b['entry_hi'],px)}",

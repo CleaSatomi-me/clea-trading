@@ -19,6 +19,7 @@ import datetime
 CACHE = os.path.expanduser("~/.hermes/cache/paper")
 LEDGER = os.path.join(CACHE, "ledger.json")
 FEED = "/home/hermes/.hermes/cache/charts/signals_latest.json"
+FEED_V3 = "/home/hermes/.hermes/cache/charts/signals_v3.json"
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(CACHE, "dashboard.html")
 WIB = datetime.timezone(datetime.timedelta(hours=7))
 START = 10000.0
@@ -169,6 +170,50 @@ def main():
     feed = load(FEED, {})
     fsig = feed.get("signals", [])
     fgen = feed.get("generated_wib", "-")
+
+    # ---- Fibonacci filter: outcome attribution once trades exist, candidate
+    # distribution while they do not. Never print a rate over an empty sample.
+    FIB_LABEL = {"golden": "golden 0,5-0,786", "sweet_spot": "sweet spot 0,618-0,786",
+                 "sebagian_golden": "sebagian golden", "di_atas_golden": "di atas golden (>0,5)",
+                 "di_bawah_golden": "di bawah golden (>0,786)", "tanpa_leg": "tanpa leg"}
+    fib_rows = []
+    fib_closed = [p for p in closed if (p.get("feats") or {}).get("fib_kind")]
+    if fib_closed:
+        from collections import OrderedDict
+        agg = OrderedDict()
+        for p in fib_closed:
+            k = p["feats"]["fib_kind"]
+            a = agg.setdefault(k, dict(n=0, r=0.0, w=0))
+            a["n"] += 1
+            a["r"] += p.get("pnl_r", 0) or 0
+            if (p.get("pnl_r", 0) or 0) > 0:
+                a["w"] += 1
+        for k, a in sorted(agg.items(), key=lambda kv: -kv[1]["n"]):
+            fib_rows.append(
+                '<tr><td>%s</td><td class="num">%d</td><td class="num">%d%%</td>'
+                '<td class="num %s">%s</td></tr>' % (
+                    FIB_LABEL.get(k, k), a["n"], round(100 * a["w"] / a["n"]),
+                    "up" if a["r"] > 0 else "down",
+                    ("+" if a["r"] >= 0 else "") + ("%.2f" % a["r"]).replace(".", ",") + "R"))
+        fib_head = "Hasil per lokasi zona"
+        fib_note = ("%d trade tertutup sudah punya label fib. Ini yang menentukan apakah "
+                    "saringan ini benar-benar membantu atau cuma mempersempit pilihan." % len(fib_closed))
+    else:
+        from collections import Counter
+        _f3 = load(FEED_V3, {})
+        feed_sigs = ((feed.get("signals") or []) + (_f3.get("signals") or []))
+        cnt = Counter(x.get("fib_kind") for x in feed_sigs if x.get("fib_kind"))
+        tot = sum(cnt.values())
+        for k, n in sorted(cnt.items(), key=lambda kv: -kv[1]):
+            fib_rows.append(
+                '<tr><td>%s</td><td class="num">%d</td><td class="num dim2">—</td>'
+                '<td class="num dim2">—</td></tr>' % (FIB_LABEL.get(k, k), n))
+        fib_head = "Sebaran kandidat saat ini"
+        fib_note = ("%d kandidat di feed terakhir membawa label fib. Kolom winrate dan R "
+                    "kosong karena belum ada satu pun trade berlabel fib yang tutup — "
+                    "saringan ini baru dipasang, jadi belum bisa dinilai." % tot)
+    fib_rows = fib_rows or ['<tr><td colspan="4" class="dim2">belum ada kandidat berlabel fib</td></tr>']
+
 
     ret = (equity / START - 1) * 100
     ret_col = "#2ee6a1" if ret >= 0 else "#ff5f6d"
@@ -561,6 +606,21 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div class="card">
+  <h2>Fibonacci — saringan lokasi entri</h2>
+  <div class="dim2" style="font-size:11.5px;margin-bottom:11px">
+    Aktif hanya kalau harga sudah menembus struktur (BOS atau CHoCH) searah trade.
+    Leg impulsif diukur dari swing asal ke titik tembus, lalu zona entri dicek
+    berada di retracement berapa. Zona di 0,5–0,786 = golden pocket.
+    Di atas 0,5 = mengejar breakout; di bawah 0,786 = struktur terlalu rusak.
+  </div>
+  <div class="wrap"><table>
+    <tr><th>@@FIBHEAD@@</th><th class="num">n</th><th class="num">win</th><th class="num">R</th></tr>
+    @@FIBROWS@@
+  </table></div>
+  <div class="dim2" style="margin-top:10px;font-size:11.5px">@@FIBNOTE@@</div>
+</div>
+
+<div class="card">
   <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
   <div class="wrap"><table>
     <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
@@ -685,6 +745,9 @@ tr:last-child td{border-bottom:0}
         "@@NPAIR@@": str(feed.get("n_pairs", 0)),
         "@@NPAIR2@@": str(feed.get("n_pairs", 0)),
         "@@NLEGACY@@": str(So["n"]),
+        "@@FIBHEAD@@": fib_head,
+        "@@FIBROWS@@": "".join(fib_rows),
+        "@@FIBNOTE@@": fib_note,
         "@@N3@@": str(S3["n"]),
         "@@TOTR3@@": fmt_r(S3["r"]),
         "@@R3CLS@@": "up" if S3["r"] > 0 else ("dim2" if S3["n"] == 0 else "down"),

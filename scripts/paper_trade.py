@@ -432,7 +432,11 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
                                    "tp_basis": sig.get("tp_basis"),
                                    "stop_atr": sig.get("stop_atr"),
                                    "fee_r": sig.get("fee_r"),
-                                   "rr": sig.get("rr")})
+                                   "rr": sig.get("rr"),
+                                   "fib_kind": sig.get("fib_kind"),
+                                   "fib_label": sig.get("fib_label"),
+                                   "fib_near": sig.get("fib_near"),
+                                   "fib_far": sig.get("fib_far")})
         seen[key] = int(time.time())
         opened.append(pos)
     cutoff = int(time.time()) - 7*86400
