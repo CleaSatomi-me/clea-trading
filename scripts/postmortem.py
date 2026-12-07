@@ -40,6 +40,14 @@ def diagnose(pos):
     reason = pos.get("exit_reason")
     filled_any = any(float(f) > 0 for f in (pos.get("filled") or []))
 
+    if reason == "SL_BE" or filled_any:
+        # TP1 was reached; the stop then sat at break-even. This is decided from
+        # the ledger alone, so it must be checked BEFORE any network call --
+        # doing so after a fetch meant a BingX rate-limit error was reported as
+        # "tidak terbaca" for a trade that was plainly a TP1-then-BE exit.
+        return "tp1_lalu_be", dict(bars_to_sl=None, adverse_bar1=None, mfe_r=0.0,
+                                   tp1_r=None, swept=False)
+
     rows = pt.fetch_klines(pos["symbol"], pos.get("interval", "1h"), 400)
     entry = float(pos["entry"])
     risk = abs(float(pos.get("sl_initial") or pos["sl"]) - entry) or 1e-12
@@ -48,11 +56,6 @@ def diagnose(pos):
 
     ev = dict(bars_to_sl=None, adverse_bar1=None, mfe_r=0.0,
               tp1_r=round(abs(tp1 - entry) / risk, 2), swept=False)
-
-    if reason == "SL_BE" or filled_any:
-        # TP1 was reached; the stop then sat at break-even. Not a diagnosis of
-        # failure -- the trade was managed exactly as designed.
-        return "tp1_lalu_be", ev
 
     if not rows:
         return "tidak_terbaca", ev
@@ -148,8 +151,10 @@ def run(d=None, limit=12):
     items, added = [], []
     for pos in stopped[:limit]:
         key = "pm:" + str(pos.get("id"))
-        if key in old:
-            items.append(old[key])
+        prev = old.get(key)
+        # A rate-limit blip is not a finding. Keep only real diagnoses.
+        if prev and prev.get("kind") != "tidak_terbaca":
+            items.append(prev)
             continue
         try:
             kind, ev = diagnose(pos)

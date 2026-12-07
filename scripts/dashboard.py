@@ -154,6 +154,13 @@ def main():
         curve.append(curve[-1] + sum(m.get("net_usd", 0)
                                      for m in p.get("marks", [])))
 
+    usd_closed = sum(sum(m.get("net_usd", 0) for m in p.get("marks", []))
+                     for p in closed)
+    usd_open = sum(sum(m.get("net_usd", 0) for m in p.get("marks", []))
+                   for p in opens)
+    risk_open = sum(p.get("risk_usd", 0) for p in opens)
+    expo_pct = (risk_open / equity * 100) if equity else 0
+
     feed = load(FEED, {})
     fsig = feed.get("signals", [])
     fgen = feed.get("generated_wib", "-")
@@ -354,6 +361,13 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   border:1px solid currentColor;background:rgba(255,255,255,.04)}
 .herofoot{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;
   color:var(--dim);font-size:12px}
+.split{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.spt{white-space:nowrap;font-size:11.5px;color:var(--dim);
+  background:rgba(255,255,255,.045);border:1px solid var(--line);
+  border-radius:7px;padding:3px 9px}
+.spt b{font-weight:700;margin-left:2px}
+.herofoot.note{margin-top:7px;font-size:10.5px;color:#66717f;
+  line-height:1.45;max-width:520px}
 .sp{display:block;width:100%;height:112px;margin-top:12px}
 /* ── kpi ── */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;
@@ -401,7 +415,7 @@ tr:last-child td{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dim2{color:var(--dim2);font-size:11.5px}
 .ev{font-size:11px;line-height:1.4;max-width:290px}
-.up{color:var(--pos)}.down{color:var(--neg)}
+.up{color:var(--pos)}.down{color:var(--neg)}.warnc{color:var(--gold)}
 .pill{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.6px;
   padding:2px 7px;border-radius:5px;white-space:nowrap}
 .pill.up{color:#8bf0c8;background:rgba(46,230,161,.13);border:1px solid rgba(46,230,161,.3)}
@@ -476,10 +490,13 @@ tr:last-child td{border-bottom:0}
     <span class="eqnum">@@EQ@@</span>
     <span class="chipret" style="color:@@RETCOL@@">@@RETSIGN@@@@RET@@%</span>
   </div>
-  <div class="herofoot">
-    <span>Modal awal <b>@@START@@ USD</b></span>
-    <span>Realized <b>@@REALIZED@@ USD</b></span>
+  <div class="split">
+    <span class="spt">Modal awal <b>@@START@@ USD</b></span>
+    <span class="spt">Sudah final <b class="@@CLS@@">@@USDCL@@ USD</b></span>
+    <span class="spt">Belum final <b class="@@OPN@@">@@USDOP@@ USD</b></span>
   </div>
+  <div class="herofoot note">Equity di atas mencampur keduanya — profit parsial
+  @@NO@@ posisi terbuka belum dikunci sampai sisa posisinya tutup.</div>
   @@SPARK@@
 </div>
 
@@ -502,7 +519,7 @@ tr:last-child td{border-bottom:0}
   <div class="kv" style="--bar:var(--pos)"><div class="k">Terbuka</div><div class="v">@@NO@@</div></div>
   <div class="kv" style="--bar:var(--violet)"><div class="k">Leg terealisasi</div><div class="v">@@NLEG@@</div></div>
   <div class="kv" style="--bar:var(--gold)"><div class="k">Pair diskor</div><div class="v">@@NPAIR@@</div></div>
-  <div class="kv" style="--bar:var(--dim)"><div class="k">Legacy closed</div><div class="v">@@NLEGACY@@</div></div>
+  <div class="kv" style="--bar:@@EXPOC@@"><div class="k">Risiko terbuka</div><div class="v @@EXPOC@@">@@EXPO@@%</div></div>
 </div>
 
 <div class="card warn">
@@ -616,7 +633,12 @@ tr:last-child td{border-bottom:0}
         "@@RETSIGN@@": ret_sign,
         "@@RET@@": ("%.2f" % abs(ret)).replace(".", ","),
         "@@START@@": fmt_usd(START),
-        "@@REALIZED@@": fmt_usd(realized),
+        "@@USDCL@@": ("+" if usd_closed >= 0 else "-") + fmt_usd(abs(usd_closed)),
+        "@@USDOP@@": ("+" if usd_open >= 0 else "-") + fmt_usd(abs(usd_open)),
+        "@@CLS@@": "up" if usd_closed >= 0 else "down",
+        "@@OPN@@": "up" if usd_open >= 0 else "down",
+        "@@EXPO@@": "%d" % round(expo_pct),
+        "@@EXPOC@@": "down" if expo_pct >= 20 else ("up" if expo_pct < 10 else "warnc"),
         "@@SPARK@@": spark(curve),
         "@@WINPCT@@": str(max(0, min(100, win_pct))),
         "@@WIN@@": "%d" % win_pct,
