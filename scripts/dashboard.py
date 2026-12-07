@@ -357,7 +357,8 @@ def main():
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;color:var(--tx);padding:18px 16px 60px;max-width:1180px;margin:0 auto;
+  margin:0;color:var(--tx);padding:18px 16px 60px;max-width:none;margin:0;
+  padding-left:clamp(14px,3vw,44px);padding-right:clamp(14px,3vw,44px);
   font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
   background:
     radial-gradient(880px 460px at 8% -12%,rgba(55,213,255,.13),transparent 62%),
@@ -420,7 +421,7 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   line-height:1.45;max-width:520px}
 .sp{display:block;width:100%;height:112px;margin-top:12px}
 /* ── kpi ── */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;
   margin-bottom:14px}
 .kv{position:relative;overflow:hidden;background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:11px 12px;
@@ -519,6 +520,17 @@ tr:last-child td{border-bottom:0}
 .tab.on{color:#04121a;background:linear-gradient(120deg,var(--acc),#7ce0ff);
   box-shadow:0 6px 18px -8px rgba(55,213,255,.8)}
 
+
+/* wide screens: two-column, chart fits viewport height */
+@media(min-width:1200px){
+  .pane.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:13px;align-items:start}
+  .pane.grid2 .col2{display:grid;gap:13px}
+  .chartwrap iframe{height:clamp(340px,60vh,680px)}
+}
+@media(min-width:1200px) and (max-width:1439px){
+  .pane.grid2 .col1 h2.cntless .chartwrap iframe{height:clamp(360px,56vh,620px)}
+}
+
 /* ── chart frame ── */
 .chartwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;
   background:#131722;line-height:0}
@@ -611,7 +623,8 @@ tr:last-child td{border-bottom:0}
   <button class="tab" data-pane="teknis" role="tab" aria-selected="false">Teknis</button>
 </div>
 
-<div id="pane-ringkas" class="pane">
+<div id="pane-ringkas" class="pane grid2">
+<div class="col1">
 <div class="card">
   <h2>Chart <span class="cnt">BingX perpetual · 1H</span></h2>
   <div class="chartwrap">
@@ -624,8 +637,9 @@ tr:last-child td{border-bottom:0}
     <a class="mini" href="./chart.html" target="_blank" rel="noopener">Buka layar penuh ↗</a>
   </div>
 </div>
+</div>
 
-
+<div class="col2">
 <div class="ringwrap">
   <div class="ring" style="--p:@@WINPCT@@">
     <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
@@ -650,8 +664,10 @@ tr:last-child td{border-bottom:0}
 
 <div class="card warn">
   <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan rekomendasi.
-  Trade v2 masih berkorelasi — satu scan = satu batch searah, jadi 72 trade itu
-  bukan 72 bukti independen.
+  Trade v2 masih berkorelasi — satu scan = satu batch searah, jadi @@N@@ trade itu
+  bukan @@N@@ bukti independen.
+</div>
+
 <div class="card">
   <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
   <div class="tblbar"><input class="q" data-for="open" placeholder="Cari pair…" autocomplete="off"><span class="pginfo" id="info-open"></span></div><div class="scrollbox" id="box-open"><table>
@@ -670,7 +686,6 @@ tr:last-child td{border-bottom:0}
   </tbody></table></div><div class="pg" id="pg-closed"></div>
 </div>
 </div>
-
 </div>
 
 <div id="pane-teknis" class="pane" hidden>
