@@ -267,6 +267,31 @@ def main():
                 fmt_px(p.get("entry", 0)), cls, fmt_r(r, spc=False),
                 cls, "%+.2f" % p.get("pnl_usd", 0), esc(src)))
 
+    # ---- hourly log rows (one per hour, newest first)
+    hlog = load(os.path.join(CACHE, "hourly.json"), []) or []
+    h_rows = []
+    for r in hlog[:200]:
+        de = r.get("d_equity") or 0.0
+        cls = "up" if de > 0.001 else ("down" if de < -0.001 else "dim2")
+        h_rows.append(
+            '<tr><td class="dim2">%s</td>'
+            '<td class="num dim2">%d</td>'
+            '<td class="num">%d</td>'
+            '<td class="num">%d</td>'
+            '<td class="num">%d</td>'
+            '<td class="num">%s</td>'
+            '<td class="num %s">%s</td>'
+            '<td class="num %s">%+.2f%%</td></tr>' % (
+                esc(r.get("wib", "")),
+                r.get("pairs") or 0,
+                r.get("sig_v2") or 0,
+                r.get("sig_v3") or 0,
+                r.get("open") or 0,
+                fmt_px(r.get("equity") or 0),
+                cls, ("%+.2f" % de) if de else "0,00",
+                "up" if (r.get("ret_pct") or 0) > 0 else "down",
+                r.get("ret_pct") or 0))
+
     # ---- signal rows
     sig_rows = []
     for s in fsig[:12]:
@@ -700,6 +725,16 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div class="card">
+  <h2>Log per jam <span class="cnt">@@NHOUR@@ entri · langsung dari mesin</span></h2>
+  <div class="tblbar"><input class="q" data-for="hourly" placeholder="Cari tanggal…" autocomplete="off"><span class="pginfo" id="info-hourly"></span></div><div class="scrollbox" id="box-hourly"><table>
+    <thead><tr><th>Jam (WIB)</th><th class="num">Pair</th><th class="num">Sinyal v2</th>
+        <th class="num">Sinyal v3</th><th class="num">Terbuka</th><th class="num">Equity</th>
+        <th class="num">Δ USD</th><th class="num">Return</th></tr></thead><tbody id="tb-hourly">
+    @@HROWS@@
+  </tbody></table></div><div class="pg" id="pg-hourly"></div>
+</div>
+
+<div class="card">
   <h2>Riwayat trading <span class="cnt">@@NCLOSED@@ trade tertutup</span></h2>
   <div class="tblbar"><input class="q" data-for="closed" placeholder="Cari pair / hasil…" autocomplete="off"><span class="pginfo" id="info-closed"></span></div><div class="scrollbox" id="box-closed"><table>
     <thead><tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
@@ -865,7 +900,7 @@ tr:last-child td{border-bottom:0}
     return {render: render, state: state, all: all};
   }
   var pager = {};
-  ['open', 'closed', 'pm'].forEach(function(k){
+  ['open', 'closed', 'pm', 'hourly'].forEach(function(k){
     var m = make(k);
     if (m) { pager[k] = m; m.render(); }
   });
@@ -976,6 +1011,8 @@ tr:last-child td{border-bottom:0}
         "@@NOV3@@": str(len(v3o)),
         "@@OPENROWS@@": "".join(open_rows) or '<tr><td colspan="10" class="dim2">tidak ada</td></tr>',
         "@@CLOSEDROWS@@": "".join(closed_rows) or '<tr><td colspan="7" class="dim2">tidak ada</td></tr>',
+        "@@HROWS@@": "".join(h_rows) or '<tr><td colspan="8" class="dim2">belum ada catatan</td></tr>',
+        "@@NHOUR@@": str(len(hlog)),
         "@@SIGROWS@@": "".join(sig_rows) or '<tr><td colspan="6" class="dim2">tidak ada yang lolos</td></tr>',
         "@@FGEN@@": esc(fgen),
         "@@NSIG@@": str(len(fsig)),
