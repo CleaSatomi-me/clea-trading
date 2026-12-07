@@ -585,7 +585,11 @@ tr:last-child td{border-bottom:0}
   .pane.grid2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
   .chartwrap iframe{height:clamp(360px,62vh,700px)}
 }
-@media(min-width:1080px){ .pane.grid2 .col2{display:grid;gap:13px;align-content:start} }
+@media(min-width:1080px){ .pane.grid2 .col2{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start} }
+.pane.grid2 .col1>*,.pane.grid2 .col2>*{min-width:0;max-width:100%}
+.pane.grid2 table{width:100%}
+.ringwrap{min-width:0}
+.grid{min-width:0}
 </style></head><body>
 
 <div class="hero">
