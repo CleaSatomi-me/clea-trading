@@ -508,6 +508,59 @@ tr:last-child td{border-bottom:0}
 .ftitle{font-weight:650;font-size:13.5px;margin-bottom:3px;line-height:1.4}
 .fbody{color:#a9b6c4;font-size:12.5px;line-height:1.5}
 
+/* ── tabs ── */
+.tabs{display:flex;gap:6px;margin:2px 0 14px;padding:4px;border-radius:12px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);
+  position:sticky;top:6px;z-index:30;backdrop-filter:blur(12px)}
+.tab{flex:1;appearance:none;border:0;background:transparent;color:var(--dim);
+  font:inherit;font-size:12.5px;font-weight:650;padding:8px 10px;border-radius:9px;
+  cursor:pointer;transition:.16s;letter-spacing:.2px}
+.tab:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.tab.on{color:#04121a;background:linear-gradient(120deg,var(--acc),#7ce0ff);
+  box-shadow:0 6px 18px -8px rgba(55,213,255,.8)}
+
+/* ── chart frame ── */
+.chartwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:#131722;line-height:0}
+.chartwrap iframe{display:block;width:100%;height:clamp(300px,44vh,500px);border:0}
+.chartfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-top:9px;flex-wrap:wrap}
+.chartfoot .dim2{font-size:10.5px}
+.mini{font-size:10.5px;font-weight:650;padding:4px 9px;border-radius:7px;
+  border:1px solid var(--line);color:#c3cedb;white-space:nowrap}
+.mini:hover{border-color:rgba(55,213,255,.45);color:#dff7ff}
+
+/* ── table toolbar + paging ── */
+.tblbar{display:flex;gap:8px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
+.q{flex:1 1 150px;min-width:120px;background:rgba(255,255,255,.045);border:1px solid var(--line);
+  border-radius:8px;padding:6px 10px;color:var(--tx);font:inherit;font-size:12px;outline:none}
+.q:focus{border-color:rgba(55,213,255,.5);background:rgba(55,213,255,.06)}
+.q::placeholder{color:#5d6a79}
+.pginfo{font-size:10.5px;color:var(--dim2);white-space:nowrap}
+.pg{display:flex;gap:4px;align-items:center;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.pgb{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.045);
+  color:#c3cedb;font:inherit;font-size:11px;font-weight:650;min-width:27px;height:26px;
+  border-radius:7px;cursor:pointer;padding:0 6px;transition:.14s}
+.pgb:hover:not(.dis):not(.on){border-color:rgba(55,213,255,.45);color:#dff7ff}
+.pgb.on{background:linear-gradient(120deg,var(--acc),#7ce0ff);color:#04121a;border-color:transparent}
+.pgb.dis{opacity:.3;cursor:default}
+.pgdots{color:var(--dim2);font-size:11px;padding:0 2px}
+
+/* ── scrollable table with sticky head ── */
+.scrollbox{max-height:430px;overflow:auto;-webkit-overflow-scrolling:touch;
+  border:1px solid rgba(255,255,255,.05);border-radius:10px}
+.scrollbox table{min-width:640px}
+.scrollbox thead th{position:sticky;top:0;z-index:2;background:#0d131b;
+  border-bottom:1px solid rgba(255,255,255,.13)}
+.scrollbox tbody tr:last-child td{border-bottom:0}
+
+@media(max-width:560px){
+  .tabs{top:2px}
+  .tab{font-size:11.5px;padding:7px 6px}
+  .scrollbox{max-height:60vh}
+  .chartwrap iframe{height:clamp(240px,38vh,380px)}
+}
+
 /* ── warn ── */
 .warn{background:linear-gradient(120deg,rgba(255,180,84,.11),rgba(255,95,109,.06));
   border-color:rgba(255,180,84,.3);color:#ffd49b;font-size:12px;line-height:1.55}
@@ -543,14 +596,35 @@ tr:last-child td{border-bottom:0}
   </div>
   <div class="split">
     <span class="spt">Modal awal <b>@@START@@ USD</b></span>
-    <span class="spt">Sudah final <b class="@@CLS@@">@@USDCL@@ USD</b></span>
-    <span class="spt">Belum final <b class="@@OPN@@">@@USDOP@@ USD</b></span>
+    <span class="spt">Dari trade tertutup <b class="@@CLS@@">@@USDCL@@ USD</b></span>
+    <span class="spt">Terkunci dari posisi terbuka <b class="@@OPN@@">@@USDOP@@ USD</b></span>
   </div>
-  <div class="herofoot note">Equity di atas = modal awal + yang sudah final saja.
-  Angka "belum final" (@@USDOP@@ USD dari @@NO@@ posisi terbuka) TIDAK ikut dihitung —
-  itu hanya nilai berjalan, bisa hilang kalau harga berbalik.</div>
+  <div class="herofoot note">Equity di atas = modal awal + yang sudah dikunci, termasuk
+  potongan yang sudah terealisasi dari @@NO@@ posisi yang masih terbuka (@@USDOP@@ USD).
+  Sisa posisi yang belum ditutup belum dihitung — jadi angka ini bisa turun kalau
+  harga berbalik, bukan cuma naik.</div>
   @@SPARK@@
 </div>
+
+<div class="tabs" role="tablist">
+  <button class="tab on" data-pane="ringkas" role="tab" aria-selected="true">Ringkas</button>
+  <button class="tab" data-pane="teknis" role="tab" aria-selected="false">Teknis</button>
+</div>
+
+<div id="pane-ringkas" class="pane">
+<div class="card">
+  <h2>Chart <span class="cnt">BingX perpetual · 1H</span></h2>
+  <div class="chartwrap">
+    <iframe src="./chart.html?embed=1&sym=BTC-USDT" title="Chart realtime"
+            loading="lazy" referrerpolicy="no-referrer"></iframe>
+  </div>
+  <div class="chartfoot">
+    <span class="dim2">Chart dari halaman terpisah supaya ringan — satu iframe,
+    bukan widget berat di dalam halaman ini.</span>
+    <a class="mini" href="./chart.html" target="_blank" rel="noopener">Buka layar penuh ↗</a>
+  </div>
+</div>
+
 
 <div class="ringwrap">
   <div class="ring" style="--p:@@WINPCT@@">
@@ -578,7 +652,28 @@ tr:last-child td{border-bottom:0}
   <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan rekomendasi.
   Trade v2 masih berkorelasi — satu scan = satu batch searah, jadi 72 trade itu
   bukan 72 bukti independen.
+<div class="card">
+  <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
+  <div class="tblbar"><input class="q" data-for="open" placeholder="Cari pair…" autocomplete="off"><span class="pginfo" id="info-open"></span></div><div class="scrollbox" id="box-open"><table>
+    <thead><tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
+        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr></thead><tbody id="tb-open">
+    @@OPENROWS@@
+  </tbody></table></div><div class="pg" id="pg-open"></div>
 </div>
+
+<div class="card">
+  <h2>Riwayat trading <span class="cnt">@@NCLOSED@@ trade tertutup</span></h2>
+  <div class="tblbar"><input class="q" data-for="closed" placeholder="Cari pair / hasil…" autocomplete="off"><span class="pginfo" id="info-closed"></span></div><div class="scrollbox" id="box-closed"><table>
+    <thead><tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
+        <th>USD</th><th>Sumber</th></tr></thead><tbody id="tb-closed">
+    @@CLOSEDROWS@@
+  </tbody></table></div><div class="pg" id="pg-closed"></div>
+</div>
+</div>
+
+</div>
+
+<div id="pane-teknis" class="pane" hidden>
 
 <div class="card">
   <h2>v2 vs v3 — perubahan dari evaluasi</h2>
@@ -619,17 +714,6 @@ tr:last-child td{border-bottom:0}
     @@FIBROWS@@
   </table></div>
   <div class="dim2" style="margin-top:10px;font-size:11.5px">@@FIBNOTE@@</div>
-</div>
-
-<div class="card">
-  <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
-  <div class="wrap"><table>
-    <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
-        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr>
-    @@OPENROWS@@
-  </table></div>
-</div>
-
 <div class="card">
   <h2>Sebab tiap SL <span class="cnt">otomatis, bukan manual</span></h2>
   <div class="dim2" style="font-size:11px;margin-bottom:11px">
@@ -640,11 +724,11 @@ tr:last-child td{border-bottom:0}
 
 <div class="card">
   <h2>Evaluasi tiap SL</h2>
-  <div class="wrap"><table>
-    <tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
-        <th>Bukti</th></tr>
+  <div class="tblbar"><input class="q" data-for="pm" placeholder="Cari sebab…" autocomplete="off"><span class="pginfo" id="info-pm"></span></div><div class="scrollbox" id="box-pm"><table>
+    <thead><tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
+        <th>Bukti</th></tr></thead><tbody id="tb-pm">
     @@PMROWS@@
-  </table></div>
+  </tbody></table></div><div class="pg" id="pg-pm"></div>
 </div>
 
 <div class="card">
@@ -665,19 +749,110 @@ tr:last-child td{border-bottom:0}
   @@FINDCARDS@@
 </div>
 
-<div class="card">
-  <h2>Trade tertutup terakhir</h2>
-  <div class="wrap"><table>
-    <tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
-        <th>USD</th><th>Sumber</th></tr>
-    @@CLOSEDROWS@@
-  </table></div>
+</div>
+
 </div>
 
 <div class="foot">
   Diperbarui @@NOW@@ WIB · sumber ledger v2 · harga dari BingX<br>
   Angka bergerak sendiri; halaman ini hasil render ulang tiap tick.
 </div>
+
+<script>
+// Tabs, table search, paging. Plain DOM, no framework -- the page is a single
+// static file rebuilt every tick, so anything stateful has to live in the URL
+// hash or it is lost on the next refresh.
+(function(){
+  // ---- tabs. The chosen tab survives a rebuild via location.hash.
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  var panes = {ringkas: document.getElementById('pane-ringkas'),
+               teknis: document.getElementById('pane-teknis')};
+  function show(name){
+    if (!panes[name]) name = 'ringkas';
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-pane') === name;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Object.keys(panes).forEach(function(k){ panes[k].hidden = (k !== name); });
+    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+    localStorage.setItem('clea_tab', name);
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ show(t.getAttribute('data-pane')); });
+  });
+  var start = location.hash.slice(1) || localStorage.getItem('clea_tab') || 'ringkas';
+  show(start);
+
+  // ---- paging. Rows are hidden with CSS, not removed, so the live-price
+  // updater (which holds references by data-sym) keeps working on every page.
+  var PER = 10;
+  function make(key){
+    var tb = document.getElementById('tb-' + key);
+    var pg = document.getElementById('pg-' + key);
+    var box = document.getElementById('box-' + key);
+    var info = document.getElementById('info-' + key);
+    if (!tb || !pg) return null;
+    var all = [].slice.call(tb.rows);
+    var state = {page: 0, rows: all, q: ''};
+    function render(){
+      var rows = state.rows, n = rows.length;
+      var pages = Math.max(1, Math.ceil(n / PER));
+      if (state.page >= pages) state.page = pages - 1;
+      if (state.page < 0) state.page = 0;
+      all.forEach(function(r){ r.style.display = 'none'; });
+      rows.forEach(function(r, i){
+        r.style.display = (i >= state.page * PER && i < (state.page + 1) * PER) ? '' : 'none';
+      });
+      if (info) info.textContent = n ? (n + ' baris · hal ' + (state.page + 1) + '/' + pages) : 'kosong';
+      // page buttons: first, prev, window, next, last
+      pg.innerHTML = '';
+      if (pages <= 1) return;
+      var mk = function(label, page, dis, on){
+        var b = document.createElement('button');
+        b.className = 'pgb' + (dis ? ' dis' : '') + (on ? ' on' : '');
+        b.textContent = label;
+        if (!dis && !on) b.addEventListener('click', function(){
+          state.page = page; render();
+          if (box && box.scrollTop) box.scrollTop = 0;
+        });
+        pg.appendChild(b);
+      };
+      mk('‹', state.page - 1, state.page === 0, false);
+      var from = Math.max(0, Math.min(state.page - 2, pages - 5));
+      var to = Math.min(pages, from + 5);
+      if (from > 0) { mk('1', 0, false, false); if (from > 1) pg.insertAdjacentHTML('beforeend', '<span class="pgdots">…</span>'); }
+      for (var i = from; i < to; i++) mk(String(i + 1), i, false, i === state.page);
+      if (to < pages) { if (to < pages - 1) pg.insertAdjacentHTML('beforeend', '<span class="pgdots">…</span>'); mk(String(pages), pages - 1, false, false); }
+      mk('›', state.page + 1, state.page === pages - 1, false);
+    }
+    return {render: render, state: state, all: all};
+  }
+  var pager = {};
+  ['open', 'closed', 'pm'].forEach(function(k){
+    var m = make(k);
+    if (m) { pager[k] = m; m.render(); }
+  });
+
+  // ---- search box per table
+  [].slice.call(document.querySelectorAll('.q')).forEach(function(inp){
+    var key = inp.getAttribute('data-for');
+    inp.addEventListener('input', function(){
+      var p = pager[key]; if (!p) return;
+      var q = inp.value.trim().toLowerCase();
+      p.state.q = q;
+      p.state.rows = q ? p.all.filter(function(r){
+        return r.textContent.toLowerCase().indexOf(q) >= 0;
+      }) : p.all;
+      p.state.page = 0;
+      p.render();
+    });
+  });
+
+  // Typing in the search box must not be eaten by the 60s auto-reload.
+  window.addEventListener('beforeunload', function(){ localStorage.setItem('clea_tab', location.hash.slice(1) || 'ringkas'); });
+})();
+</script>
 
 <script>
 // Live mark prices. prices.json is written on the same host by prices.py,
@@ -749,6 +924,7 @@ tr:last-child td{border-bottom:0}
         "@@FIBHEAD@@": fib_head,
         "@@FIBROWS@@": "".join(fib_rows),
         "@@FIBNOTE@@": fib_note,
+        "@@NCLOSED@@": str(len(closed)),
         "@@N3@@": str(S3["n"]),
         "@@TOTR3@@": fmt_r(S3["r"]),
         "@@R3CLS@@": "up" if S3["r"] > 0 else ("dim2" if S3["n"] == 0 else "down"),

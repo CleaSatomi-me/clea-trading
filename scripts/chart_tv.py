@@ -65,6 +65,18 @@ const MAJORS = __MAJORS__;
 const OPEN = __OPEN__;
 const nav = document.getElementById('nav');
 const all = [...new Set([...OPEN, ...MAJORS])];
+// Embedded mode: the dashboard shows this page in an iframe and needs it to be
+// just the chart -- no header, no nav, no margins. Query params also pick the
+// symbol so the iframe can open on whatever is interesting.
+const P = new URLSearchParams(location.search);
+const EMBED = P.get('embed') === '1';
+const PICK = P.get('sym');
+if (EMBED) {
+  document.documentElement.classList.add('embed');
+  const st = document.createElement('style');
+  st.textContent = 'header{display:none!important}body{padding:0!important}';
+  document.head.appendChild(st);
+}
 let cur = null, widget = null;
 
 function mount(sym) {
@@ -108,7 +120,7 @@ all.forEach(sym => {
   b.onclick = () => mount(sym);
   nav.appendChild(b);
 });
-mount(all[0]);
+mount(all.includes(PICK) ? PICK : all[0]);
 </script></body></html>
 """
 
