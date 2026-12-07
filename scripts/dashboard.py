@@ -301,7 +301,7 @@ def main():
         pm_bars.append(
             '<div class="barrow">'
             '<span class="barlbl" style="color:%s">%s</span>'
-            '<span class="bartrack"><span class="barfill" style="width:%d%%%%;'
+            '<span class="bartrack"><span class="barfill" style="width:%d%%;'
             'background:linear-gradient(90deg,%s,%s55)"></span></span>'
             '<span class="barnum">%d</span>'
             '<span class="barr %s">%s</span></div>' % (
