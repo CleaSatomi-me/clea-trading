@@ -546,8 +546,9 @@ tr:last-child td{border-bottom:0}
     <span class="spt">Sudah final <b class="@@CLS@@">@@USDCL@@ USD</b></span>
     <span class="spt">Belum final <b class="@@OPN@@">@@USDOP@@ USD</b></span>
   </div>
-  <div class="herofoot note">Equity di atas mencampur keduanya — profit parsial
-  @@NO@@ posisi terbuka belum dikunci sampai sisa posisinya tutup.</div>
+  <div class="herofoot note">Equity di atas = modal awal + yang sudah final saja.
+  Angka "belum final" (@@USDOP@@ USD dari @@NO@@ posisi terbuka) TIDAK ikut dihitung —
+  itu hanya nilai berjalan, bisa hilang kalau harga berbalik.</div>
   @@SPARK@@
 </div>
 
