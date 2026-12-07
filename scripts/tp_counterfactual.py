@@ -102,6 +102,11 @@ def simulate(p, rows, k=1.0, tp_fixed_r=None):
         for i in range(3):
             if filled[i]:
                 continue
+            # Every rung this bar reached fills IN THIS BAR. The old `break`
+            # filled one leg per bar and then valued the rest at the bar's
+            # close — a single 15R candle was booked as "TP1 plus 60% at 14.8R",
+            # which is where the harness's +12.8R drift over the real ledger
+            # came from. It was measuring intrabar luck, not the target ladder.
             if best >= tp_r[i]:
                 realized += legs[i] * tp_r[i]
                 legs[i] = 0.0
@@ -109,7 +114,6 @@ def simulate(p, rows, k=1.0, tp_fixed_r=None):
                 if i == 0:
                     stop_r = 0.0      # TP1 -> stop to break-even, as the ledger does
                     stop_px = e
-                break
 
     # ran out of bars: mark to last close
     last = ((e - after[-1]["c"]) if short else (after[-1]["c"] - e)) / risk

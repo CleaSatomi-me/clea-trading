@@ -274,23 +274,23 @@ def main():
         de = r.get("d_equity") or 0.0
         cls = "up" if de > 0.001 else ("down" if de < -0.001 else "dim2")
         h_rows.append(
-            '<tr><td class="dim2">%s</td>'
-            '<td class="num dim2">%d</td>'
-            '<td class="num">%d</td>'
-            '<td class="num">%d</td>'
-            '<td class="num">%d</td>'
-            '<td class="num">%s</td>'
-            '<td class="num %s">%s</td>'
-            '<td class="num %s">%+.2f%%</td></tr>' % (
-                esc(r.get("wib", "")),
-                r.get("pairs") or 0,
-                r.get("sig_v2") or 0,
-                r.get("sig_v3") or 0,
-                r.get("open") or 0,
-                fmt_px(r.get("equity") or 0),
-                cls, ("%+.2f" % de) if de else "0,00",
-                "up" if (r.get("ret_pct") or 0) > 0 else "down",
-                r.get("ret_pct") or 0))
+        '<tr><td class="dim2">%s</td>'
+        '<td class="num dim2">%d</td>'
+        '<td class="num">%d</td>'
+        '<td class="num">%d</td>'
+        '<td class="num">%d</td>'
+        '<td class="num">%s</td>'
+        '<td class="num %s">%s</td>'
+        '<td class="num %s">%s%%</td></tr>' % (
+            esc(r.get("wib", "")),
+            r.get("pairs") or 0,
+            r.get("sig_v2") or 0,
+            r.get("sig_v3") or 0,
+            r.get("open") or 0,
+            fmt_px(r.get("equity") or 0).replace(".", ","),
+            cls, (("%+.2f" % de) if de else "0,00").replace(".", ","),
+            "up" if (r.get("ret_pct") or 0) > 0 else "down",
+            ("%+.2f" % (r.get("ret_pct") or 0)).replace(".", ",")))
 
     # ---- signal rows
     sig_rows = []

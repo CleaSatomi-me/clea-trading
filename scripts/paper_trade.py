@@ -387,10 +387,16 @@ def _api_symbol(sym, feed_sym=None):
 
 
 def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
-    """Open paper positions from the published feed. Returns (opened, skipped)."""
+    """Open paper positions from the published feed.
+
+    Returns (opened, err, skipped). `skipped` used to be built and then
+    discarded (`return opened, None`), so a scan that rejected every signal
+    looked identical to a scan with no signals — the one thing the README says
+    a report must never be ambiguous about.
+    """
     feed, err = load_feed(path=feed_path)
     if err:
-        return [], err
+        return [], err, []
     seen = d.setdefault("seen", {})
     opened, skipped = [], []
     # Only one batch per published scan. Otherwise a second tick reads the same
@@ -399,7 +405,7 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
     # open more than max_open positions.
     feed_id = str(feed.get("generated_at")) + "|" + version
     if d.get("last_feed") == feed_id:
-        return [], None
+        return [], None, []
     d["last_feed"] = feed_id
     for sig in feed.get("signals", []):
         if len(opened) >= max_open:
@@ -412,8 +418,14 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
         # api symbol ("DGAI-USDT") with the feed's display label ("DGAI/USDT"),
         # so it never matched and never fired: 7 concurrent AR-USDT shorts were
         # open at once, all of them "already had an open position".
+        # Scoped per book on purpose: v2 and v3 are two scoreboards meant to be
+        # compared trade-for-trade. If a v2 position blocked v3, the shadow book
+        # would silently become "pairs v2 did not already take" — a sample
+        # selected by the other strategy, which is exactly what makes a
+        # comparison meaningless.
         api_sym = _api_symbol(sig["sym"], sig.get("api_sym"))
-        if any(o["symbol"] == api_sym for o in d["open"]):
+        if any(o["symbol"] == api_sym and o.get("source") == version
+               for o in d["open"]):
             skipped.append("%s sudah punya posisi terbuka" % sig["sym"])
             continue
         # ATR is recoverable from the published geometry: risk/ATR is known.
@@ -447,7 +459,7 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
     cutoff = int(time.time()) - 7*86400
     for k in [k for k, v in seen.items() if v < cutoff]:
         seen.pop(k, None)
-    return opened, None
+    return opened, None, skipped
 
 
 def wib_stamp(ts):
