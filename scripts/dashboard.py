@@ -599,7 +599,9 @@ tr:last-child td{border-bottom:0}
   .pane.grid2 .col1{position:sticky;top:56px;align-self:start}
   .pane.grid2 .col1 .card{display:flex;flex-direction:column;margin-bottom:0}
   .pane.grid2 .col1 .chartwrap{flex:1 1 auto;min-height:0}
-  .pane.grid2 .chartwrap iframe{height:calc(100vh - 330px);min-height:300px;max-height:none}
+  .pane.grid2 .chartwrap iframe{height:calc(100vh - 404px);min-height:300px;max-height:none}
+  .pane.grid2 .chartfoot{display:none}
+  .pane.grid2 .col1 h2{margin-bottom:8px}
 }
 @media(min-width:1080px){ .pane.grid2 .col2{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start} }
 .pane.grid2 .col1>*,.pane.grid2 .col2>*{min-width:0;max-width:100%}
