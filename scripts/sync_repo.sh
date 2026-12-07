@@ -18,7 +18,8 @@ MSG="${1:-sync: mirror live scripts}"
 [ -d "$REPO/.git" ] || { echo "repo tidak ada di $REPO"; exit 1; }
 cd "$REPO"
 
-FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py prices.py postmortem.py snap.sh)
+FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py prices.py postmortem.py snap.sh
+  hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py)
 changed=0
 for f in "${FILES[@]}"; do
     if ! cmp -s "$SRC/$f" "scripts/$f"; then

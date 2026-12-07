@@ -379,6 +379,7 @@ def build_signal(a, d1h, max_stop_atr=2.0, floor_atr=0.30, buf_atr=0.30, min_ris
     tp_basis = 'struktur' if n_struct==3 else ('campur %d/3'%n_struct if n_struct else 'aritmetika R')
     return dict(sym=a['sym'], price=a['price'], side=side, entry_lo=entry_lo,
                 n_struct=n_struct, tp_basis=tp_basis,
+                fill_px=(entry_lo if side=='BEAR' else entry_hi),
                 entry_hi=entry_hi, tp=targets[:3], sl=sl, rr=rr,
                 atr=atr, risk_worst=risk_worst, stop_atr=stop_atr,
                 fee_r=fee_r, bind=BIND,
@@ -485,7 +486,15 @@ def main():
                           price=b['price'], entry_lo=b['entry_lo'], entry_hi=b['entry_hi'],
                           tp=b['tp'], sl=b['sl'], rr=b['rr'], stop_atr=b['stop_atr'],
                           fee_r=b['fee_r'], bind=b['bind'], tp_basis=b['tp_basis'],
-                          note=b['note'])
+                          note=b['note'],
+                          # Features, published so the ledger can learn. Without
+                          # these the only thing anyone can measure afterwards is
+                          # the outcome itself -- and an outcome that cannot be
+                          # attributed to an input feature is trivia, not a lesson.
+                          stop_tp1_r=round(abs(b['tp'][0]-b['fill_px'])/max(abs(b['sl']-b['fill_px']),1e-12),3),
+                          zone_width_atr=round(b['zone_width_atr'],3),
+                          score=b.get('score',0),
+                          n_struct=b.get('n_struct', 0))
                      for b in candidates],
         )
         os.makedirs(PUB_DIR, exist_ok=True)

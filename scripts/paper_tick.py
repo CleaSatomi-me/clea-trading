@@ -46,6 +46,19 @@ for p in new_closed:
 #    rules (stop 2.5-4.0 ATR, RR always 1.0) and would have rejected 100% of the
 #    v2 geometry (median stop 0.57 ATR) -- a scoreboard for a strategy nobody sees.
 opened, feed_err = pt.open_from_feed(d, max_open=6)
+
+# v3 runs as a SHADOW book: same engine, same settlement, different geometry.
+# Separate `source` tag means the two versions can be compared trade-for-trade
+# instead of being averaged into one number that describes neither.
+try:
+    _o3, _e3 = pt.open_from_feed(d, max_open=6,
+                                 feed_path=os.path.expanduser(
+                                     "~/.hermes/cache/charts/signals_v3.json"),
+                                 version="v3")
+    if _o3:
+        lines.append("🧪 v3 shadow: %d posisi dibuka" % len(_o3))
+except Exception as e:
+    lines.append("⚠️ v3: %s" % e)
 if feed_err:
     lines.append(f"⚠️ feed: {feed_err}")
 

@@ -146,7 +146,12 @@ def main():
                     avgl=(sum(l) / len(l)) if l else 0.0,
                     pf=(gw / gl) if gl else 0.0)
 
+    v3c = [p for p in closed if p.get("source") == "v3"]
+    v3o = [p for p in opens if p.get("source") == "v3"]
+    v2o = [p for p in opens if p.get("source") == "v2"]
+
     S = stats(v2c)
+    S3 = stats(v3c)
     So = stats(oldc)
 
     curve = [START]
@@ -529,6 +534,32 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div class="card">
+  <h2>v2 vs v3 — perubahan dari evaluasi</h2>
+  <div class="dim2" style="font-size:11.5px;margin-bottom:11px">
+    v2 = geometri lama (TP1 ≈1,9R, stop ≈0,7 ATR). v3 = TP1 1,0R dan stop 0,9 ATR,
+    keduanya diambil dari 91 trade tertutup. Dua buku terpisah, mesin sama —
+    supaya bisa dibandingkan, bukan dirata-rata.
+  </div>
+  <div class="wrap"><table>
+    <tr><th></th><th>v2</th><th>v3</th><th>Bedanya</th></tr>
+    <tr><td class="dim2">TP1 yang dipasang</td><td class="num">≈1,92R</td>
+        <td class="num up">1,00R</td><td class="dim2">median MFE 47 SL cuma 0,48R</td></tr>
+    <tr><td class="dim2">Stop</td><td class="num">≈0,72 ATR</td>
+        <td class="num up">0,9 ATR</td><td class="dim2">88% stop v2 di bawah 1 ATR</td></tr>
+    <tr><td class="dim2">Trade tertutup</td><td class="num">@@N@@</td>
+        <td class="num">@@N3@@</td><td class="dim2">v3 baru mulai</td></tr>
+    <tr><td class="dim2">Total R</td><td class="num @@RCLS@@">@@TOTR@@</td>
+        <td class="num @@R3CLS@@">@@TOTR3@@</td><td class="dim2">belum sebanding</td></tr>
+    <tr><td class="dim2">Posisi terbuka</td><td class="num">@@NOV2@@</td>
+        <td class="num">@@NOV3@@</td><td class="dim2">v3 bayangan, uang kertas</td></tr>
+  </table></div>
+  <div class="warn" style="margin-top:11px;border-radius:9px;padding:9px 11px">
+    <b>Jangan bandingkan angkanya dulu.</b> v3 belum punya satu pun trade tertutup;
+    selisih sekarang cuma mencerminkan berapa lama masing-masing berjalan.
+  </div>
+</div>
+
+<div class="card">
   <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
   <div class="wrap"><table>
     <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
@@ -653,6 +684,11 @@ tr:last-child td{border-bottom:0}
         "@@NPAIR@@": str(feed.get("n_pairs", 0)),
         "@@NPAIR2@@": str(feed.get("n_pairs", 0)),
         "@@NLEGACY@@": str(So["n"]),
+        "@@N3@@": str(S3["n"]),
+        "@@TOTR3@@": fmt_r(S3["r"]),
+        "@@R3CLS@@": "up" if S3["r"] >= 0 else "down",
+        "@@NOV2@@": str(len(v2o)),
+        "@@NOV3@@": str(len(v3o)),
         "@@OPENROWS@@": "".join(open_rows) or '<tr><td colspan="10" class="dim2">tidak ada</td></tr>',
         "@@CLOSEDROWS@@": "".join(closed_rows) or '<tr><td colspan="7" class="dim2">tidak ada</td></tr>',
         "@@SIGROWS@@": "".join(sig_rows) or '<tr><td colspan="6" class="dim2">tidak ada yang lolos</td></tr>',

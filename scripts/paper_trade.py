@@ -113,7 +113,7 @@ def save(d):
 
 def open_position(d, symbol, side, entry, tp1, tp2, tp3, sl, interval="1h",
                   note="", opened_at=None, rr_note="", atr_ref=None, slip=None,
-                  entry_slip_px=None):
+                  entry_slip_px=None, feats=None, version="v2"):
     # A worse entry fill is a worse PRICE, never a smaller risk: widening the
     # stop to keep risk constant would silently re-introduce the bug that made
     # the structural stop dead in the scanner.
@@ -143,7 +143,11 @@ def open_position(d, symbol, side, entry, tp1, tp2, tp3, sl, interval="1h",
         "slip": slip or {"entry": SLIP_ENTRY_ATR, "stop": SLIP_STOP_ATR,
                          "target": SLIP_TARGET_ATR},
         "entry_slip_px": entry_slip_px,
-        "source": "v2",
+        "source": version,
+        # Entry-time features, kept as NUMBERS. They used to live only inside the
+        # human-readable `note` string, which meant no analysis could ever group
+        # outcomes by them -- every attribution attempt returned zeros.
+        "feats": feats or {},
         "marks": [],
     }
     d["open"].append(pos)
@@ -196,10 +200,24 @@ def settle(d):
                 f"kline window starts {rows[0]['t']} > opened_at {pos['opened_at']}")
             continue
 
+        # MFE/MAE are the only way to answer "was the target too far?" without
+        # guessing: the ledger records how far price actually went our way, at
+        # the moment the position closes, so no later re-fetch is needed.
+        entry_px = float(pos["entry"])
+        risk_px = abs(float(pos.get("sl_initial") or pos["sl"]) - entry_px) or 1e-12
+        mfe_r = pos.get("mfe_r") or 0.0
+        mae_r = pos.get("mae_r") or 0.0
+
         for r in after:
             if pos["status"] != "open":
                 break
             short = pos["side"] == "short"
+            fav = ((entry_px - r["l"]) if short else (r["h"] - entry_px)) / risk_px
+            adv = ((r["h"] - entry_px) if short else (entry_px - r["l"])) / risk_px
+            if fav > mfe_r:
+                mfe_r = fav
+            if adv > mae_r:
+                mae_r = adv
 
             # worst case first: stop before target inside the same candle
             slp = pos.get("slip", {})
@@ -236,6 +254,8 @@ def settle(d):
                         break
 
         if pos["status"] != "open":
+            pos["mfe_r"] = round(mfe_r, 2)
+            pos["mae_r"] = round(mae_r, 2)
             pos["pnl_usd"] = round(pos["realized"], 2)
             pos["pnl_r"] = round(pos["realized"] / pos["risk_usd"], 2) if pos["risk_usd"] else 0
             pos["pnl_pct"] = round(pos["realized"] / (pos["notional"] or 1) * 100, 2)
@@ -319,7 +339,7 @@ def scan(symbol, interval="1h", min_stop_atr=2.5, max_stop_atr=4.0):
             "ema": (e7[i], e21[i], e50[i])}
 
 
-def load_feed(max_age_min=150):
+def load_feed(max_age_min=150, path=None):
     """Read the scanner's published signal feed.
 
     One scan, two consumers: the chat report and this ledger read the SAME
@@ -327,10 +347,11 @@ def load_feed(max_age_min=150):
     than the one being published. Returns (payload, error).
     """
     import datetime as _dt
-    if not os.path.exists(PUB):
+    src = path or PUB
+    if not os.path.exists(src):
         return None, "feed belum ada (scanner belum pernah jalan)"
     try:
-        with open(PUB) as f:
+        with open(src) as f:
             d = json.load(f)
     except Exception as e:
         return None, "feed tidak terbaca: %s" % e
@@ -365,9 +386,9 @@ def _api_symbol(sym, feed_sym=None):
     return sym.replace("/", "-")
 
 
-def open_from_feed(d, max_open=6):
+def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
     """Open paper positions from the published feed. Returns (opened, skipped)."""
-    feed, err = load_feed()
+    feed, err = load_feed(path=feed_path)
     if err:
         return [], err
     seen = d.setdefault("seen", {})
@@ -376,7 +397,7 @@ def open_from_feed(d, max_open=6):
     # feed, finds the first 6 already seen, and quietly opens the NEXT 6 signals
     # from the same hour — doubling exposure on a scan that was never meant to
     # open more than max_open positions.
-    feed_id = str(feed.get("generated_at"))
+    feed_id = str(feed.get("generated_at")) + "|" + version
     if d.get("last_feed") == feed_id:
         return [], None
     d["last_feed"] = feed_id
@@ -401,7 +422,17 @@ def open_from_feed(d, max_open=6):
                             float(sig["tp"][0]), float(sig["tp"][1]), float(sig["tp"][2]),
                             float(sig["sl"]), interval="1h",
                             note=f"v2 {sig.get('bind','')} | TP {sig.get('tp_basis','')} | fee {sig.get('fee_r',0):.2f}R",
-                            atr_ref=atr_val)
+                            atr_ref=atr_val,
+                            version=version,
+                            feats={"stop_tp1_r": sig.get("stop_tp1_r"),
+                                   "zone_width_atr": sig.get("zone_width_atr"),
+                                   "score": sig.get("score"),
+                                   "n_struct": sig.get("n_struct"),
+                                   "bind": sig.get("bind"),
+                                   "tp_basis": sig.get("tp_basis"),
+                                   "stop_atr": sig.get("stop_atr"),
+                                   "fee_r": sig.get("fee_r"),
+                                   "rr": sig.get("rr")})
         seen[key] = int(time.time())
         opened.append(pos)
     cutoff = int(time.time()) - 7*86400
