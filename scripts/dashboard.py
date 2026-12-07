@@ -412,7 +412,8 @@ h2 .cnt{margin-left:auto;font-size:11px;font-weight:600;color:var(--dim);
 table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:100%}
 th{text-align:left;color:var(--dim2);font-weight:600;font-size:9.5px;
   text-transform:uppercase;letter-spacing:.8px;padding:5px 7px;
-  border-bottom:1px solid var(--line);white-space:nowrap}
+  border-bottom:1px solid rgba(255,255,255,.13);white-space:nowrap}
+th.num{text-align:right}
 td{padding:7px;border-bottom:1px solid rgba(255,255,255,.045);vertical-align:middle}
 tbody tr:hover,tr:hover{background:rgba(255,255,255,.022)}
 tr:last-child td{border-bottom:0}
@@ -536,12 +537,12 @@ tr:last-child td{border-bottom:0}
 <div class="card">
   <h2>v2 vs v3 — perubahan dari evaluasi</h2>
   <div class="dim2" style="font-size:11.5px;margin-bottom:11px">
-    v2 = geometri lama (TP1 ≈1,9R, stop ≈0,7 ATR). v3 = TP1 1,0R dan stop 0,9 ATR,
+    v2 = geometri lama (TP1 ≈ 1,9R, stop ≈ 0,7 ATR). v3 = TP1 1,0R dan stop 0,9 ATR,
     keduanya diambil dari 91 trade tertutup. Dua buku terpisah, mesin sama —
     supaya bisa dibandingkan, bukan dirata-rata.
   </div>
   <div class="wrap"><table>
-    <tr><th></th><th>v2</th><th>v3</th><th>Bedanya</th></tr>
+    <tr><th></th><th class="num">v2</th><th class="num">v3</th><th>Bedanya</th></tr>
     <tr><td class="dim2">TP1 yang dipasang</td><td class="num">≈1,92R</td>
         <td class="num up">1,00R</td><td class="dim2">median MFE 47 SL cuma 0,48R</td></tr>
     <tr><td class="dim2">Stop</td><td class="num">≈0,72 ATR</td>
@@ -686,7 +687,7 @@ tr:last-child td{border-bottom:0}
         "@@NLEGACY@@": str(So["n"]),
         "@@N3@@": str(S3["n"]),
         "@@TOTR3@@": fmt_r(S3["r"]),
-        "@@R3CLS@@": "up" if S3["r"] >= 0 else "down",
+        "@@R3CLS@@": "up" if S3["r"] > 0 else ("dim2" if S3["n"] == 0 else "down"),
         "@@NOV2@@": str(len(v2o)),
         "@@NOV3@@": str(len(v3o)),
         "@@OPENROWS@@": "".join(open_rows) or '<tr><td colspan="10" class="dim2">tidak ada</td></tr>',
