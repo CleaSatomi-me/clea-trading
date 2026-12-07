@@ -733,8 +733,7 @@ tr:last-child td{border-bottom:0}
         <td class="num">@@NOV3@@</td><td class="dim2">v3 bayangan, uang kertas</td></tr>
   </table></div>
   <div class="warn" style="margin-top:11px;border-radius:9px;padding:9px 11px">
-    <b>Jangan bandingkan angkanya dulu.</b> v3 belum punya satu pun trade tertutup;
-    selisih sekarang cuma mencerminkan berapa lama masing-masing berjalan.
+    @@V3NOTE@@
   </div>
 </div>
 
@@ -751,6 +750,8 @@ tr:last-child td{border-bottom:0}
     @@FIBROWS@@
   </table></div>
   <div class="dim2" style="margin-top:10px;font-size:11.5px">@@FIBNOTE@@</div>
+</div>
+
 <div class="card">
   <h2>Sebab tiap SL <span class="cnt">otomatis, bukan manual</span></h2>
   <div class="dim2" style="font-size:11px;margin-bottom:11px">
@@ -784,8 +785,6 @@ tr:last-child td{border-bottom:0}
 <div class="card">
   <h2>Temuan &amp; hipotesis</h2>
   @@FINDCARDS@@
-</div>
-
 </div>
 
 </div>
@@ -963,6 +962,14 @@ tr:last-child td{border-bottom:0}
         "@@FIBNOTE@@": fib_note,
         "@@NCLOSED@@": str(len(closed)),
         "@@N3@@": str(S3["n"]),
+        "@@V3NOTE@@": (
+            "<b>Jangan bandingkan angkanya dulu.</b> v3 belum punya satu pun trade tertutup; "
+            "selisih sekarang cuma mencerminkan berapa lama masing-masing berjalan."
+            if S3["n"] == 0 else
+            "<b>Jangan bandingkan angkanya dulu.</b> v3 baru punya %d trade tertutup "
+            "(%s) melawan %d milik v2 — sampelnya masih terlalu kecil untuk menyimpulkan "
+            "siapa yang lebih baik." % (S3["n"], fmt_r(S3["r"]), S["n"])
+        ),
         "@@TOTR3@@": fmt_r(S3["r"]),
         "@@R3CLS@@": "up" if S3["r"] > 0 else ("dim2" if S3["n"] == 0 else "down"),
         "@@NOV2@@": str(len(v2o)),
