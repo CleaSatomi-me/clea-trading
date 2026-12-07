@@ -408,7 +408,12 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
         key = "|".join(str(x) for x in _fingerprint(sig))
         if key in seen:
             continue
-        if any(o["symbol"] == sig["sym"] for o in d["open"]):
+        # Compare CONTRACT to CONTRACT. The guard used to compare the ledger's
+        # api symbol ("DGAI-USDT") with the feed's display label ("DGAI/USDT"),
+        # so it never matched and never fired: 7 concurrent AR-USDT shorts were
+        # open at once, all of them "already had an open position".
+        api_sym = _api_symbol(sig["sym"], sig.get("api_sym"))
+        if any(o["symbol"] == api_sym for o in d["open"]):
             skipped.append("%s sudah punya posisi terbuka" % sig["sym"])
             continue
         # ATR is recoverable from the published geometry: risk/ATR is known.
