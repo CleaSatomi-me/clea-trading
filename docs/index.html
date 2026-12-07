@@ -3,119 +3,281 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Trade — Clea</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--tx:#e6edf3;--dim:#8b949e;
---pos:#3ddc97;--neg:#ff6b6b;--acc:#58a6ff}
+:root{
+  --bg:#06090e; --panel:rgba(20,26,36,.72); --line:rgba(255,255,255,.075);
+  --tx:#e9f0f8; --dim:#8492a3; --dim2:#6b7888;
+  --pos:#2ee6a1; --neg:#ff5f6d; --acc:#37d5ff; --violet:#a75cff; --gold:#ffb454;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);
-font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-padding:16px;max-width:900px;margin:0 auto}
-h1{font-size:19px;margin:0 0 2px;letter-spacing:-.2px}
-.sub{color:var(--dim);font-size:12px;margin-bottom:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-padding:14px;margin-bottom:12px}
-.big{font-size:30px;font-weight:700;letter-spacing:-1px;margin:2px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.kv{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
-.kv .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-.kv .v{font-size:17px;font-weight:600;margin-top:2px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;
-text-transform:uppercase;letter-spacing:.4px;padding:6px 6px;border-bottom:1px solid var(--line)}
-td{padding:7px 6px;border-bottom:1px solid #1b2129}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--tx);padding:18px 16px 60px;max-width:940px;margin:0 auto;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  background:
+    radial-gradient(880px 460px at 8% -12%,rgba(55,213,255,.13),transparent 62%),
+    radial-gradient(760px 420px at 96% -6%,rgba(167,92,255,.15),transparent 60%),
+    radial-gradient(600px 300px at 50% 108%,rgba(46,230,161,.07),transparent 65%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--acc);text-decoration:none}
+
+/* ── header ── */
+.hero{
+  position:relative;overflow:hidden;border-radius:18px;padding:18px;
+  background:linear-gradient(160deg,rgba(28,36,50,.92),rgba(13,18,26,.9));
+  border:1px solid var(--line);
+  box-shadow:0 18px 44px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+  margin-bottom:14px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(520px 200px at 12% 0%,rgba(55,213,255,.16),transparent 70%);
+}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  position:relative;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--pos);
+  box-shadow:0 0 0 0 rgba(46,230,161,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(46,230,161,.55)}
+  70%{box-shadow:0 0 0 9px rgba(46,230,161,0)}
+  100%{box-shadow:0 0 0 0 rgba(46,230,161,0)}
+}
+h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
+.tagline{color:var(--dim);font-size:11.5px;letter-spacing:.2px}
+.btn{
+  font-size:12px;font-weight:600;padding:7px 13px;border-radius:9px;
+  border:1px solid rgba(55,213,255,.4);color:#dff7ff;white-space:nowrap;
+  background:linear-gradient(120deg,rgba(55,213,255,.18),rgba(167,92,255,.18));
+  transition:.18s;
+}
+.btn:hover{background:linear-gradient(120deg,rgba(55,213,255,.32),rgba(167,92,255,.32));
+  transform:translateY(-1px)}
+.eqlabel{color:var(--dim);font-size:10.5px;text-transform:uppercase;
+  letter-spacing:1.1px;margin-top:14px}
+.eq{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:1px}
+.eqnum{font-size:40px;font-weight:750;letter-spacing:-1.8px;line-height:1.05;
+  background:linear-gradient(100deg,#fff 20%,#9fe9ff 60%,#c9a7ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.chipret{font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;
+  border:1px solid currentColor;background:rgba(255,255,255,.04)}
+.herofoot{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;
+  color:var(--dim);font-size:12px}
+.sp{display:block;width:100%;height:112px;margin-top:12px}
+/* ── kpi ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;
+  margin-bottom:14px}
+.kv{position:relative;overflow:hidden;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.kv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--bar,var(--acc));opacity:.85}
+.kv .k{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.9px}
+.kv .v{font-size:19px;font-weight:700;letter-spacing:-.4px;margin-top:3px}
+.ringwrap{display:flex;align-items:center;gap:13px;margin-bottom:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ring{width:74px;height:74px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--pos) calc(var(--p) * 1%),rgba(255,255,255,.07) 0);
+  display:grid;place-items:center;position:relative}
+.ring:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#0b1017}
+.ringin{position:relative;z-index:1;text-align:center;line-height:1.1}
+.ringin b{font-size:18px;display:block;letter-spacing:-.5px}
+.ringin span{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+.ringtxt{font-size:12.5px;color:var(--dim)}
+
+/* ── cards ── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(255,255,255,.14)}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:1.1px;color:#cfdae6;
+  margin:0 0 11px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:3px;height:12px;border-radius:2px;
+  background:linear-gradient(180deg,var(--acc),var(--violet))}
+h2 .cnt{margin-left:auto;font-size:11px;font-weight:600;color:var(--dim);
+  letter-spacing:.3px;text-transform:none}
+
+/* ── tables ── */
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:100%}
+th{text-align:left;color:var(--dim2);font-weight:600;font-size:9.5px;
+  text-transform:uppercase;letter-spacing:.8px;padding:5px 7px;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px;border-bottom:1px solid rgba(255,255,255,.045);vertical-align:middle}
+tbody tr:hover,tr:hover{background:rgba(255,255,255,.022)}
 tr:last-child td{border-bottom:0}
-.sym{font-weight:600;white-space:nowrap}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-.long{color:var(--pos)}.short{color:var(--neg)}
-.dim{color:var(--dim);font-size:12px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);
-margin:0 0 10px;font-weight:600}
-.warn{background:#2d1b00;border-color:#5c3d00;color:#ffb454;font-size:12.5px}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
-border:1px solid var(--line);color:var(--dim);margin-right:6px}
-.finding{border-left:2px solid var(--acc);padding:10px 0 10px 12px;margin-bottom:10px}
+.sym{font-weight:700;white-space:nowrap;letter-spacing:-.2px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dim2{color:var(--dim2);font-size:11.5px}
+.ev{font-size:11px;line-height:1.4;max-width:290px}
+.up{color:var(--pos)}.down{color:var(--neg)}
+.pill{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.6px;
+  padding:2px 7px;border-radius:5px;white-space:nowrap}
+.pill.up{color:#8bf0c8;background:rgba(46,230,161,.13);border:1px solid rgba(46,230,161,.3)}
+.pill.down{color:#ffb0b6;background:rgba(255,95,109,.13);border:1px solid rgba(255,95,109,.3)}
+.chip{display:inline-block;font-size:10px;font-weight:650;padding:1px 6px;
+  border-radius:5px;background:rgba(255,255,255,.055);
+  border:1px solid var(--line);color:#c3cedb}
+.chip.up{color:#8bf0c8;border-color:rgba(46,230,161,.3);background:rgba(46,230,161,.1)}
+.chip.down{color:#ffb0b6;border-color:rgba(255,95,109,.3);background:rgba(255,95,109,.1)}
+.badge{display:inline-block;font-weight:700;font-size:11.5px;padding:2px 7px;
+  border-radius:6px;font-variant-numeric:tabular-nums}
+.badge.up{color:#8bf0c8;background:rgba(46,230,161,.12);border:1px solid rgba(46,230,161,.26)}
+.badge.down{color:#ffb0b6;background:rgba(255,95,109,.12);border:1px solid rgba(255,95,109,.26)}
+
+/* ── cause bars ── */
+.barrow{display:grid;grid-template-columns:132px 1fr 30px 62px;
+  align-items:center;gap:9px;margin-bottom:6px}
+.barlbl{font-size:11px;font-weight:600;text-align:right;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.bartrack{height:9px;border-radius:6px;background:rgba(255,255,255,.055);overflow:hidden}
+.barfill{display:block;height:100%;border-radius:6px;
+  animation:grow .7s cubic-bezier(.3,1,.4,1) both}
+@keyframes grow{from{width:0}}
+.barnum{font-size:11.5px;font-weight:700;text-align:right;color:#cdd8e4}
+.barr{font-size:10.5px;font-weight:600;text-align:right;
+  font-variant-numeric:tabular-nums;opacity:.95}
+
+/* ── findings ── */
+.finding{position:relative;border-left:2px solid var(--acc);padding:9px 0 9px 12px;
+  margin-bottom:11px}
 .finding:last-child{margin-bottom:0}
-.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.ftag{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
-color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
-.fdate{font-size:11px;color:var(--dim)}
-.ftitle{font-weight:600;font-size:14px;margin-bottom:3px}
-.fbody{color:#b8c2cc;font-size:13px}
+.finding:before{content:"";position:absolute;left:-2px;top:9px;width:2px;height:16px;
+  background:var(--violet);border-radius:2px}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.ftag{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;
+  color:#9fe9ff;border:1px solid rgba(55,213,255,.32);border-radius:5px;padding:1px 6px;
+  background:rgba(55,213,255,.09)}
+.fdate{font-size:10.5px;color:var(--dim2)}
+.ftitle{font-weight:650;font-size:13.5px;margin-bottom:3px;line-height:1.4}
+.fbody{color:#a9b6c4;font-size:12.5px;line-height:1.5}
+
+/* ── warn ── */
+.warn{background:linear-gradient(120deg,rgba(255,180,84,.11),rgba(255,95,109,.06));
+  border-color:rgba(255,180,84,.3);color:#ffd49b;font-size:12px;line-height:1.55}
+.warn b{color:#ffb454;letter-spacing:.4px}
+
+.live{color:var(--acc);font-variant-numeric:tabular-nums;font-weight:650}
+#livestamp{color:var(--acc);font-weight:600}
+.foot{color:var(--dim2);font-size:11px;text-align:center;margin-top:18px;line-height:1.6}
+@media(max-width:560px){
+  .eqnum{font-size:32px}
+  .barrow{grid-template-columns:96px 1fr 24px 56px;gap:6px}
+  .barlbl,.barnum{font-size:10px}
+  .ev{max-width:none}
+}
 </style></head><body>
 
-<h1>Paper Trade — Clea <a href="./chart.html" style="float:right;font-size:12px;font-weight:400;color:#2962ff;text-decoration:none;border:1px solid #2a2e39;border-radius:6px;padding:3px 9px">Chart realtime &rarr;</a></h1>
-<div class="sub">Diperbarui 07-12-2026 14:01 WIB · sumber: ledger v2 (sinyal scanner 1H)<br>Harga live: <span id="livestamp">memuat…</span> · auto-refresh 60 detik</div>
+<div class="hero">
+  <div class="hrow">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Paper Trade — Clea</h1>
+        <div class="tagline">Sinyal scanner 1H · ledger v2 · diuji, belum dipercaya</div>
+      </div>
+    </div>
+    <a class="btn" href="./chart.html">Chart realtime →</a>
+  </div>
 
-<div class="card">
-  <div class="k dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Equity</div>
-  <div class="big">11.111,23 <span style="font-size:15px;color:#3ddc97">(+11.11%)</span></div>
-  <div class="dim" style="font-size:12px">Modal awal 10.000,00 USD · realized 1.111,23 USD</div>
-  <svg viewBox="0 0 560 90" width="100%" height="90" preserveAspectRatio="none"><polyline points="6.0,42.8 12.8,38.9 19.5,43.0 26.3,47.1 33.1,39.6 39.8,32.2 46.6,24.8 53.4,17.3 60.1,9.9 66.9,6.0 73.7,11.0 80.4,16.0 87.2,21.1 94.0,26.2 100.7,31.2 107.5,36.2 114.2,33.3 121.0,30.4 127.8,35.4 134.5,28.6 141.3,16.5 148.1,21.4 154.8,26.3 161.6,31.2 168.4,36.1 175.1,33.2 181.9,38.2 188.7,35.4 195.4,40.3 202.2,45.3 209.0,42.5 215.7,47.5 222.5,52.3 229.3,56.9 236.0,61.3 242.8,65.9 249.6,63.3 256.3,68.1 263.1,72.7 269.9,70.0 276.6,74.5 283.4,79.0 290.1,75.0 296.9,79.5 303.7,84.0 310.4,73.1 317.2,62.9 324.0,67.4 330.7,57.2 337.5,61.8 344.3,66.7 351.0,71.5 357.8,64.4 364.6,53.3 371.3,58.0 378.1,62.6 384.9,51.1 391.6,55.8 398.4,44.6 405.2,49.6 411.9,54.2 418.7,58.8 425.5,63.6 432.2,68.7 439.0,57.9 445.8,47.1 452.5,51.8 459.3,49.2 466.0,46.6 472.8,51.2 479.6,56.0 486.3,53.2 493.1,41.8 499.9,39.3 506.6,36.8 513.4,34.3 520.2,31.4 526.9,28.7 533.7,26.0 540.5,23.5 547.2,28.8 554.0,33.9" fill="none" stroke="#3ddc97" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>
+  <div class="eqlabel">Equity</div>
+  <div class="eq">
+    <span class="eqnum">11.423,66</span>
+    <span class="chipret" style="color:#2ee6a1">+14,24%</span>
+  </div>
+  <div class="herofoot">
+    <span>Modal awal <b>10.000,00 USD</b></span>
+    <span>Realized <b>1.423,66 USD</b></span>
+  </div>
+  <svg class="sp" viewBox="0 0 680 132" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6a1" stop-opacity=".38"/><stop offset="1" stop-color="#2ee6a1" stop-opacity="0"/></linearGradient></defs><path d="M 10.0,62.9 L 18.1,57.3 L 26.3,63.2 L 34.4,69.0 L 42.6,58.3 L 50.7,47.6 L 58.9,36.9 L 67.0,26.3 L 75.2,15.6 L 83.3,10.0 L 91.5,17.2 L 99.6,24.4 L 107.8,31.7 L 115.9,39.0 L 124.1,46.2 L 132.2,53.4 L 140.4,49.2 L 148.5,45.0 L 156.7,52.2 L 164.8,42.4 L 173.0,25.1 L 181.1,32.1 L 189.3,39.1 L 197.4,46.2 L 205.6,53.2 L 213.7,49.0 L 221.9,56.2 L 230.0,52.2 L 238.1,59.3 L 246.3,66.5 L 254.4,62.4 L 262.6,69.6 L 270.7,76.5 L 278.9,83.1 L 287.0,89.5 L 295.2,96.0 L 303.3,92.3 L 311.5,99.2 L 319.6,105.7 L 327.8,101.9 L 335.9,108.4 L 344.1,114.9 L 352.2,109.1 L 360.4,115.5 L 368.5,122.0 L 376.7,106.4 L 384.8,91.7 L 393.0,98.2 L 401.1,83.5 L 409.3,90.1 L 417.4,97.2 L 425.6,104.0 L 433.7,93.8 L 441.9,78.0 L 450.0,84.7 L 458.1,91.3 L 466.3,74.8 L 474.4,81.6 L 482.6,65.4 L 490.7,72.6 L 498.9,79.1 L 507.0,85.8 L 515.2,92.8 L 523.3,100.0 L 531.5,84.5 L 539.6,69.0 L 547.8,75.8 L 555.9,72.1 L 564.1,68.3 L 572.2,74.9 L 580.4,81.8 L 588.5,77.7 L 596.7,61.3 L 604.8,57.8 L 613.0,54.3 L 621.1,50.6 L 629.3,46.5 L 637.4,42.6 L 645.6,38.7 L 653.7,35.2 L 661.9,42.7 L 670.0,50.1 L 670.0,132.0 L 10.0,132.0 Z" fill="url(#sg)"/><polyline points="10.0,62.9 18.1,57.3 26.3,63.2 34.4,69.0 42.6,58.3 50.7,47.6 58.9,36.9 67.0,26.3 75.2,15.6 83.3,10.0 91.5,17.2 99.6,24.4 107.8,31.7 115.9,39.0 124.1,46.2 132.2,53.4 140.4,49.2 148.5,45.0 156.7,52.2 164.8,42.4 173.0,25.1 181.1,32.1 189.3,39.1 197.4,46.2 205.6,53.2 213.7,49.0 221.9,56.2 230.0,52.2 238.1,59.3 246.3,66.5 254.4,62.4 262.6,69.6 270.7,76.5 278.9,83.1 287.0,89.5 295.2,96.0 303.3,92.3 311.5,99.2 319.6,105.7 327.8,101.9 335.9,108.4 344.1,114.9 352.2,109.1 360.4,115.5 368.5,122.0 376.7,106.4 384.8,91.7 393.0,98.2 401.1,83.5 409.3,90.1 417.4,97.2 425.6,104.0 433.7,93.8 441.9,78.0 450.0,84.7 458.1,91.3 466.3,74.8 474.4,81.6 482.6,65.4 490.7,72.6 498.9,79.1 507.0,85.8 515.2,92.8 523.3,100.0 531.5,84.5 539.6,69.0 547.8,75.8 555.9,72.1 564.1,68.3 572.2,74.9 580.4,81.8 588.5,77.7 596.7,61.3 604.8,57.8 613.0,54.3 621.1,50.6 629.3,46.5 637.4,42.6 645.6,38.7 653.7,35.2 661.9,42.7 670.0,50.1" fill="none" stroke="#2ee6a1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #2ee6a166)"/><circle cx="670.0" cy="50.1" r="4" fill="#2ee6a1"/></svg>
+</div>
+
+<div class="ringwrap">
+  <div class="ring" style="--p:42">
+    <div class="ringin"><b>42%</b><span>winrate</span></div>
+  </div>
+  <div class="ringtxt">
+    Profit factor <b style="color:var(--tx)">0,87</b> ·
+    avg win <b class="up"> +1,40R</b> ·
+    avg loss <b class="down"> -1,15R</b><br>
+    <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
+    auto-refresh 60 detik</span>
+  </div>
 </div>
 
 <div class="grid">
-  <div class="kv"><div class="k">Trade v2</div><div class="v">72</div></div>
-  <div class="kv"><div class="k">Total R</div><div class="v neg">-6.22R</div></div>
-  <div class="kv"><div class="k">Winrate</div><div class="v">42%</div></div>
-  <div class="kv"><div class="k">Avg win</div><div class="v pos">+1.40R</div></div>
-  <div class="kv"><div class="k">Avg loss</div><div class="v neg">-1.15R</div></div>
-  <div class="kv"><div class="k">Profit factor</div><div class="v">0.87</div></div>
-  <div class="kv"><div class="k">Terbuka</div><div class="v">22</div></div>
-  <div class="kv"><div class="k">Legacy closed</div><div class="v">9</div></div>
+  <div class="kv" style="--bar:var(--acc)"><div class="k">Trade v2</div><div class="v">72</div></div>
+  <div class="kv" style="--bar:#2ee6a1"><div class="k">Total R</div><div class="v down"> -6,22R</div></div>
+  <div class="kv" style="--bar:var(--pos)"><div class="k">Terbuka</div><div class="v">25</div></div>
+  <div class="kv" style="--bar:var(--violet)"><div class="k">Leg terealisasi</div><div class="v">16</div></div>
+  <div class="kv" style="--bar:var(--gold)"><div class="k">Pair diskor</div><div class="v">119</div></div>
+  <div class="kv" style="--bar:var(--dim)"><div class="k">Legacy closed</div><div class="v">9</div></div>
 </div>
 
-<div class="card warn" style="margin-top:12px">
-  <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan
-  rekomendasi. Trade v2 masih berkorelasi (satu scan = satu batch searah).
+<div class="card warn">
+  <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan rekomendasi.
+  Trade v2 masih berkorelasi — satu scan = satu batch searah, jadi 72 trade itu
+  bukan 72 bukti independen.
 </div>
 
 <div class="card">
-  <h2>Temuan & hipotesis</h2>
+  <h2>Posisi terbuka <span class="cnt">25 posisi</span></h2>
+  <div class="wrap"><table>
+    <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
+        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr>
+    <tr data-sym="ADA-USDT"><td class="sym">ADA-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">0.14020</td><td class="num dim2">0.14020</td><td class="num dim2">0.12960</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">03/12 12:00</td><td class="num up">+99.12</td><td class="dim2">2 leg terealisasi</td></tr><tr data-sym="XLM-USDT"><td class="sym">XLM-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.11661</td><td class="num dim2">0.11661</td><td class="num dim2">0.11933</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">06/12 20:04</td><td class="num up">+140.17</td><td class="dim2">2 leg terealisasi</td></tr><tr data-sym="DGAI-USDT"><td class="sym">DGAI-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">0.81994</td><td class="num dim2">0.81994</td><td class="num dim2">0.79890</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 03:11</td><td class="num up">+170.89</td><td class="dim2">2 leg terealisasi</td></tr><tr data-sym="AAVE-USDT"><td class="sym">AAVE-USDT</td><td><span class="pill up">LONG</span></td><td class="num">84.6073</td><td class="num dim2">84.6073</td><td class="num dim2">86.6300</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 04:12</td><td class="num up">+73.31</td><td class="dim2">1 leg terealisasi</td></tr><tr data-sym="LIGHTER-USDT"><td class="sym">LIGHTER-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">2.0959</td><td class="num dim2">2.1534</td><td class="num dim2">1.9833</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 06:14</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="DGAI-USDT"><td class="sym">DGAI-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">0.80073</td><td class="num dim2">0.80073</td><td class="num dim2">0.79131</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 07:15</td><td class="num up">+164.30</td><td class="dim2">2 leg terealisasi</td></tr><tr data-sym="LIGHTER-USDT"><td class="sym">LIGHTER-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">2.0842</td><td class="num dim2">2.1529</td><td class="num dim2">1.9523</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 07:15</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="BTW-USDT"><td class="sym">BTW-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">2.5229</td><td class="num dim2">2.5229</td><td class="num dim2">2.3716</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 08:16</td><td class="num up">+158.26</td><td class="dim2">2 leg terealisasi</td></tr><tr data-sym="WLD-USDT"><td class="sym">WLD-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.20723</td><td class="num dim2">0.20723</td><td class="num dim2">0.21080</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 09:17</td><td class="num up">+70.63</td><td class="dim2">1 leg terealisasi</td></tr><tr data-sym="BTW-USDT"><td class="sym">BTW-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">2.4130</td><td class="num dim2">2.5680</td><td class="num dim2">2.1861</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 09:17</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="RUNE-USDT"><td class="sym">RUNE-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.45308</td><td class="num dim2">0.44860</td><td class="num dim2">0.46168</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 10:18</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="PIEVERSE-USDT"><td class="sym">PIEVERSE-USDT</td><td><span class="pill up">LONG</span></td><td class="num">3.5329</td><td class="num dim2">3.4587</td><td class="num dim2">3.6729</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 10:18</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="BTW-USDT"><td class="sym">BTW-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">2.4132</td><td class="num dim2">2.5659</td><td class="num dim2">2.1861</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 10:18</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="PIEVERSE-USDT"><td class="sym">PIEVERSE-USDT</td><td><span class="pill up">LONG</span></td><td class="num">3.5638</td><td class="num dim2">3.4897</td><td class="num dim2">3.7036</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 11:19</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="LIGHTER-USDT"><td class="sym">LIGHTER-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">2.0428</td><td class="num dim2">2.0680</td><td class="num dim2">1.9945</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 11:19</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="M-USDT"><td class="sym">M-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">0.50303</td><td class="num dim2">0.50303</td><td class="num dim2">0.49382</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 12:20</td><td class="num up">+81.21</td><td class="dim2">1 leg terealisasi</td></tr><tr data-sym="BCH-USDT"><td class="sym">BCH-USDT</td><td><span class="pill up">LONG</span></td><td class="num">182.005</td><td class="num dim2">182.005</td><td class="num dim2">185.770</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 12:20</td><td class="num up">+81.65</td><td class="dim2">1 leg terealisasi</td></tr><tr data-sym="GRAMTON-USDT"><td class="sym">GRAMTON-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.79809</td><td class="num dim2">0.79038</td><td class="num dim2">0.81288</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 12:20</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="ENS-USDT"><td class="sym">ENS-USDT</td><td><span class="pill up">LONG</span></td><td class="num">2.8563</td><td class="num dim2">2.8563</td><td class="num dim2">2.9026</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 13:21</td><td class="num up">+81.13</td><td class="dim2">1 leg terealisasi</td></tr><tr data-sym="CRV-USDT"><td class="sym">CRV-USDT</td><td><span class="pill down">SHORT</span></td><td class="num">0.12726</td><td class="num dim2">0.12866</td><td class="num dim2">0.12458</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 13:21</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="AAVE-USDT"><td class="sym">AAVE-USDT</td><td><span class="pill up">LONG</span></td><td class="num">85.5075</td><td class="num dim2">84.6980</td><td class="num dim2">87.0590</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 13:21</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="GENIUS-USDT"><td class="sym">GENIUS-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.26373</td><td class="num dim2">0.26373</td><td class="num dim2">0.26698</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 13:21</td><td class="num up">+79.46</td><td class="dim2">1 leg terealisasi</td></tr><tr data-sym="STX-USDT"><td class="sym">STX-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.21017</td><td class="num dim2">0.20795</td><td class="num dim2">0.21443</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 14:22</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="TWT-USDT"><td class="sym">TWT-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.23791</td><td class="num dim2">0.23545</td><td class="num dim2">0.24262</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 14:22</td><td class="num up">–</td><td class="dim2">menunggu</td></tr><tr data-sym="AERO-USDT"><td class="sym">AERO-USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.33424</td><td class="num dim2">0.33124</td><td class="num dim2">0.34000</td><td class="num live" data-f="last">–</td><td class="num live" data-f="r">–</td><td class="dim2">07/12 14:22</td><td class="num up">–</td><td class="dim2">menunggu</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Sebab tiap SL <span class="cnt">otomatis, bukan manual</span></h2>
+  <div class="dim2" style="font-size:11px;margin-bottom:11px">
+    Ditulis oleh tick yang sama saat posisi ditutup. TP1 lalu BE 9 · untung lalu balik 2 · tidak terbaca 1
+  </div>
+  <div class="barrow"><span class="barlbl" style="color:#2ee6a1">TP1 lalu BE</span><span class="bartrack"><span class="barfill" style="width:100%%;background:linear-gradient(90deg,#2ee6a1,#2ee6a155)"></span></span><span class="barnum">9</span><span class="barr up"> +5,55R</span></div><div class="barrow"><span class="barlbl" style="color:#ffb454">untung lalu balik</span><span class="bartrack"><span class="barfill" style="width:22%%;background:linear-gradient(90deg,#ffb454,#ffb45455)"></span></span><span class="barnum">2</span><span class="barr down"> -2,28R</span></div><div class="barrow"><span class="barlbl" style="color:#8b98a8">tidak terbaca</span><span class="bartrack"><span class="barfill" style="width:11%%;background:linear-gradient(90deg,#8b98a8,#8b98a855)"></span></span><span class="barnum">1</span><span class="barr up"> +0,67R</span></div>
+</div>
+
+<div class="card">
+  <h2>Evaluasi tiap SL</h2>
+  <div class="wrap"><table>
+    <tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
+        <th>Bukti</th></tr>
+    <tr><td class="dim2">07-12-2026 12:00</td><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,67R</span></td><td><b style="color:#8b98a8">tidak terbaca</b></td><td class="dim2 ev">Kline tidak terbaca setelah entry.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,67R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.91R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge down">-1,14R</span></td><td><b style="color:#ffb454">untung lalu balik</b></td><td class="dim2 ev">MFE 1.6R — pernah hampir menyentuh TP1 2.6R, lalu berbalik menembus stop. Arah benar, geometri target terlalu jauh untuk gerakan yang tersedia.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge down">-1,14R</span></td><td><b style="color:#ffb454">untung lalu balik</b></td><td class="dim2 ev">MFE 1.78R — pernah hampir menyentuh TP1 1.91R, lalu berbalik menembus stop. Arah benar, geometri target terlalu jauh untuk gerakan yang tersedia.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">MORPHO</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,66R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.9R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,58R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">NEAR</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,57R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.67R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,58R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">M</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,65R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">NEAR</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,62R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.8R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">M</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,64R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim2">07-12-2026 12:00</td><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td class="num"><span class="badge up">+0,58R</span></td><td><b style="color:#2ee6a1">TP1 lalu BE</b></td><td class="dim2 ev">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr>
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Sinyal terakhir <span class="cnt">07-12-2026 15:00:59</span></h2>
+  <div style="margin-bottom:11px">
+    <span class="chip">4 sinyal</span>
+    <span class="chip">119 pair terbaca</span>
+  </div>
+  <div class="wrap"><table>
+    <tr><th>Pair</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP basis</th></tr>
+    <tr><td class="sym">DGAI/USDT</td><td><span class="pill down">SHORT</span></td><td class="num">0.79767</td><td class="num dim2">0.80302</td><td class="num dim2">0.78697</td><td class="dim2">aritmetika R</td></tr><tr><td class="sym">XTZ/USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.19812</td><td class="num dim2">0.19739</td><td class="num dim2">0.20252</td><td class="dim2">campur 1/3</td></tr><tr><td class="sym">MORPHO/USDT</td><td><span class="pill down">SHORT</span></td><td class="num">1.2126</td><td class="num dim2">1.2322</td><td class="num dim2">1.1734</td><td class="dim2">campur 1/3</td></tr><tr><td class="sym">SUI/USDT</td><td><span class="pill up">LONG</span></td><td class="num">0.59301</td><td class="num dim2">0.59098</td><td class="num dim2">0.60520</td><td class="dim2">campur 1/3</td></tr>
+  </table></div>
+  <div class="dim2" style="margin-top:11px;font-size:11px">Gugur: analyze_score_lt_4 111 · simbol_ambigu 2 · harga_di_bawah_0_10 2 · rr_di_bawah_1_2 1 · stop_terlalu_lebar 1</div>
+</div>
+
+<div class="card">
+  <h2>Temuan &amp; hipotesis</h2>
   <div class="finding"><div class="fh"><span class="ftag">per-setup</span><span class="fdate">2026-12-06 23:45</span></div><div class="ftitle">18 SL dipecah: 10 mati di bar pertama</div><div class="fbody">Diukur per trade dari kline: 10 dari 18 SL murni kena stop di bar ke-1 dengan adverse 0,8-4,0R (entry salah waktu), 7 bergerak dulu sampai MFE 1,1-2,1R lalu balik (TP1 1,92R kejauhan), 1 tidak pernah bergerak. Dua penyakit ini butuh obat berbeda: yang pertama soal entri/zona, yang kedua soal target. Rata-rata gabungan menyembunyikan keduanya.</div></div><div class="finding"><div class="fh"><span class="ftag">zona</span><span class="fdate">2026-12-06 21:40</span></div><div class="ftitle">Zona entri duduk di volume tipis</div><div class="fbody">Profil volume 200 bar / 40 bucket: median ratio share/base = 0,43x, artinya zona menampung volume &lt; separuh kepadatan merata. Penyebabnya terukur: volume_zones() hanya dipakai menggeser STOP (baris 301/344), tidak pernah dipakai membentuk entry.</div></div><div class="finding"><div class="fh"><span class="ftag">target</span><span class="fdate">2026-12-06 21:40</span></div><div class="ftitle">Target di luar jangkauan median</div><div class="fbody">MFE p50 0,48R (p75 2,06R), sementara TP1 dipasang di 1,92R. Hanya 8 dari 24 trade yang pernah menyentuh 1,9R. Bukan pasar yang pelit — target dipasang untuk sepertiga terbaik.</div></div><div class="finding"><div class="fh"><span class="ftag">stop</span><span class="fdate">2026-12-06 21:40</span></div><div class="ftitle">Stop tidak terlalu rapat</div><div class="fbody">Dari 23 trade yang kena SL, hanya 4 (17%) yang setelah kena stop harga balik &gt;=1R ke arah kita. Kalau stop terlalu sempit angka ini akan tinggi. Mayoritas SL = tesis salah, bukan kena sweep.</div></div><div class="finding"><div class="fh"><span class="ftag">geometri</span><span class="fdate">2026-12-06 23:00</span></div><div class="ftitle">Menang lebih kecil daripada kalah</div><div class="fbody">24 trade v2 tertutup: winrate 29%, avg win +1,09R vs avg loss -1,15R, total -11,95R. Payoff di bawah 1:1 dengan winrate 29% tidak bisa ditolong keberuntungan — aritmetikanya harus berubah.</div></div><div class="finding"><div class="fh"><span class="ftag">bug</span><span class="fdate">2026-12-06 23:12</span></div><div class="ftitle">Label tampilan bukan kontrak</div><div class="fbody">780 dari 922 kontrak hidup BingX punya displayName != symbol (TRUMP-&gt;TRUMPSOL, GRAM-&gt;GRAMTON, MON-&gt;MONAD, LIT-&gt;LIGHTER). Dua label dipakai dua kontrak sekaligus: MASK dan ONE — keduanya sekarang ditolak sebagai ambigu, bukan ditebak urutan dict.</div></div><div class="finding"><div class="fh"><span class="ftag">terbuka</span><span class="fdate">2026-12-06 23:12</span></div><div class="ftitle">Cap 6 posisi per scan belum diuji</div><div class="fbody">Kalau satu scan menghasilkan &gt;6 sinyal, sisanya tidak dibuka. Belum diukur apakah cap ini memotong setup terbaik atau justru menyelamatkan dari eksposur berlebih.</div></div>
 </div>
 
 <div class="card">
-  <h2>Evaluasi tiap SL — otomatis</h2>
-  <div class="dim" style="font-size:11.5px;margin-bottom:8px">
-    Ditulis oleh tick yang sama saat posisi ditutup. TP1 lalu BE 9 · untung lalu balik 2 · tidak terbaca 1
-  </div>
-  <table>
-    <tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
-        <th>Bukti</th></tr>
-    <tr><td class="dim">07-12-2026 12:00</td><td class="sym">ZRO</td><td>SHORT</td><td class="pos">+0.67R</td><td><b>tidak terbaca</b></td><td class="dim" style="font-size:11.5px">Kline tidak terbaca setelah entry.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">ZRO</td><td>SHORT</td><td class="pos">+0.67R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.91R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">ZRO</td><td>SHORT</td><td class="neg">-1.14R</td><td><b>untung lalu balik</b></td><td class="dim" style="font-size:11.5px">MFE 1.6R — pernah hampir menyentuh TP1 2.6R, lalu berbalik menembus stop. Arah benar, geometri target terlalu jauh untuk gerakan yang tersedia.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">ZRO</td><td>SHORT</td><td class="neg">-1.14R</td><td><b>untung lalu balik</b></td><td class="dim" style="font-size:11.5px">MFE 1.78R — pernah hampir menyentuh TP1 1.91R, lalu berbalik menembus stop. Arah benar, geometri target terlalu jauh untuk gerakan yang tersedia.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">MORPHO</td><td>SHORT</td><td class="pos">+0.66R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.9R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">DGAI</td><td>SHORT</td><td class="pos">+0.58R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">NEAR</td><td>SHORT</td><td class="pos">+0.57R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.67R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">DGAI</td><td>SHORT</td><td class="pos">+0.58R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">M</td><td>SHORT</td><td class="pos">+0.65R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">NEAR</td><td>SHORT</td><td class="pos">+0.62R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.8R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">M</td><td>SHORT</td><td class="pos">+0.64R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr><tr><td class="dim">07-12-2026 12:00</td><td class="sym">DGAI</td><td>SHORT</td><td class="pos">+0.58R</td><td><b>TP1 lalu BE</b></td><td class="dim" style="font-size:11.5px">TP1 1.92R tercapai, lalu stop dipindah ke titik masuk dan kena di situ. Ini bukan kegagalan — proteksinya bekerja seperti rancangan.</td></tr>
-  </table>
-</div>
-
-<div class="card">
-  <h2>Posisi terbuka (22)</h2>
-  <table>
-    <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
-        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr>
-    <tr data-sym="ADA-USDT"><td class="sym">ADA-USDT</td><td class="short">SHORT</td><td>0.14020</td><td>0.14020</td><td>0.12960</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>03/12 12:00</td><td class="pos">+99.12</td><td>2 leg terealisasi</td></tr><tr data-sym="XLM-USDT"><td class="sym">XLM-USDT</td><td class="long">LONG</td><td>0.11661</td><td>0.11661</td><td>0.11933</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>06/12 20:04</td><td class="pos">+140.17</td><td>2 leg terealisasi</td></tr><tr data-sym="DGAI-USDT"><td class="sym">DGAI-USDT</td><td class="short">SHORT</td><td>0.81994</td><td>0.81994</td><td>0.79890</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 03:11</td><td class="pos">+170.89</td><td>2 leg terealisasi</td></tr><tr data-sym="AAVE-USDT"><td class="sym">AAVE-USDT</td><td class="long">LONG</td><td>84.6073</td><td>84.6073</td><td>86.6300</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 04:12</td><td class="pos">+73.31</td><td>1 leg terealisasi</td></tr><tr data-sym="LIGHTER-USDT"><td class="sym">LIGHTER-USDT</td><td class="short">SHORT</td><td>2.0959</td><td>2.1534</td><td>1.9833</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 06:14</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="DGAI-USDT"><td class="sym">DGAI-USDT</td><td class="short">SHORT</td><td>0.80073</td><td>0.80073</td><td>0.79131</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 07:15</td><td class="pos">+164.30</td><td>2 leg terealisasi</td></tr><tr data-sym="LIGHTER-USDT"><td class="sym">LIGHTER-USDT</td><td class="short">SHORT</td><td>2.0842</td><td>2.1529</td><td>1.9523</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 07:15</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="BTW-USDT"><td class="sym">BTW-USDT</td><td class="short">SHORT</td><td>2.5229</td><td>2.5229</td><td>2.3716</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 08:16</td><td class="pos">+158.26</td><td>2 leg terealisasi</td></tr><tr data-sym="WLD-USDT"><td class="sym">WLD-USDT</td><td class="long">LONG</td><td>0.20723</td><td>0.20509</td><td>0.21080</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 09:17</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="BTW-USDT"><td class="sym">BTW-USDT</td><td class="short">SHORT</td><td>2.4130</td><td>2.5680</td><td>2.1861</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 09:17</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="RUNE-USDT"><td class="sym">RUNE-USDT</td><td class="long">LONG</td><td>0.45308</td><td>0.44860</td><td>0.46168</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 10:18</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="PIEVERSE-USDT"><td class="sym">PIEVERSE-USDT</td><td class="long">LONG</td><td>3.5329</td><td>3.4587</td><td>3.6729</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 10:18</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="BTW-USDT"><td class="sym">BTW-USDT</td><td class="short">SHORT</td><td>2.4132</td><td>2.5659</td><td>2.1861</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 10:18</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="PIEVERSE-USDT"><td class="sym">PIEVERSE-USDT</td><td class="long">LONG</td><td>3.5638</td><td>3.4897</td><td>3.7036</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 11:19</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="LIGHTER-USDT"><td class="sym">LIGHTER-USDT</td><td class="short">SHORT</td><td>2.0428</td><td>2.0680</td><td>1.9945</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 11:19</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="M-USDT"><td class="sym">M-USDT</td><td class="short">SHORT</td><td>0.50303</td><td>0.50783</td><td>0.49382</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 12:20</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="BCH-USDT"><td class="sym">BCH-USDT</td><td class="long">LONG</td><td>182.005</td><td>182.005</td><td>185.770</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 12:20</td><td class="pos">+81.65</td><td>1 leg terealisasi</td></tr><tr data-sym="GRAMTON-USDT"><td class="sym">GRAMTON-USDT</td><td class="long">LONG</td><td>0.79809</td><td>0.79038</td><td>0.81288</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 12:20</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="ENS-USDT"><td class="sym">ENS-USDT</td><td class="long">LONG</td><td>2.8563</td><td>2.8321</td><td>2.9026</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 13:21</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="CRV-USDT"><td class="sym">CRV-USDT</td><td class="short">SHORT</td><td>0.12726</td><td>0.12866</td><td>0.12458</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 13:21</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="AAVE-USDT"><td class="sym">AAVE-USDT</td><td class="long">LONG</td><td>85.5075</td><td>84.6980</td><td>87.0590</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 13:21</td><td class="pos">-</td><td>Menunggu</td></tr><tr data-sym="GENIUS-USDT"><td class="sym">GENIUS-USDT</td><td class="long">LONG</td><td>0.26373</td><td>0.26203</td><td>0.26698</td><td class="live" data-f="last">-</td><td class="live" data-f="r">-</td><td>07/12 13:21</td><td class="pos">-</td><td>Menunggu</td></tr>
-  </table>
-</div>
-
-<div class="card">
   <h2>Trade tertutup terakhir</h2>
-  <table>
+  <div class="wrap"><table>
     <tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
         <th>USD</th><th>Sumber</th></tr>
-    <tr><td class="sym">ZRO-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.69916</td><td class="pos">+0.67R</td><td class="pos">+65.93</td><td class="dim">v2</td></tr><tr><td class="sym">ZRO-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.69752</td><td class="pos">+0.67R</td><td class="pos">+65.83</td><td class="dim">v2</td></tr><tr><td class="sym">ZRO-USDT</td><td>SHORT</td><td class="neg">SL</td><td>0.69402</td><td class="neg">-1.14R</td><td class="neg">-114.84</td><td class="dim">v2</td></tr><tr><td class="sym">ZRO-USDT</td><td>SHORT</td><td class="neg">SL</td><td>0.69579</td><td class="neg">-1.14R</td><td class="neg">-121.64</td><td class="dim">v2</td></tr><tr><td class="sym">MORPHO-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>1.2137</td><td class="pos">+0.66R</td><td class="pos">+71.66</td><td class="dim">v2</td></tr><tr><td class="sym">GENIUS-USDT</td><td>LONG</td><td class="pos">TP3</td><td>0.25878</td><td class="pos">+2.66R</td><td class="pos">+286.38</td><td class="dim">v2</td></tr><tr><td class="sym">DGAI-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.79588</td><td class="pos">+0.58R</td><td class="pos">+62.41</td><td class="dim">v2</td></tr><tr><td class="sym">NEAR-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>2.8526</td><td class="pos">+0.57R</td><td class="pos">+61.41</td><td class="dim">v2</td></tr><tr><td class="sym">DGAI-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.79384</td><td class="pos">+0.58R</td><td class="pos">+64.35</td><td class="dim">v2</td></tr><tr><td class="sym">M-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.50656</td><td class="pos">+0.65R</td><td class="pos">+71.27</td><td class="dim">v2</td></tr><tr><td class="sym">NEAR-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>2.8532</td><td class="pos">+0.62R</td><td class="pos">+67.97</td><td class="dim">v2</td></tr><tr><td class="sym">M-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.50597</td><td class="pos">+0.64R</td><td class="pos">+68.14</td><td class="dim">v2</td></tr><tr><td class="sym">DGAI-USDT</td><td>SHORT</td><td class="pos">SL_BE</td><td>0.79356</td><td class="pos">+0.58R</td><td class="pos">+61.71</td><td class="dim">v2</td></tr><tr><td class="sym">NEAR-USDT</td><td>SHORT</td><td class="neg">SL</td><td>2.8351</td><td class="neg">-1.15R</td><td class="neg">-131.20</td><td class="dim">v2</td></tr><tr><td class="sym">MORPHO-USDT</td><td>SHORT</td><td class="neg">SL</td><td>1.1954</td><td class="neg">-1.14R</td><td class="neg">-130.08</td><td class="dim">v2</td></tr><tr><td class="sym">PIEVERSE-USDT</td><td>LONG</td><td class="pos">TP3</td><td>3.3996</td><td class="pos">+2.74R</td><td class="pos">+270.76</td><td class="dim">v2</td></tr><tr><td class="sym">ZRO-USDT</td><td>SHORT</td><td class="pos">TP3</td><td>0.71881</td><td class="pos">+2.75R</td><td class="pos">+270.42</td><td class="dim">v2</td></tr><tr><td class="sym">ZRO-USDT</td><td>SHORT</td><td class="neg">SL</td><td>0.68891</td><td class="neg">-1.14R</td><td class="neg">-119.00</td><td class="dim">v2</td></tr><tr><td class="sym">COMP-USDT</td><td>SHORT</td><td class="neg">SL</td><td>11.3725</td><td class="neg">-1.14R</td><td class="neg">-121.81</td><td class="dim">v2</td></tr><tr><td class="sym">PEARL-USDT</td><td>SHORT</td><td class="neg">SL</td><td>1.3817</td><td class="neg">-1.14R</td><td class="neg">-125.88</td><td class="dim">v2</td></tr><tr><td class="sym">AR-USDT</td><td>SHORT</td><td class="neg">SL</td><td>1.8868</td><td class="neg">-1.17R</td><td class="neg">-114.70</td><td class="dim">v2</td></tr><tr><td class="sym">AAVE-USDT</td><td>LONG</td><td class="pos">TP3</td><td>82.6892</td><td class="pos">+2.77R</td><td class="pos">+288.49</td><td class="dim">v2</td></tr><tr><td class="sym">CRV-USDT</td><td>SHORT</td><td class="neg">SL</td><td>0.12749</td><td class="neg">-1.14R</td><td class="neg">-118.87</td><td class="dim">v2</td></tr><tr><td class="sym">GENIUS-USDT</td><td>LONG</td><td class="pos">TP3</td><td>0.25767</td><td class="pos">+2.65R</td><td class="pos">+282.50</td><td class="dim">v2</td></tr><tr><td class="sym">AR-USDT</td><td>SHORT</td><td class="neg">SL</td><td>1.8994</td><td class="neg">-1.17R</td><td class="neg">-125.12</td><td class="dim">v2</td></tr><tr><td class="sym">COMP-USDT</td><td>SHORT</td><td class="neg">SL</td><td>11.2784</td><td class="neg">-1.14R</td><td class="neg">-115.00</td><td class="dim">v2</td></tr><tr><td class="sym">AR-USDT</td><td>SHORT</td><td class="neg">SL</td><td>1.8838</td><td class="neg">-1.08R</td><td class="neg">-116.42</td><td class="dim">v2</td></tr><tr><td class="sym">BSV-USDT</td><td>LONG</td><td class="pos">SL_BE</td><td>13.2010</td><td class="pos">+1.76R</td><td class="pos">+177.80</td><td class="dim">v2</td></tr><tr><td class="sym">DGAI-USDT</td><td>SHORT</td><td class="pos">TP3</td><td>0.80588</td><td class="pos">+2.65R</td><td class="pos">+276.82</td><td class="dim">v2</td></tr><tr><td class="sym">AR-USDT</td><td>SHORT</td><td class="neg">SL</td><td>1.8810</td><td class="neg">-1.17R</td><td class="neg">-117.66</td><td class="dim">v2</td></tr>
-  </table>
+    <tr><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.69916</td><td class="num"><span class="badge up">+0,67R</span></td><td class="num up">+65.93</td><td class="dim2">v2</td></tr><tr><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.69752</td><td class="num"><span class="badge up">+0,67R</span></td><td class="num up">+65.83</td><td class="dim2">v2</td></tr><tr><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">0.69402</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-114.84</td><td class="dim2">v2</td></tr><tr><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">0.69579</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-121.64</td><td class="dim2">v2</td></tr><tr><td class="sym">MORPHO</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">1.2137</td><td class="num"><span class="badge up">+0,66R</span></td><td class="num up">+71.66</td><td class="dim2">v2</td></tr><tr><td class="sym">GENIUS</td><td><span class="pill up">LONG</span></td><td><span class="chip up">TP3</span></td><td class="num dim2">0.25878</td><td class="num"><span class="badge up">+2,66R</span></td><td class="num up">+286.38</td><td class="dim2">v2</td></tr><tr><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.79588</td><td class="num"><span class="badge up">+0,58R</span></td><td class="num up">+62.41</td><td class="dim2">v2</td></tr><tr><td class="sym">NEAR</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">2.8526</td><td class="num"><span class="badge up">+0,57R</span></td><td class="num up">+61.41</td><td class="dim2">v2</td></tr><tr><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.79384</td><td class="num"><span class="badge up">+0,58R</span></td><td class="num up">+64.35</td><td class="dim2">v2</td></tr><tr><td class="sym">M</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.50656</td><td class="num"><span class="badge up">+0,65R</span></td><td class="num up">+71.27</td><td class="dim2">v2</td></tr><tr><td class="sym">NEAR</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">2.8532</td><td class="num"><span class="badge up">+0,62R</span></td><td class="num up">+67.97</td><td class="dim2">v2</td></tr><tr><td class="sym">M</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.50597</td><td class="num"><span class="badge up">+0,64R</span></td><td class="num up">+68.14</td><td class="dim2">v2</td></tr><tr><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">0.79356</td><td class="num"><span class="badge up">+0,58R</span></td><td class="num up">+61.71</td><td class="dim2">v2</td></tr><tr><td class="sym">NEAR</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">2.8351</td><td class="num"><span class="badge down">-1,15R</span></td><td class="num down">-131.20</td><td class="dim2">v2</td></tr><tr><td class="sym">MORPHO</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">1.1954</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-130.08</td><td class="dim2">v2</td></tr><tr><td class="sym">PIEVERSE</td><td><span class="pill up">LONG</span></td><td><span class="chip up">TP3</span></td><td class="num dim2">3.3996</td><td class="num"><span class="badge up">+2,74R</span></td><td class="num up">+270.76</td><td class="dim2">v2</td></tr><tr><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">TP3</span></td><td class="num dim2">0.71881</td><td class="num"><span class="badge up">+2,75R</span></td><td class="num up">+270.42</td><td class="dim2">v2</td></tr><tr><td class="sym">ZRO</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">0.68891</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-119.00</td><td class="dim2">v2</td></tr><tr><td class="sym">COMP</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">11.3725</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-121.81</td><td class="dim2">v2</td></tr><tr><td class="sym">PEARL</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">1.3817</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-125.88</td><td class="dim2">v2</td></tr><tr><td class="sym">AR</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">1.8868</td><td class="num"><span class="badge down">-1,17R</span></td><td class="num down">-114.70</td><td class="dim2">v2</td></tr><tr><td class="sym">AAVE</td><td><span class="pill up">LONG</span></td><td><span class="chip up">TP3</span></td><td class="num dim2">82.6892</td><td class="num"><span class="badge up">+2,77R</span></td><td class="num up">+288.49</td><td class="dim2">v2</td></tr><tr><td class="sym">CRV</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">0.12749</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-118.87</td><td class="dim2">v2</td></tr><tr><td class="sym">GENIUS</td><td><span class="pill up">LONG</span></td><td><span class="chip up">TP3</span></td><td class="num dim2">0.25767</td><td class="num"><span class="badge up">+2,65R</span></td><td class="num up">+282.50</td><td class="dim2">v2</td></tr><tr><td class="sym">AR</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">1.8994</td><td class="num"><span class="badge down">-1,17R</span></td><td class="num down">-125.12</td><td class="dim2">v2</td></tr><tr><td class="sym">COMP</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">11.2784</td><td class="num"><span class="badge down">-1,14R</span></td><td class="num down">-115.00</td><td class="dim2">v2</td></tr><tr><td class="sym">AR</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">1.8838</td><td class="num"><span class="badge down">-1,08R</span></td><td class="num down">-116.42</td><td class="dim2">v2</td></tr><tr><td class="sym">BSV</td><td><span class="pill up">LONG</span></td><td><span class="chip up">SL_BE</span></td><td class="num dim2">13.2010</td><td class="num"><span class="badge up">+1,76R</span></td><td class="num up">+177.80</td><td class="dim2">v2</td></tr><tr><td class="sym">DGAI</td><td><span class="pill down">SHORT</span></td><td><span class="chip up">TP3</span></td><td class="num dim2">0.80588</td><td class="num"><span class="badge up">+2,65R</span></td><td class="num up">+276.82</td><td class="dim2">v2</td></tr><tr><td class="sym">AR</td><td><span class="pill down">SHORT</span></td><td><span class="chip down">SL</span></td><td class="num dim2">1.8810</td><td class="num"><span class="badge down">-1,17R</span></td><td class="num down">-117.66</td><td class="dim2">v2</td></tr>
+  </table></div>
 </div>
 
-<div class="card">
-  <h2>Sinyal terakhir — 07-12-2026 14:00:59</h2>
-  <div style="margin-bottom:10px">
-    <span class="tag">3 sinyal</span>
-    <span class="tag">119 pair terbaca</span>
-  </div>
-  <table>
-    <tr><th>Pair</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP basis</th></tr>
-    <tr><td class="sym">STX/USDT</td><td class="long">LONG</td><td>0.20888</td><td>0.20795</td><td>0.21443</td><td class="dim">campur 1/3</td></tr><tr><td class="sym">TWT/USDT</td><td class="long">LONG</td><td>0.23647</td><td>0.23545</td><td>0.24262</td><td class="dim">campur 1/3</td></tr><tr><td class="sym">AERO/USDT</td><td class="long">LONG</td><td>0.33249</td><td>0.33124</td><td>0.34000</td><td class="dim">campur 1/3</td></tr>
-  </table>
-  <div class="dim" style="margin-top:10px;font-size:11.5px">
-    Gugur: analyze_score_lt_4 112, harga_di_bawah_0_10 4, simbol_ambigu 2
-  </div>
+<div class="foot">
+  Diperbarui 07-12-2026 15:08 WIB · sumber ledger v2 · harga dari BingX<br>
+  Angka bergerak sendiri; halaman ini hasil render ulang tiap tick.
 </div>
 
 <script>
@@ -138,15 +300,14 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
         if (stamp) stamp.textContent = j.updated;
         var rows = document.querySelectorAll('tr[data-sym]');
         for (var i = 0; i < rows.length; i++) {
-          var sym = rows[i].getAttribute('data-sym');
-          var p = (j.prices || {})[sym];
+          var p = (j.prices || {})[rows[i].getAttribute('data-sym')];
           if (!p) continue;
           var cLast = rows[i].querySelector('[data-f="last"]');
           var cR = rows[i].querySelector('[data-f="r"]');
           if (cLast) cLast.textContent = fmt(p.last);
           if (cR) {
             cR.textContent = (p.r >= 0 ? '+' : '') + p.r.toFixed(2).replace('.', ',') + 'R';
-            cR.className = 'live ' + (p.r >= 0 ? 'pos' : 'neg');
+            cR.className = 'num live' + (p.r >= 0 ? ' up' : ' down');
           }
         }
       })

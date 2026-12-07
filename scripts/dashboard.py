@@ -5,6 +5,10 @@ No server, no tunnel, no external assets: the output is a single file you can
 open on a phone. Regenerated on every paper tick so it can never drift from
 the ledger it claims to describe.
 
+The template uses @@TOKEN@@ placeholders and str.replace() -- never %-formatting.
+CSS is full of "100%" and "%s"-looking sequences, and %-formatting on a template
+that contains raw percent signs has already broken this file twice.
+
 Usage: /usr/bin/python3 dashboard.py [out.html]
 """
 import json
@@ -19,6 +23,23 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(CACHE, "dashboard.html"
 WIB = datetime.timezone(datetime.timedelta(hours=7))
 START = 10000.0
 
+KIND_ID = {
+    "sl_langsung_dilawan": "masuk lalu dibalas",
+    "sl_bergerak_lalu_balik": "untung lalu balik",
+    "sl_tidak_bergerak": "tidak bergerak",
+    "sl_kena_sweep": "kena sapuan",
+    "tp1_lalu_be": "TP1 lalu BE",
+    "tidak_terbaca": "tidak terbaca",
+}
+KCOL = {
+    "sl_langsung_dilawan": "#ff5f6d",
+    "sl_bergerak_lalu_balik": "#ffb454",
+    "sl_tidak_bergerak": "#a75cff",
+    "sl_kena_sweep": "#37d5ff",
+    "tp1_lalu_be": "#2ee6a1",
+    "tidak_terbaca": "#8b98a8",
+}
+
 
 def load(path, default=None):
     try:
@@ -31,6 +52,13 @@ def load(path, default=None):
 def fmt_usd(x):
     s = "{:,.2f}".format(x)
     return s.replace(",", "\x00").replace(".", ",").replace("\x00", ".")
+
+
+def fmt_r(x, spc=True):
+    """R and percent values, comma decimal to match the money format."""
+    t = "%+.2fR" % x
+    t = t.replace(".", ",")
+    return (" " + t) if spc else t
 
 
 def fmt_px(x):
@@ -59,26 +87,34 @@ def esc(s):
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
-def sparkline(values, w=560, h=90, pad=6):
-    """Inline SVG polyline — no JS, no libraries."""
+def spark(values, w=680, h=132, pad=10):
+    """SVG area + line with a vertical fade. No JS, no libraries."""
     if len(values) < 2:
         return ""
     lo, hi = min(values), max(values)
     if hi - lo < 1e-9:
         hi = lo + 1
     n = len(values)
-    pts = []
-    for i, v in enumerate(values):
-        x = pad + i * (w - 2 * pad) / (n - 1)
-        y = h - pad - (v - lo) * (h - 2 * pad) / (hi - lo)
-        pts.append("%.1f,%.1f" % (x, y))
+    xs = [pad + i * (w - 2 * pad) / (n - 1) for i in range(n)]
+    ys = [h - pad - (v - lo) * (h - 2 * pad) / (hi - lo) for v in values]
+    pts = " ".join("%.1f,%.1f" % (x, y) for x, y in zip(xs, ys))
+    area = ("M %.1f,%.1f L " % (xs[0], ys[0])
+            + " L ".join("%.1f,%.1f" % (x, y) for x, y in zip(xs[1:], ys[1:]))
+            + " L %.1f,%.1f L %.1f,%.1f Z" % (xs[-1], h, xs[0], h))
     up = values[-1] >= values[0]
-    col = "#3ddc97" if up else "#ff6b6b"
+    col = "#2ee6a1" if up else "#ff5f6d"
     return (
-        '<svg viewBox="0 0 %d %d" width="100%%" height="%d" preserveAspectRatio="none">'
+        '<svg class="sp" viewBox="0 0 %d %d" preserveAspectRatio="none">'
+        '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="%s" stop-opacity=".38"/>'
+        '<stop offset="1" stop-color="%s" stop-opacity="0"/></linearGradient></defs>'
+        '<path d="%s" fill="url(#sg)"/>'
         '<polyline points="%s" fill="none" stroke="%s" stroke-width="2.5" '
-        'stroke-linejoin="round" stroke-linecap="round"/>'
-        '</svg>' % (w, h, h, " ".join(pts), col)
+        'stroke-linejoin="round" stroke-linecap="round" '
+        'style="filter:drop-shadow(0 0 6px %s66)"/>'
+        '<circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>'
+        '</svg>' % (w, h, col, col, area, pts, col, col,
+                    xs[-1], ys[-1], col)
     )
 
 
@@ -93,7 +129,6 @@ def main():
     realized = d.get("realized", 0.0)
 
     v2c = [p for p in closed if p.get("source") == "v2"]
-    v2o = [p for p in opens if p.get("source") == "v2"]
     oldc = [p for p in closed if p.get("source") != "v2"]
 
     def stats(rows):
@@ -114,7 +149,6 @@ def main():
     S = stats(v2c)
     So = stats(oldc)
 
-    # equity curve from closed trades, oldest first
     curve = [START]
     for p in sorted(closed, key=lambda x: x.get("closed_at", 0)):
         curve.append(curve[-1] + sum(m.get("net_usd", 0)
@@ -125,221 +159,414 @@ def main():
     fgen = feed.get("generated_wib", "-")
 
     ret = (equity / START - 1) * 100
-    ret_col = "#3ddc97" if ret >= 0 else "#ff6b6b"
+    ret_col = "#2ee6a1" if ret >= 0 else "#ff5f6d"
+    ret_sign = "+" if ret >= 0 else ""
 
-    # ---- open positions rows
+    # ---- open positions
     open_rows = []
     for p in opens:
         legs = p.get("marks", [])
         locked = sum(m.get("net_usd", 0) for m in legs)
-        st = "Menunggu"
+        st = "menunggu"
         if legs:
             st = "%d leg terealisasi" % len(legs)
         _s = esc(p.get("symbol", ""))
         open_rows.append(
-            '<tr data-sym="%s"><td class="sym">%s</td><td class="%s">%s</td>'
-            '<td>%s</td><td>%s</td><td>%s</td>'
-            '<td class="live" data-f="last">-</td>'
-            '<td class="live" data-f="r">-</td>'
-            '<td>%s</td><td class="%s">%s</td><td>%s</td></tr>' % (
+            '<tr data-sym="%s"><td class="sym">%s</td>'
+            '<td><span class="pill %s">%s</span></td>'
+            '<td class="num">%s</td><td class="num dim2">%s</td>'
+            '<td class="num dim2">%s</td>'
+            '<td class="num live" data-f="last">–</td>'
+            '<td class="num live" data-f="r">–</td>'
+            '<td class="dim2">%s</td>'
+            '<td class="num %s">%s</td>'
+            '<td class="dim2">%s</td></tr>' % (
                 _s, _s,
-                "long" if p.get("side") == "long" else "short",
+                "up" if p.get("side") == "long" else "down",
                 "LONG" if p.get("side") == "long" else "SHORT",
                 fmt_px(p.get("entry", 0)), fmt_px(p.get("sl", 0)),
                 fmt_px(p.get("tp", [0])[0]), wib(p.get("opened_at")),
-                "pos" if locked >= 0 else "neg",
-                ("%+.2f" % locked) if legs else "-", esc(st)))
+                "up" if locked >= 0 else "down",
+                ("%+.2f" % locked) if legs else "–", esc(st)))
 
-    # ---- closed rows (newest first)
+    # ---- closed rows
     closed_rows = []
     for p in sorted(closed, key=lambda x: x.get("closed_at", 0), reverse=True)[:30]:
         r = p.get("pnl_r", 0)
-        cls = "pos" if r > 0 else "neg"
+        cls = "up" if r > 0 else "down"
         src = p.get("source") or "lama"
         closed_rows.append(
-            '<tr><td class="sym">%s</td><td>%s</td><td class="%s">%s</td>'
-            '<td>%s</td><td class="%s">%+.2fR</td><td class="%s">%s</td>'
-            '<td class="dim">%s</td></tr>' % (
-                esc(p.get("symbol", "")),
+            '<tr><td class="sym">%s</td>'
+            '<td><span class="pill %s">%s</span></td>'
+            '<td><span class="chip %s">%s</span></td>'
+            '<td class="num dim2">%s</td>'
+            '<td class="num"><span class="badge %s">%s</span></td>'
+            '<td class="num %s">%s</td>'
+            '<td class="dim2">%s</td></tr>' % (
+                esc(p.get("symbol", "").replace("-USDT", "")),
+                "up" if p.get("side") == "long" else "down",
                 "LONG" if p.get("side") == "long" else "SHORT",
                 cls, esc(p.get("exit_reason", "")),
-                fmt_px(p.get("entry", 0)), cls, r, cls,
-                "%+.2f" % p.get("pnl_usd", 0), esc(src)))
+                fmt_px(p.get("entry", 0)), cls, fmt_r(r, spc=False),
+                cls, "%+.2f" % p.get("pnl_usd", 0), esc(src)))
 
     # ---- signal rows
     sig_rows = []
     for s in fsig[:12]:
         sig_rows.append(
-            '<tr><td class="sym">%s</td><td class="%s">%s</td>'
-            '<td>%s</td><td>%s</td><td>%s</td><td class="dim">%s</td></tr>' % (
+            '<tr><td class="sym">%s</td>'
+            '<td><span class="pill %s">%s</span></td>'
+            '<td class="num">%s</td><td class="num dim2">%s</td>'
+            '<td class="num dim2">%s</td>'
+            '<td class="dim2">%s</td></tr>' % (
                 esc(s.get("sym", "")),
-                "long" if s.get("side") == "LONG" else "short",
+                "up" if s.get("side") == "LONG" else "down",
                 esc(s.get("side", "")),
                 fmt_px(s.get("entry_lo", 0)), fmt_px(s.get("sl", 0)),
                 fmt_px((s.get("tp") or [0])[0]), esc(s.get("tp_basis", ""))))
 
     rej = feed.get("rejection", {})
-    rej_txt = ", ".join("%s %d" % (k, v) for k, v in
+    rej_txt = " · ".join("%s %d" % (k, v) for k, v in
                         sorted(rej.items(), key=lambda kv: -kv[1])) or "tidak ada"
 
-    # ---- post-mortem of stopped-out trades
+    # ---- post-mortem
     pms = load(os.path.join(CACHE, "postmortem.json"), []) or []
-    pm_rows, pm_counts = [], {}
-    KIND_ID = {
-        "sl_langsung_dilawan": "masuk lalu dibalas",
-        "sl_bergerak_lalu_balik": "untung lalu balik",
-        "sl_tidak_bergerak": "tidak bergerak",
-        "sl_kena_sweep": "kena sapuan",
-        "tp1_lalu_be": "TP1 lalu BE",
-        "tidak_terbaca": "tidak terbaca",
-    }
+    pm_rows = []
+    cnt, rsum = {}, {}
+    for x in pms:
+        k = x.get("kind", "")
+        cnt[k] = cnt.get(k, 0) + 1
+        rsum[k] = rsum.get(k, 0) + (x.get("pnl_r") or 0)
+
+    mx = max(cnt.values()) if cnt else 1
+    pm_bars = []
+    for k, v in sorted(cnt.items(), key=lambda kv: -kv[1]):
+        pm_bars.append(
+            '<div class="barrow">'
+            '<span class="barlbl" style="color:%s">%s</span>'
+            '<span class="bartrack"><span class="barfill" style="width:%d%%%%;'
+            'background:linear-gradient(90deg,%s,%s55)"></span></span>'
+            '<span class="barnum">%d</span>'
+            '<span class="barr %s">%s</span></div>' % (
+                KCOL.get(k, "#8b98a8"), esc(KIND_ID.get(k, k)),
+                max(4, int(round(v / mx * 100))),
+                KCOL.get(k, "#8b98a8"), KCOL.get(k, "#8b98a8"), v,
+                "up" if rsum.get(k, 0) > 0 else "down", fmt_r(rsum.get(k, 0))))
+
     for x in pms[:14]:
         k = x.get("kind", "")
-        pm_counts[k] = pm_counts.get(k, 0) + 1
         r = x.get("pnl_r") or 0
-        cls = "pos" if r > 0 else "neg"
-        ev = x.get("ev") or {}
         pm_rows.append(
-            '<tr><td class="dim">%s</td><td class="sym">%s</td><td>%s</td>'
-            '<td class="%s">%+.2fR</td><td><b>%s</b></td>'
-            '<td class="dim" style="font-size:11.5px">%s</td></tr>' % (
-                esc(x.get("date", "")), esc(x.get("symbol", "").replace("-USDT", "")),
-                esc((x.get("side") or "").upper()), cls, r,
-                esc(KIND_ID.get(k, k)), esc(x.get("detail", ""))))
-    pm_summary = " · ".join(
-        "%s %d" % (KIND_ID.get(k, k), v)
-        for k, v in sorted(pm_counts.items(), key=lambda kv: -kv[1]))
+            '<tr><td class="dim2">%s</td><td class="sym">%s</td>'
+            '<td><span class="pill %s">%s</span></td>'
+            '<td class="num"><span class="badge %s">%s</span></td>'
+            '<td><b style="color:%s">%s</b></td>'
+            '<td class="dim2 ev">%s</td></tr>' % (
+                esc(x.get("date", "")),
+                esc(x.get("symbol", "").replace("-USDT", "")),
+                "up" if x.get("side") == "long" else "down",
+                esc((x.get("side") or "").upper()),
+                "up" if r > 0 else "down", fmt_r(r, spc=False),
+                KCOL.get(k, "#8b98a8"), esc(KIND_ID.get(k, k)),
+                esc(x.get("detail", ""))))
 
-    # ---- findings panel
+    pm_summary = " · ".join("%s %d" % (KIND_ID.get(k, k), v)
+                            for k, v in sorted(cnt.items(), key=lambda kv: -kv[1]))
+
+    # ---- findings
     finds = load(os.path.join(CACHE, "findings.json"), []) or []
     find_cards = []
     for f in finds[:8]:
-        tag = f.get("tag", "")
         find_cards.append(
             '<div class="finding"><div class="fh"><span class="ftag">%s</span>'
             '<span class="fdate">%s</span></div>'
             '<div class="ftitle">%s</div><div class="fbody">%s</div></div>' % (
-                esc(tag), esc(f.get("date", "")), esc(f.get("title", "")),
-                esc(f.get("body", ""))))
+                esc(f.get("tag", "")), esc(f.get("date", "")),
+                esc(f.get("title", "")), esc(f.get("body", ""))))
+
+    win_pct = int(round(S["win"]))
+    rcls = "up" if S["r"] >= 0 else "down"
 
     html = """<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Trade — Clea</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--tx:#e6edf3;--dim:#8b949e;
---pos:#3ddc97;--neg:#ff6b6b;--acc:#58a6ff}
+:root{
+  --bg:#06090e; --panel:rgba(20,26,36,.72); --line:rgba(255,255,255,.075);
+  --tx:#e9f0f8; --dim:#8492a3; --dim2:#6b7888;
+  --pos:#2ee6a1; --neg:#ff5f6d; --acc:#37d5ff; --violet:#a75cff; --gold:#ffb454;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);
-font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-padding:16px;max-width:900px;margin:0 auto}
-h1{font-size:19px;margin:0 0 2px;letter-spacing:-.2px}
-.sub{color:var(--dim);font-size:12px;margin-bottom:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-padding:14px;margin-bottom:12px}
-.big{font-size:30px;font-weight:700;letter-spacing:-1px;margin:2px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.kv{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
-.kv .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-.kv .v{font-size:17px;font-weight:600;margin-top:2px}
-table{width:100%%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;
-text-transform:uppercase;letter-spacing:.4px;padding:6px 6px;border-bottom:1px solid var(--line)}
-td{padding:7px 6px;border-bottom:1px solid #1b2129}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--tx);padding:18px 16px 60px;max-width:940px;margin:0 auto;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  background:
+    radial-gradient(880px 460px at 8% -12%,rgba(55,213,255,.13),transparent 62%),
+    radial-gradient(760px 420px at 96% -6%,rgba(167,92,255,.15),transparent 60%),
+    radial-gradient(600px 300px at 50% 108%,rgba(46,230,161,.07),transparent 65%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--acc);text-decoration:none}
+
+/* ── header ── */
+.hero{
+  position:relative;overflow:hidden;border-radius:18px;padding:18px;
+  background:linear-gradient(160deg,rgba(28,36,50,.92),rgba(13,18,26,.9));
+  border:1px solid var(--line);
+  box-shadow:0 18px 44px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+  margin-bottom:14px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(520px 200px at 12% 0%,rgba(55,213,255,.16),transparent 70%);
+}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  position:relative;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--pos);
+  box-shadow:0 0 0 0 rgba(46,230,161,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(46,230,161,.55)}
+  70%{box-shadow:0 0 0 9px rgba(46,230,161,0)}
+  100%{box-shadow:0 0 0 0 rgba(46,230,161,0)}
+}
+h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
+.tagline{color:var(--dim);font-size:11.5px;letter-spacing:.2px}
+.btn{
+  font-size:12px;font-weight:600;padding:7px 13px;border-radius:9px;
+  border:1px solid rgba(55,213,255,.4);color:#dff7ff;white-space:nowrap;
+  background:linear-gradient(120deg,rgba(55,213,255,.18),rgba(167,92,255,.18));
+  transition:.18s;
+}
+.btn:hover{background:linear-gradient(120deg,rgba(55,213,255,.32),rgba(167,92,255,.32));
+  transform:translateY(-1px)}
+.eqlabel{color:var(--dim);font-size:10.5px;text-transform:uppercase;
+  letter-spacing:1.1px;margin-top:14px}
+.eq{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:1px}
+.eqnum{font-size:40px;font-weight:750;letter-spacing:-1.8px;line-height:1.05;
+  background:linear-gradient(100deg,#fff 20%,#9fe9ff 60%,#c9a7ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.chipret{font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;
+  border:1px solid currentColor;background:rgba(255,255,255,.04)}
+.herofoot{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;
+  color:var(--dim);font-size:12px}
+.sp{display:block;width:100%;height:112px;margin-top:12px}
+/* ── kpi ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:9px;
+  margin-bottom:14px}
+.kv{position:relative;overflow:hidden;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.kv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--bar,var(--acc));opacity:.85}
+.kv .k{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.9px}
+.kv .v{font-size:19px;font-weight:700;letter-spacing:-.4px;margin-top:3px}
+.ringwrap{display:flex;align-items:center;gap:13px;margin-bottom:14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ring{width:74px;height:74px;border-radius:50%;flex:0 0 auto;
+  background:conic-gradient(var(--pos) calc(var(--p) * 1%),rgba(255,255,255,.07) 0);
+  display:grid;place-items:center;position:relative}
+.ring:after{content:"";position:absolute;inset:7px;border-radius:50%;background:#0b1017}
+.ringin{position:relative;z-index:1;text-align:center;line-height:1.1}
+.ringin b{font-size:18px;display:block;letter-spacing:-.5px}
+.ringin span{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+.ringtxt{font-size:12.5px;color:var(--dim)}
+
+/* ── cards ── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(255,255,255,.14)}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:1.1px;color:#cfdae6;
+  margin:0 0 11px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2:before{content:"";width:3px;height:12px;border-radius:2px;
+  background:linear-gradient(180deg,var(--acc),var(--violet))}
+h2 .cnt{margin-left:auto;font-size:11px;font-weight:600;color:var(--dim);
+  letter-spacing:.3px;text-transform:none}
+
+/* ── tables ── */
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:100%}
+th{text-align:left;color:var(--dim2);font-weight:600;font-size:9.5px;
+  text-transform:uppercase;letter-spacing:.8px;padding:5px 7px;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px;border-bottom:1px solid rgba(255,255,255,.045);vertical-align:middle}
+tbody tr:hover,tr:hover{background:rgba(255,255,255,.022)}
 tr:last-child td{border-bottom:0}
-.sym{font-weight:600;white-space:nowrap}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-.long{color:var(--pos)}.short{color:var(--neg)}
-.dim{color:var(--dim);font-size:12px}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--dim);
-margin:0 0 10px;font-weight:600}
-.warn{background:#2d1b00;border-color:#5c3d00;color:#ffb454;font-size:12.5px}
-.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;
-border:1px solid var(--line);color:var(--dim);margin-right:6px}
-.finding{border-left:2px solid var(--acc);padding:10px 0 10px 12px;margin-bottom:10px}
+.sym{font-weight:700;white-space:nowrap;letter-spacing:-.2px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dim2{color:var(--dim2);font-size:11.5px}
+.ev{font-size:11px;line-height:1.4;max-width:290px}
+.up{color:var(--pos)}.down{color:var(--neg)}
+.pill{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.6px;
+  padding:2px 7px;border-radius:5px;white-space:nowrap}
+.pill.up{color:#8bf0c8;background:rgba(46,230,161,.13);border:1px solid rgba(46,230,161,.3)}
+.pill.down{color:#ffb0b6;background:rgba(255,95,109,.13);border:1px solid rgba(255,95,109,.3)}
+.chip{display:inline-block;font-size:10px;font-weight:650;padding:1px 6px;
+  border-radius:5px;background:rgba(255,255,255,.055);
+  border:1px solid var(--line);color:#c3cedb}
+.chip.up{color:#8bf0c8;border-color:rgba(46,230,161,.3);background:rgba(46,230,161,.1)}
+.chip.down{color:#ffb0b6;border-color:rgba(255,95,109,.3);background:rgba(255,95,109,.1)}
+.badge{display:inline-block;font-weight:700;font-size:11.5px;padding:2px 7px;
+  border-radius:6px;font-variant-numeric:tabular-nums}
+.badge.up{color:#8bf0c8;background:rgba(46,230,161,.12);border:1px solid rgba(46,230,161,.26)}
+.badge.down{color:#ffb0b6;background:rgba(255,95,109,.12);border:1px solid rgba(255,95,109,.26)}
+
+/* ── cause bars ── */
+.barrow{display:grid;grid-template-columns:132px 1fr 30px 62px;
+  align-items:center;gap:9px;margin-bottom:6px}
+.barlbl{font-size:11px;font-weight:600;text-align:right;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.bartrack{height:9px;border-radius:6px;background:rgba(255,255,255,.055);overflow:hidden}
+.barfill{display:block;height:100%;border-radius:6px;
+  animation:grow .7s cubic-bezier(.3,1,.4,1) both}
+@keyframes grow{from{width:0}}
+.barnum{font-size:11.5px;font-weight:700;text-align:right;color:#cdd8e4}
+.barr{font-size:10.5px;font-weight:600;text-align:right;
+  font-variant-numeric:tabular-nums;opacity:.95}
+
+/* ── findings ── */
+.finding{position:relative;border-left:2px solid var(--acc);padding:9px 0 9px 12px;
+  margin-bottom:11px}
 .finding:last-child{margin-bottom:0}
-.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.ftag{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
-color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
-.fdate{font-size:11px;color:var(--dim)}
-.ftitle{font-weight:600;font-size:14px;margin-bottom:3px}
-.fbody{color:#b8c2cc;font-size:13px}
+.finding:before{content:"";position:absolute;left:-2px;top:9px;width:2px;height:16px;
+  background:var(--violet);border-radius:2px}
+.fh{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.ftag{font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;
+  color:#9fe9ff;border:1px solid rgba(55,213,255,.32);border-radius:5px;padding:1px 6px;
+  background:rgba(55,213,255,.09)}
+.fdate{font-size:10.5px;color:var(--dim2)}
+.ftitle{font-weight:650;font-size:13.5px;margin-bottom:3px;line-height:1.4}
+.fbody{color:#a9b6c4;font-size:12.5px;line-height:1.5}
+
+/* ── warn ── */
+.warn{background:linear-gradient(120deg,rgba(255,180,84,.11),rgba(255,95,109,.06));
+  border-color:rgba(255,180,84,.3);color:#ffd49b;font-size:12px;line-height:1.55}
+.warn b{color:#ffb454;letter-spacing:.4px}
+
+.live{color:var(--acc);font-variant-numeric:tabular-nums;font-weight:650}
+#livestamp{color:var(--acc);font-weight:600}
+.foot{color:var(--dim2);font-size:11px;text-align:center;margin-top:18px;line-height:1.6}
+@media(max-width:560px){
+  .eqnum{font-size:32px}
+  .barrow{grid-template-columns:96px 1fr 24px 56px;gap:6px}
+  .barlbl,.barnum{font-size:10px}
+  .ev{max-width:none}
+}
 </style></head><body>
 
-<h1>Paper Trade — Clea <a href="./chart.html" style="float:right;font-size:12px;font-weight:400;color:#2962ff;text-decoration:none;border:1px solid #2a2e39;border-radius:6px;padding:3px 9px">Chart realtime &rarr;</a></h1>
-<div class="sub">Diperbarui %(now)s WIB · sumber: ledger v2 (sinyal scanner 1H)<br>Harga live: <span id="livestamp">memuat…</span> · auto-refresh 60 detik</div>
+<div class="hero">
+  <div class="hrow">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Paper Trade — Clea</h1>
+        <div class="tagline">Sinyal scanner 1H · ledger v2 · diuji, belum dipercaya</div>
+      </div>
+    </div>
+    <a class="btn" href="./chart.html">Chart realtime →</a>
+  </div>
 
-<div class="card">
-  <div class="k dim" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Equity</div>
-  <div class="big">%(eq)s <span style="font-size:15px;color:%(rc)s">(%(ret)s%%)</span></div>
-  <div class="dim" style="font-size:12px">Modal awal %(start)s USD · realized %(realized)s USD</div>
-  %(spark)s
+  <div class="eqlabel">Equity</div>
+  <div class="eq">
+    <span class="eqnum">@@EQ@@</span>
+    <span class="chipret" style="color:@@RETCOL@@">@@RETSIGN@@@@RET@@%</span>
+  </div>
+  <div class="herofoot">
+    <span>Modal awal <b>@@START@@ USD</b></span>
+    <span>Realized <b>@@REALIZED@@ USD</b></span>
+  </div>
+  @@SPARK@@
+</div>
+
+<div class="ringwrap">
+  <div class="ring" style="--p:@@WINPCT@@">
+    <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
+  </div>
+  <div class="ringtxt">
+    Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
+    avg win <b class="up">@@AW@@</b> ·
+    avg loss <b class="down">@@AL@@</b><br>
+    <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
+    auto-refresh 60 detik</span>
+  </div>
 </div>
 
 <div class="grid">
-  <div class="kv"><div class="k">Trade v2</div><div class="v">%(n)d</div></div>
-  <div class="kv"><div class="k">Total R</div><div class="v %(rc2)s">%(r)s</div></div>
-  <div class="kv"><div class="k">Winrate</div><div class="v">%(win).0f%%</div></div>
-  <div class="kv"><div class="k">Avg win</div><div class="v pos">%(aw)s</div></div>
-  <div class="kv"><div class="k">Avg loss</div><div class="v neg">%(al)s</div></div>
-  <div class="kv"><div class="k">Profit factor</div><div class="v">%(pf).2f</div></div>
-  <div class="kv"><div class="k">Terbuka</div><div class="v">%(no)d</div></div>
-  <div class="kv"><div class="k">Legacy closed</div><div class="v">%(nh)d</div></div>
+  <div class="kv" style="--bar:var(--acc)"><div class="k">Trade v2</div><div class="v">@@N@@</div></div>
+  <div class="kv" style="--bar:@@RETCOL@@"><div class="k">Total R</div><div class="v @@RCLS@@">@@TOTR@@</div></div>
+  <div class="kv" style="--bar:var(--pos)"><div class="k">Terbuka</div><div class="v">@@NO@@</div></div>
+  <div class="kv" style="--bar:var(--violet)"><div class="k">Leg terealisasi</div><div class="v">@@NLEG@@</div></div>
+  <div class="kv" style="--bar:var(--gold)"><div class="k">Pair diskor</div><div class="v">@@NPAIR@@</div></div>
+  <div class="kv" style="--bar:var(--dim)"><div class="k">Legacy closed</div><div class="v">@@NLEGACY@@</div></div>
 </div>
 
-<div class="card warn" style="margin-top:12px">
-  <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan
-  rekomendasi. Trade v2 masih berkorelasi (satu scan = satu batch searah).
-</div>
-
-<div class="card">
-  <h2>Temuan & hipotesis</h2>
-  %(findcards)s
+<div class="card warn">
+  <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan rekomendasi.
+  Trade v2 masih berkorelasi — satu scan = satu batch searah, jadi 72 trade itu
+  bukan 72 bukti independen.
 </div>
 
 <div class="card">
-  <h2>Evaluasi tiap SL — otomatis</h2>
-  <div class="dim" style="font-size:11.5px;margin-bottom:8px">
-    Ditulis oleh tick yang sama saat posisi ditutup. %(pmsum)s
-  </div>
-  <table>
-    <tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
-        <th>Bukti</th></tr>
-    %(pmrows)s
-  </table>
-</div>
-
-<div class="card">
-  <h2>Posisi terbuka (%(no)d)</h2>
-  <table>
+  <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
+  <div class="wrap"><table>
     <tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
         <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr>
-    %(openrows)s
-  </table>
+    @@OPENROWS@@
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Sebab tiap SL <span class="cnt">otomatis, bukan manual</span></h2>
+  <div class="dim2" style="font-size:11px;margin-bottom:11px">
+    Ditulis oleh tick yang sama saat posisi ditutup. @@PMSUM@@
+  </div>
+  @@PMBARS@@
+</div>
+
+<div class="card">
+  <h2>Evaluasi tiap SL</h2>
+  <div class="wrap"><table>
+    <tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
+        <th>Bukti</th></tr>
+    @@PMROWS@@
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Sinyal terakhir <span class="cnt">@@FGEN@@</span></h2>
+  <div style="margin-bottom:11px">
+    <span class="chip">@@NSIG@@ sinyal</span>
+    <span class="chip">@@NPAIR2@@ pair terbaca</span>
+  </div>
+  <div class="wrap"><table>
+    <tr><th>Pair</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP basis</th></tr>
+    @@SIGROWS@@
+  </table></div>
+  <div class="dim2" style="margin-top:11px;font-size:11px">Gugur: @@REJ@@</div>
+</div>
+
+<div class="card">
+  <h2>Temuan &amp; hipotesis</h2>
+  @@FINDCARDS@@
 </div>
 
 <div class="card">
   <h2>Trade tertutup terakhir</h2>
-  <table>
+  <div class="wrap"><table>
     <tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
         <th>USD</th><th>Sumber</th></tr>
-    %(closedrows)s
-  </table>
+    @@CLOSEDROWS@@
+  </table></div>
 </div>
 
-<div class="card">
-  <h2>Sinyal terakhir — %(fgen)s</h2>
-  <div style="margin-bottom:10px">
-    <span class="tag">%(nsig)d sinyal</span>
-    <span class="tag">%(npairs)s pair terbaca</span>
-  </div>
-  <table>
-    <tr><th>Pair</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP basis</th></tr>
-    %(sigrows)s
-  </table>
-  <div class="dim" style="margin-top:10px;font-size:11.5px">
-    Gugur: %(rej)s
-  </div>
+<div class="foot">
+  Diperbarui @@NOW@@ WIB · sumber ledger v2 · harga dari BingX<br>
+  Angka bergerak sendiri; halaman ini hasil render ulang tiap tick.
 </div>
 
 <script>
@@ -362,15 +589,14 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
         if (stamp) stamp.textContent = j.updated;
         var rows = document.querySelectorAll('tr[data-sym]');
         for (var i = 0; i < rows.length; i++) {
-          var sym = rows[i].getAttribute('data-sym');
-          var p = (j.prices || {})[sym];
+          var p = (j.prices || {})[rows[i].getAttribute('data-sym')];
           if (!p) continue;
           var cLast = rows[i].querySelector('[data-f="last"]');
           var cR = rows[i].querySelector('[data-f="r"]');
           if (cLast) cLast.textContent = fmt(p.last);
           if (cR) {
             cR.textContent = (p.r >= 0 ? '+' : '') + p.r.toFixed(2).replace('.', ',') + 'R';
-            cR.className = 'live ' + (p.r >= 0 ? 'pos' : 'neg');
+            cR.className = 'num live' + (p.r >= 0 ? ' up' : ' down');
           }
         }
       })
@@ -381,28 +607,50 @@ color:var(--acc);border:1px solid #1f4b7a;border-radius:4px;padding:1px 6px}
 })();
 </script>
 </body></html>
-""" % dict(
-        now=datetime.datetime.now(WIB).strftime("%d-%m-%Y %H:%M"),
-        eq=fmt_usd(equity), rc=ret_col, ret="%+.2f" % ret,
-        start=fmt_usd(START), realized=fmt_usd(realized),
-        spark=sparkline(curve),
-        n=S["n"], r="%+.2fR" % S["r"], rc2="pos" if S["r"] >= 0 else "neg",
-        win=S["win"], aw="%+.2fR" % S["avgw"], al="%+.2fR" % S["avgl"],
-        pf=S["pf"], no=len(opens), nh=So["n"],
-        openrows="".join(open_rows) or '<tr><td colspan="10" class="dim">tidak ada</td></tr>',
-        closedrows="".join(closed_rows) or '<tr><td colspan="7" class="dim">tidak ada</td></tr>',
-        fgen=esc(fgen), nsig=len(fsig), npairs=feed.get("n_pairs", 0),
-        sigrows="".join(sig_rows) or '<tr><td colspan="6" class="dim">tidak ada yang lolos</td></tr>',
-        rej=esc(rej_txt),
-        findcards="".join(find_cards) or '<div class="dim">belum ada temuan</div>',
-        pmrows="".join(pm_rows) or '<tr><td colspan="6" class="dim">belum ada SL</td></tr>',
-        pmsum=esc(pm_summary) or "-",
-    )
+"""
+
+    reps = {
+        "@@NOW@@": datetime.datetime.now(WIB).strftime("%d-%m-%Y %H:%M"),
+        "@@EQ@@": fmt_usd(equity),
+        "@@RETCOL@@": ret_col,
+        "@@RETSIGN@@": ret_sign,
+        "@@RET@@": ("%.2f" % abs(ret)).replace(".", ","),
+        "@@START@@": fmt_usd(START),
+        "@@REALIZED@@": fmt_usd(realized),
+        "@@SPARK@@": spark(curve),
+        "@@WINPCT@@": str(max(0, min(100, win_pct))),
+        "@@WIN@@": "%d" % win_pct,
+        "@@PF@@": ("%.2f" % S["pf"]).replace(".", ","),
+        "@@AW@@": fmt_r(S["avgw"]),
+        "@@AL@@": fmt_r(S["avgl"]),
+        "@@N@@": str(S["n"]),
+        "@@TOTR@@": fmt_r(S["r"]),
+        "@@RCLS@@": rcls,
+        "@@NO@@": str(len(opens)),
+        "@@NLEG@@": str(sum(len(p.get("marks", [])) for p in opens)),
+        "@@NPAIR@@": str(feed.get("n_pairs", 0)),
+        "@@NPAIR2@@": str(feed.get("n_pairs", 0)),
+        "@@NLEGACY@@": str(So["n"]),
+        "@@OPENROWS@@": "".join(open_rows) or '<tr><td colspan="10" class="dim2">tidak ada</td></tr>',
+        "@@CLOSEDROWS@@": "".join(closed_rows) or '<tr><td colspan="7" class="dim2">tidak ada</td></tr>',
+        "@@SIGROWS@@": "".join(sig_rows) or '<tr><td colspan="6" class="dim2">tidak ada yang lolos</td></tr>',
+        "@@FGEN@@": esc(fgen),
+        "@@NSIG@@": str(len(fsig)),
+        "@@REJ@@": esc(rej_txt),
+        "@@PMBARS@@": "".join(pm_bars) or '<div class="dim2">belum ada SL</div>',
+        "@@PMROWS@@": "".join(pm_rows) or '<tr><td colspan="6" class="dim2">belum ada SL</td></tr>',
+        "@@PMSUM@@": esc(pm_summary) or "-",
+        "@@FINDCARDS@@": "".join(find_cards) or '<div class="dim2">belum ada temuan</div>',
+    }
+    for k, v in reps.items():
+        html = html.replace(k, v)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         f.write(html)
-    print("saved: %s (%d bytes)" % (OUT, len(html)))
+    left = [t for t in reps if "@@" in html and t in html]
+    print("saved: %s (%d bytes)%s" % (
+        OUT, len(html), "  LEFTOVER: " + ",".join(left) if left else ""))
 
 
 if __name__ == "__main__":
