@@ -175,16 +175,6 @@ tr:last-child td{border-bottom:0}
   box-shadow:0 6px 18px -8px rgba(55,213,255,.8)}
 
 
-/* wide screens: two-column, chart fits viewport height */
-@media(min-width:1200px){
-  .pane.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:13px;align-items:start}
-  .pane.grid2 .col2{display:grid;gap:13px}
-  .chartwrap iframe{height:clamp(340px,60vh,680px)}
-}
-@media(min-width:1200px) and (max-width:1439px){
-  .pane.grid2 .col1 h2.cntless .chartwrap iframe{height:clamp(360px,56vh,620px)}
-}
-
 /* ── chart frame ── */
 .chartwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;
   background:#131722;line-height:0}
@@ -241,6 +231,15 @@ tr:last-child td{border-bottom:0}
   .barlbl,.barnum{font-size:10px}
   .ev{max-width:none}
 }
+
+/* ══ responsive fill: full width + 2-col overview on wide screens ══ */
+.col1,.col2{min-width:0}
+.pane.grid2{display:grid;gap:13px;align-items:start}
+@media(min-width:1080px){
+  .pane.grid2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+  .chartwrap iframe{height:clamp(360px,62vh,700px)}
+}
+@media(min-width:1080px){ .pane.grid2 .col2{display:grid;gap:13px;align-content:start} }
 </style></head><body>
 
 <div class="hero">
@@ -423,7 +422,7 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div class="foot">
-  Diperbarui 07-12-2026 22:42 WIB · sumber ledger v2 · harga dari BingX<br>
+  Diperbarui 07-12-2026 22:49 WIB · sumber ledger v2 · harga dari BingX<br>
   Angka bergerak sendiri; halaman ini hasil render ulang tiap tick.
 </div>
 
