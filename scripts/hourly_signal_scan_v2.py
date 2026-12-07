@@ -6,6 +6,9 @@ SYMBOL_MAP = {}
 BAD = ('usd','stable','tokeniz','fund','swap','financ','warrant','clo','rent',
        'securitize','spiko','midas','janus','stables','yield','deposit',
        'treasury','money market','overnight','xaut','paxg','gho','btcw','wbtc')
+sys.path.insert(0, '/home/hermes/.hermes/scripts')
+import fib
+
 PUB_DIR  = '/home/hermes/.hermes/cache/charts'
 PUB_PATH = PUB_DIR + '/signals_latest.json'
 
@@ -377,6 +380,18 @@ def build_signal(a, d1h, max_stop_atr=2.0, floor_atr=0.30, buf_atr=0.30, min_ris
         if z['lo'] <= targets[0] <= z['hi']:
             near_zone=z; break
     tp_basis = 'struktur' if n_struct==3 else ('campur %d/3'%n_struct if n_struct else 'aritmetika R')
+
+    # Fib is RECORDED on v2, never enforced. v2 is the live book whose results are
+    # compared against v3; filtering it would change the thing being measured and
+    # the comparison would silently stop meaning anything.
+    fv = None
+    st = fib.structure_state(C, H, L, hi, lo)
+    if st and st['side'] == side and st['bars_ago'] <= 36:
+        fv = fib.check(H, L, hi, lo, len(C)-1, side, entry_lo, entry_hi)
+        if fv:
+            fv['label'] = st['label']
+            fv['bars_ago'] = st['bars_ago']
+
     return dict(sym=a['sym'], price=a['price'], side=side, entry_lo=entry_lo,
                 n_struct=n_struct, tp_basis=tp_basis,
                 fill_px=(entry_lo if side=='BEAR' else entry_hi),
@@ -384,6 +399,10 @@ def build_signal(a, d1h, max_stop_atr=2.0, floor_atr=0.30, buf_atr=0.30, min_ris
                 atr=atr, risk_worst=risk_worst, stop_atr=stop_atr,
                 fee_r=fee_r, bind=BIND,
                 zone_width_atr=(entry_hi-entry_lo)/atr,
+                fib_kind=(fv or {}).get('kind'),
+                fib_near=(fv or {}).get('near'),
+                fib_far=(fv or {}).get('far'),
+                fib_label=(fv or {}).get('label'),
                 zones=zones, target_zone=near_zone, note=note)
 
 FITUR = {'stop_terlalu_lebar':'stop terlalu lebar','rr_di_bawah_1_2':'RR<1,2',
@@ -494,7 +513,11 @@ def main():
                           stop_tp1_r=round(abs(b['tp'][0]-b['fill_px'])/max(abs(b['sl']-b['fill_px']),1e-12),3),
                           zone_width_atr=round(b['zone_width_atr'],3),
                           score=b.get('score',0),
-                          n_struct=b.get('n_struct', 0))
+                          n_struct=b.get('n_struct', 0),
+                          fib_kind=b.get('fib_kind'),
+                          fib_near=b.get('fib_near'),
+                          fib_far=b.get('fib_far'),
+                          fib_label=b.get('fib_label'))
                      for b in candidates],
         )
         os.makedirs(PUB_DIR, exist_ok=True)
@@ -538,6 +561,8 @@ def main():
             fillstat = 'retest belum terjadi' if b['entry_lo'] > b['price'] or b['entry_hi'] < b['price'] else 'harga di zona'
             reason = (f"{b['note']}. Stop {b['bind'].replace('_',' ')}, TP {b['tp_basis']}, "
                       f"fee ±{b['fee_r']:.2f}R.")
+            if b.get('fib_kind'):
+                reason += f" Fib {b.get('fib_label') or 'struktur'} {b['fib_kind'].replace('_',' ')} ({b['fib_near']:.2f}-{b['fib_far']:.2f})."
             px=b['price']
             out += [f"{arrow} **{b['sym']}/USDT** — {num(px)}",
                     f"👉 **ENTRI** : {num(b['entry_lo'],px)}–{num(b['entry_hi'],px)}",
