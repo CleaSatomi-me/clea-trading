@@ -582,12 +582,24 @@ tr:last-child td{border-bottom:0}
 .col1,.col2{min-width:0}
 .pane.grid2{display:grid;gap:13px;align-items:start}
 @media(min-width:1080px){
+  /* compact horizontal hero so the chart gets the screen */
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24vw,320px);
+    grid-template-rows:auto auto auto;
+    grid-template-areas:"head spark" "eq spark" "note spark";
+    column-gap:20px;row-gap:2px;align-items:center;padding:13px 17px;margin-bottom:11px}
+  .hrow{grid-area:head}
+  .eqlabel{grid-area:eq;margin-top:5px;font-size:10px}
+  .eq{grid-area:eq;margin-top:15px}
+  .split{grid-area:eq;margin-top:47px}
+  .herofoot.note{grid-area:note;margin-top:76px;max-width:none;font-size:10px}
+  .sp{grid-area:spark;height:118px;margin-top:0;align-self:center}
+  .eqnum{font-size:33px}
   .pane.grid2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
   /* chart column sticks and fills the screen while the right column scrolls */
   .pane.grid2 .col1{position:sticky;top:56px;align-self:start}
   .pane.grid2 .col1 .card{display:flex;flex-direction:column;margin-bottom:0}
   .pane.grid2 .col1 .chartwrap{flex:1 1 auto;min-height:0}
-  .pane.grid2 .chartwrap iframe{height:calc(100vh - 196px);min-height:320px;max-height:none}
+  .pane.grid2 .chartwrap iframe{height:calc(100vh - 330px);min-height:300px;max-height:none}
 }
 @media(min-width:1080px){ .pane.grid2 .col2{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start} }
 .pane.grid2 .col1>*,.pane.grid2 .col2>*{min-width:0;max-width:100%}
