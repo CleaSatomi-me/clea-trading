@@ -581,6 +581,7 @@ tr:last-child td{border-bottom:0}
 /* ══ responsive fill: full width + 2-col overview on wide screens ══ */
 .col1,.col2{min-width:0}
 .pane.grid2{display:grid;gap:13px;align-items:start}
+.pane[hidden]{display:none !important}
 @media(min-width:1080px){
   /* compact horizontal hero so the chart gets the screen */
   .hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24vw,320px);

@@ -37,8 +37,8 @@ a{color:var(--acc);text-decoration:none}
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 // pairs come from the ledger: majors first, then anything with an open position
-const MAJORS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "XRP-USDT"];
-const OPEN = ["ADA-USDT", "LIGHTER-USDT", "BCH-USDT", "MORPHO-USDT", "NEAR-USDT", "OKB-USDT", "BNLIFE-USDT", "DGAI-USDT", "JTO-USDT", "ASTER-USDT", "VVV-USDT", "PENDLE-USDT", "AR-USDT", "ETHFI-USDT", "DOT-USDT", "ARB-USDT", "ZRO-USDT", "LINK-USDT", "BNB-USDT", "MNT-USDT", "TIA-USDT", "QNT-USDT"];
+const MAJORS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT"];
+const OPEN = ["ADA-USDT", "LIGHTER-USDT", "NEAR-USDT", "OKB-USDT", "BNLIFE-USDT", "DGAI-USDT", "VVV-USDT", "AR-USDT", "ARB-USDT", "ETHFI-USDT", "JTO-USDT", "LINK-USDT", "PENDLE-USDT", "QNT-USDT", "AERO-USDT", "RENDER-USDT", "FIL-USDT", "VIRTUAL-USDT"];
 const nav = document.getElementById('nav');
 const all = [...new Set([...OPEN, ...MAJORS])];
 // Embedded mode: the dashboard shows this page in an iframe and needs it to be
