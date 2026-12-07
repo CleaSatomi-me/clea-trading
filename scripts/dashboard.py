@@ -357,7 +357,7 @@ def main():
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;color:var(--tx);padding:18px 16px 60px;max-width:940px;margin:0 auto;
+  margin:0;color:var(--tx);padding:18px 16px 60px;max-width:1180px;margin:0 auto;
   font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
   background:
     radial-gradient(880px 460px at 8% -12%,rgba(55,213,255,.13),transparent 62%),
@@ -522,7 +522,7 @@ tr:last-child td{border-bottom:0}
 /* ── chart frame ── */
 .chartwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;
   background:#131722;line-height:0}
-.chartwrap iframe{display:block;width:100%;height:clamp(300px,44vh,500px);border:0}
+.chartwrap iframe{display:block;width:100%;height:clamp(300px,50vh,600px);border:0}
 .chartfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;
   margin-top:9px;flex-wrap:wrap}
 .chartfoot .dim2{font-size:10.5px}
