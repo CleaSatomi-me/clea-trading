@@ -8,6 +8,7 @@ BAD = ('usd','stable','tokeniz','fund','swap','financ','warrant','clo','rent',
        'treasury','money market','overnight','xaut','paxg','gho','btcw','wbtc')
 sys.path.insert(0, '/home/hermes/.hermes/scripts')
 import fib
+import quiet_hours
 
 PUB_DIR  = '/home/hermes/.hermes/cache/charts'
 PUB_PATH = PUB_DIR + '/signals_v3.json'   # v3 shadow feed; v2 keeps signals_latest.json
@@ -462,6 +463,24 @@ def main():
     t0=time.time()
     REJ.clear()
     now=datetime.datetime.now(WIB)
+
+    # Same early exit as v2: gate before the network work. v3 delivers locally
+    # (no chat message), so it stays silent and just refreshes the feed.
+    if quiet_hours.is_blackout(now):
+        try:
+            os.makedirs(PUB_DIR, exist_ok=True)
+            tmpp=PUB_PATH+'.tmp'
+            with open(tmpp,'w') as f:
+                json.dump(dict(quiet=True, empty_reason="quiet",
+                               generated_at=int(now.timestamp()),
+                               generated_wib=now.strftime('%d-%m-%Y %H:%M:%S'),
+                               n_pairs=0, n_analyze=0, n_candidates=0,
+                               rejection={}, signals=[]), f, indent=1)
+            os.replace(tmpp, PUB_PATH)
+        except Exception as e:
+            print("(publish gagal: %s)" % e, file=sys.stderr)
+        return
+
     top=get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h',25)
     contracts=get('https://open-api.bingx.com/openApi/swap/v2/quote/contracts',25)
     symbol_map={}
@@ -532,8 +551,10 @@ def main():
     # at most 3 blocks, but the scoreboard must not inherit that display cap --
     # capping the ledger at 3 would silently bias it toward whatever happens to
     # rank highest each hour.
+    # Not quiet here: the guard at the top of main() already returned.
     try:
         pub = dict(
+            quiet=False,
             generated_at=int(now.timestamp()),
             generated_wib=now.strftime('%d-%m-%Y %H:%M:%S'),
             n_pairs=len(raw), n_analyze=len(results), n_candidates=len(candidates),

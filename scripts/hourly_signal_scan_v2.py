@@ -8,12 +8,37 @@ BAD = ('usd','stable','tokeniz','fund','swap','financ','warrant','clo','rent',
        'treasury','money market','overnight','xaut','paxg','gho','btcw','wbtc')
 sys.path.insert(0, '/home/hermes/.hermes/scripts')
 import fib
+import quiet_hours
 
 PUB_DIR  = '/home/hermes/.hermes/cache/charts'
 PUB_PATH = PUB_DIR + '/signals_latest.json'
 
 def pub_path_ok():
     return PUB_PATH
+
+def _write_pub(pub):
+    os.makedirs(PUB_DIR, exist_ok=True)
+    tmpp=PUB_PATH+'.tmp'
+    with open(tmpp,'w') as f: json.dump(pub,f,indent=1)
+    os.replace(tmpp,pub_path_ok())
+
+
+def _publish_empty(now, reason="quiet"):
+    """Overwrite the feed with an explicit empty result.
+
+    Skipping the write would leave the previous hour's signals on disk, and the
+    paper-trading tick reads whatever is there -- so "we did not publish" and
+    "we published nothing" are NOT the same thing here. The artifact has to say
+    so out loud, with a timestamp, or a stale feed looks fresh.
+    """
+    try:
+        _write_pub(dict(quiet=(reason == "quiet"), empty_reason=reason,
+                        generated_at=int(now.timestamp()),
+                        generated_wib=now.strftime('%d-%m-%Y %H:%M:%S'),
+                        n_pairs=0, n_analyze=0, n_candidates=0,
+                        rejection={}, signals=[]))
+    except Exception as e:
+        print("(publish gagal: %s)" % e, file=sys.stderr)
 
 HARI = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
 BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus',
@@ -424,6 +449,25 @@ def main():
     t0=time.time()
     REJ.clear()
     now=datetime.datetime.now(WIB)
+
+    # Exit before the network work, not after. Gating only the publish step meant
+    # a night run still pulled 250 CoinGecko rows, every BingX contract and ~120
+    # kline series -- eight hours of real API load to produce a deliberately
+    # empty result. The pause is meant to stop the work, not just hide it.
+    quiet = quiet_hours.is_blackout(now)
+    if quiet:
+        if now.hour == quiet_hours.BLACKOUT_START:
+            hj=HARI[now.weekday()]
+            print("\n".join([
+                "**SINYAL TRADING CLEA**",
+                f"**{now.strftime('%H:%M')} WIB, {hj} {now.day} {BULAN[now.month-1]} {now.year}**",
+                f"🌙 **Jeda malam {quiet_hours.label()}.** Tidak ada sinyal dan tidak ada posisi baru "
+                f"sampai jam {quiet_hours.BLACKOUT_END:02d}:00.",
+                "Posisi yang sudah terbuka tetap dipantau — SL/TP tetap jalan seperti biasa.",
+            ]))
+        _publish_empty(now, reason="quiet")
+        return
+
     top=get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=24h',25)
     contracts=get('https://open-api.bingx.com/openApi/swap/v2/quote/contracts',25)
     symbol_map={}
@@ -494,8 +538,10 @@ def main():
     # at most 3 blocks, but the scoreboard must not inherit that display cap --
     # capping the ledger at 3 would silently bias it toward whatever happens to
     # rank highest each hour.
+    # Not quiet here: the guard at the top of main() already returned.
     try:
         pub = dict(
+            quiet=False,
             generated_at=int(now.timestamp()),
             generated_wib=now.strftime('%d-%m-%Y %H:%M:%S'),
             n_pairs=len(raw), n_analyze=len(results), n_candidates=len(candidates),
@@ -520,10 +566,7 @@ def main():
                           fib_label=b.get('fib_label'))
                      for b in candidates],
         )
-        os.makedirs(PUB_DIR, exist_ok=True)
-        tmpp=PUB_PATH+'.tmp'
-        with open(tmpp,'w') as f: json.dump(pub,f,indent=1)
-        os.replace(tmpp,pub_path_ok())
+        _write_pub(pub)
     except Exception as e:
         print("(publish gagal: %s)" % e, file=sys.stderr)
 

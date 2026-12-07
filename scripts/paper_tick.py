@@ -7,6 +7,7 @@ report. Empty stdout = nothing happened = cron stays silent.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_trade as pt
+import quiet_hours
 
 PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT",
          "ADA-USDT", "AVAX-USDT", "LINK-USDT", "LTC-USDT", "DOT-USDT", "TRX-USDT",
@@ -45,16 +46,28 @@ for p in new_closed:
 #    measures exactly what gets published. The old path re-scanned with its own
 #    rules (stop 2.5-4.0 ATR, RR always 1.0) and would have rejected 100% of the
 #    v2 geometry (median stop 0.57 ATR) -- a scoreboard for a strategy nobody sees.
-opened, feed_err, skipped = pt.open_from_feed(d, max_open=6)
+#
+#    Quiet hours (23:00-07:00 WIB) block NEW positions only. Settling above
+#    still ran, so anything already open can hit its stop or target overnight;
+#    freezing that would park risk unwatched for eight hours, which is the
+#    opposite of what a pause is for.
+_quiet = quiet_hours.is_blackout()
+if _quiet:
+    opened, feed_err, skipped = [], None, []
+else:
+    opened, feed_err, skipped = pt.open_from_feed(d, max_open=6)
 
 # v3 runs as a SHADOW book: same engine, same settlement, different geometry.
 # Separate `source` tag means the two versions can be compared trade-for-trade
 # instead of being averaged into one number that describes neither.
 try:
-    _o3, _e3, _s3 = pt.open_from_feed(d, max_open=6,
-                                 feed_path=os.path.expanduser(
-                                     "~/.hermes/cache/charts/signals_v3.json"),
-                                 version="v3")
+    if _quiet:
+        _o3, _e3, _s3 = [], None, []
+    else:
+        _o3, _e3, _s3 = pt.open_from_feed(d, max_open=6,
+                                     feed_path=os.path.expanduser(
+                                         "~/.hermes/cache/charts/signals_v3.json"),
+                                     version="v3")
     if _o3:
         lines.append("🧪 v3 shadow: %d posisi dibuka" % len(_o3))
     if _s3:

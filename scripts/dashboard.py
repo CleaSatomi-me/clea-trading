@@ -442,6 +442,10 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   background:rgba(255,255,255,.045);border:1px solid var(--line);
   border-radius:7px;padding:3px 9px}
 .spt b{font-weight:700;margin-left:2px}
+.quietbar{margin-top:9px;padding:8px 11px;border-radius:8px;font-size:11px;
+  line-height:1.55;color:#c7b48a;background:rgba(120,96,42,.13);
+  border:1px solid rgba(190,155,70,.28)}
+.quietbar b{color:#e0c98a;font-weight:600}
 .herofoot.note{margin-top:7px;font-size:10.5px;color:#66717f;
   line-height:1.45;max-width:520px}
 .sp{display:block;width:100%;height:112px;margin-top:12px}
@@ -663,6 +667,7 @@ tr:last-child td{border-bottom:0}
   Sisa posisi yang belum ditutup belum dihitung — jadi angka ini bisa turun kalau
   harga berbalik, bukan cuma naik.</div>
   @@SPARK@@
+  @@QUIETBAR@@
 </div>
 
 <div class="tabs" role="tablist">
@@ -979,6 +984,12 @@ tr:last-child td{border-bottom:0}
         "@@EXPO@@": "%d" % round(expo_pct),
         "@@EXPOC@@": "down" if expo_pct >= 20 else ("up" if expo_pct < 10 else "warnc"),
         "@@SPARK@@": spark(curve),
+        # Quiet hours must be VISIBLE, not just enforced. A visitor who opens the
+        # page at 02:00 and sees 0 signals would otherwise read it as a broken
+        # scanner; this says the silence is intentional and until when.
+        "@@QUIETBAR@@": ("""<div class="quietbar">🌙 <b>Jeda malam 23:00-07:00 WIB</b>
+      — scanner berhenti, tidak ada sinyal atau posisi baru. Posisi terbuka tetap
+      dipantau dan tetap bisa kena SL/TP.</div>""" if feed.get("quiet") else ""),
         "@@WINPCT@@": str(max(0, min(100, win_pct))),
         "@@WIN@@": "%d" % win_pct,
         "@@PF@@": ("%.2f" % S["pf"]).replace(".", ","),

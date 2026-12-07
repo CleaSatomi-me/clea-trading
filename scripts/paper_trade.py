@@ -399,6 +399,15 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
         return [], err, []
     seen = d.setdefault("seen", {})
     opened, skipped = [], []
+
+    # Third gate, on the artifact itself. The scanner now writes an empty feed
+    # during quiet hours, but a feed written at 22:59 could still be sitting on
+    # disk when the tick runs at 23:05 -- and a stale feed plus a restarted
+    # process (which resets `last_feed`) is exactly how a quiet-hours position
+    # would slip through. Checked here rather than only in the caller so that
+    # any future caller inherits the rule.
+    if feed.get("quiet"):
+        return [], None, ["feed ditandai jam tenang"]
     # Only one batch per published scan. Otherwise a second tick reads the same
     # feed, finds the first 6 already seen, and quietly opens the NEXT 6 signals
     # from the same hour — doubling exposure on a scan that was never meant to
