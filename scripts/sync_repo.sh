@@ -19,6 +19,7 @@ MSG="${1:-sync: mirror live scripts}"
 cd "$REPO"
 
 FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py prices.py postmortem.py snap.sh
+  hourly_log.py hourly_publish.sh
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py)
 changed=0
 for f in "${FILES[@]}"; do
@@ -42,6 +43,11 @@ fi
 # live mark prices: same-origin JSON the dashboard polls (BingX blocks CORS)
 if [ -f "$DATA/prices.json" ] && ! cmp -s "$DATA/prices.json" "docs/prices.json"; then
     cp "$DATA/prices.json" "docs/prices.json"
+    changed=1
+fi
+# hourly log: the dashboard embeds it, and this keeps the raw series public too
+if [ -f "$DATA/hourly.json" ] && ! cmp -s "$DATA/hourly.json" "docs/hourly.json"; then
+    cp "$DATA/hourly.json" "docs/hourly.json"
     changed=1
 fi
 for m in ANALISIS_zona_volume.md EVAL_v2_temuan_terbuka.md; do
