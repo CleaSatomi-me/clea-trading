@@ -278,7 +278,11 @@ def main():
         # and then as 0 pairs -- a broken scanner. Show a dash and the word.
         q = bool(r.get("quiet"))
         dash = '<span class="dim2">—</span>'
-        stamp = esc(r.get("wib", "")) + (' <span class="dim2">· jeda</span>' if q else "")
+        # A compact pause glyph, not the word "jeda": the first column is the
+        # one that sets the table's width, and "08-12 06:00 · jeda" alone was
+        # wider than the card, so the whole table overflowed. The glyph is
+        # explained by the quiet-hours note right above it.
+        stamp = esc(r.get("wib", "")) + (' <span class="dim2" title="jeda malam — scanner berhenti">⏸</span>' if q else "")
         h_rows.append(
         '<tr><td class="dim2">%s</td>'
         '<td class="num dim2">%s</td>'
@@ -617,7 +621,12 @@ tr:last-child td{border-bottom:0}
 /* ── scrollable table with sticky head ── */
 .scrollbox{max-height:430px;overflow:auto;-webkit-overflow-scrolling:touch;
   border:1px solid rgba(255,255,255,.05);border-radius:10px}
-.scrollbox table{min-width:640px}
+/* The 640px floor exists for the position table (8 columns of prices). The
+   hourly log has 8 short columns and fits a narrow card, so a blanket floor
+   forced it to scroll sideways for no reason. Floor only the tables that
+   actually need the width. */
+.scrollbox table{min-width:0}
+.scrollbox table.wide{min-width:640px}
 .scrollbox thead th{position:sticky;top:0;z-index:2;background:#0d131b;
   border-bottom:1px solid rgba(255,255,255,.13)}
 .scrollbox tbody tr:last-child td{border-bottom:0}
@@ -765,7 +774,7 @@ harga berbalik, bukan cuma naik.</div>
 
 <div class="card">
   <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
-  <div class="tblbar"><input class="q" data-for="open" placeholder="Cari pair…" autocomplete="off"><span class="pginfo" id="info-open"></span></div><div class="scrollbox" id="box-open"><table>
+  <div class="tblbar"><input class="q" data-for="open" placeholder="Cari pair…" autocomplete="off"><span class="pginfo" id="info-open"></span></div><div class="scrollbox" id="box-open"><table class="wide">
     <thead><tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
         <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr></thead><tbody id="tb-open">
     @@OPENROWS@@
@@ -775,8 +784,8 @@ harga berbalik, bukan cuma naik.</div>
 <div class="card">
   <h2>Log per jam <span class="cnt">@@NHOUR@@ entri · langsung dari mesin</span></h2>
   <div class="tblbar"><input class="q" data-for="hourly" placeholder="Cari tanggal…" autocomplete="off"><span class="pginfo" id="info-hourly"></span></div><div class="scrollbox" id="box-hourly"><table>
-    <thead><tr><th>Jam (WIB)</th><th class="num">Pair</th><th class="num">Sinyal v2</th>
-        <th class="num">Sinyal v3</th><th class="num">Terbuka</th><th class="num">Equity</th>
+    <thead><tr><th>Jam</th><th class="num">Pair</th><th class="num">V2</th>
+        <th class="num">V3</th><th class="num">Buka</th><th class="num">Equity</th>
         <th class="num">Δ USD</th><th class="num">Return</th></tr></thead><tbody id="tb-hourly">
     @@HROWS@@
   </tbody></table></div><div class="pg" id="pg-hourly"></div>
@@ -784,7 +793,7 @@ harga berbalik, bukan cuma naik.</div>
 
 <div class="card">
   <h2>Riwayat trading <span class="cnt">@@NCLOSED@@ trade tertutup</span></h2>
-  <div class="tblbar"><input class="q" data-for="closed" placeholder="Cari pair / hasil…" autocomplete="off"><span class="pginfo" id="info-closed"></span></div><div class="scrollbox" id="box-closed"><table>
+  <div class="tblbar"><input class="q" data-for="closed" placeholder="Cari pair / hasil…" autocomplete="off"><span class="pginfo" id="info-closed"></span></div><div class="scrollbox" id="box-closed"><table class="wide">
     <thead><tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
         <th>USD</th><th>Sumber</th></tr></thead><tbody id="tb-closed">
     @@CLOSEDROWS@@
@@ -845,7 +854,7 @@ harga berbalik, bukan cuma naik.</div>
 
 <div class="card">
   <h2>Evaluasi tiap SL</h2>
-  <div class="tblbar"><input class="q" data-for="pm" placeholder="Cari sebab…" autocomplete="off"><span class="pginfo" id="info-pm"></span></div><div class="scrollbox" id="box-pm"><table>
+  <div class="tblbar"><input class="q" data-for="pm" placeholder="Cari sebab…" autocomplete="off"><span class="pginfo" id="info-pm"></span></div><div class="scrollbox" id="box-pm"><table class="wide">
     <thead><tr><th>Tutup</th><th>Pair</th><th>Arah</th><th>Hasil</th><th>Sebab</th>
         <th>Bukti</th></tr></thead><tbody id="tb-pm">
     @@PMROWS@@
