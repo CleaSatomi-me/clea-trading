@@ -104,7 +104,9 @@ function mount(sym) {
   // useful here -- the rail cannot draw inside an iframe, and the legend repeats
   // what the price scale already shows. Dropping both on narrow screens is the
   // cheapest way to give the candles room.
-  const COMPACT = EMBED || window.innerWidth < 720;
+  // Keyed on the live viewport, not on EMBED: inside an iframe innerWidth IS the
+  // frame width, which is the only thing that actually limits the candles.
+  const COMPACT = window.innerWidth < 760;
   widget = new TradingView.widget({
     container_id: 'tvw',
     symbol: 'BINGX:' + sym.replace('-', '') + '.P',
