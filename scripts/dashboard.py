@@ -470,7 +470,7 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
    to share. */
 .topwrap{display:block;margin-bottom:0}
 @media(min-width:1080px){
-  .topwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,30vw,430px);
+  .topwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,35vw,520px);
     gap:11px;align-items:stretch;margin-bottom:11px}
   .topwrap>.hero{margin-bottom:0;height:100%}
   .topwrap>.statpanel{margin-bottom:0;display:flex;flex-direction:column;
@@ -649,7 +649,7 @@ tr:last-child td{border-bottom:0}
      ended at y=137 while the pill row started at y=125, so the pills drew over
      the number. Distinct grid areas cannot overlap at any width -- the row
      heights come from the content instead of from guessed offsets. */
-  .hero{display:flex;flex-direction:column;justify-content:center;
+  .hero{display:flex;flex-direction:column;justify-content:center;gap:2px;
     padding:16px 18px;margin-bottom:11px}
   .hrow{position:relative}
   .eqlabel{font-size:10px;margin:0}
