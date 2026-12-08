@@ -60,10 +60,21 @@ line-height:1.3;white-space:nowrap;display:flex;align-items:center;gap:9px}
 }
 a{color:var(--acc);text-decoration:none}
 #tv{width:100%;flex:1 1 auto;min-height:0}
+/* Drawing tools are hidden by default on narrow screens to give the candles
+   room, but hiding them with no way back turned a usable chart into a
+   read-only picture. This toggle restores them; it only appears where the
+   declutter is active, because on desktop the rail is always there. */
+#draw{display:none;background:var(--panel);color:var(--tx);border:1px solid var(--line);
+border-radius:6px;padding:5px 9px;font-size:12.5px;font-family:inherit;cursor:pointer;
+white-space:nowrap;flex:0 0 auto}
+#draw:hover{border-color:#3a4050}
+#draw.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:759px){#draw{display:inline-block}}
 </style></head><body>
 <header>
   <h1>Chart</h1>
   <select id="pairs" aria-label="Pilih pair"></select>
+  <button id="draw" type="button" aria-pressed="false" title="Alat gambar">✏️</button>
   <div class="meta">
     <span class="m1">BingX perp &middot; live</span>
     <a href="./index.html">&larr; dashboard</a>
@@ -94,16 +105,36 @@ if (EMBED) {
 }
 let cur = null, widget = null;
 
+// Decluttering removed the drawing rail on narrow screens. Drawing still has to
+// work, so it becomes a choice instead of a permanent loss: off by default
+// (candles get the space), one tap brings the rail back. Remembered for the
+// session so a reload does not silently undo the user's choice.
+let DRAW = sessionStorage.getItem('clea_draw') === '1';
+const drawBtn = document.getElementById('draw');
+function syncDrawBtn() {
+  drawBtn.classList.toggle('on', DRAW);
+  drawBtn.setAttribute('aria-pressed', DRAW ? 'true' : 'false');
+  drawBtn.title = DRAW ? 'Sembunyikan alat gambar' : 'Tampilkan alat gambar';
+}
+drawBtn.onclick = () => {
+  DRAW = !DRAW;
+  sessionStorage.setItem('clea_draw', DRAW ? '1' : '0');
+  syncDrawBtn();
+  // Remount: the free tv.js widget takes hide_side_toolbar at construction time
+  // only -- there is no runtime API to show the rail afterwards.
+  mount(cur);
+};
+syncDrawBtn();
+
 function mount(sym) {
   cur = sym;
   document.getElementById('tv').innerHTML =
     '<div id="tvw" style="height:100%"></div>';
-  // On a phone the chart box is only ~330x320px. Measured: the left drawing rail
-  // (~30px wide) plus the symbol/EMA legend block (~140x112px, painted straight
-  // over the candles) left under half the box as usable canvas. Neither is
-  // useful here -- the rail cannot draw inside an iframe, and the legend repeats
-  // what the price scale already shows. Dropping both on narrow screens is the
-  // cheapest way to give the candles room.
+  // On a phone the chart box is only ~330x320px. Measured: the symbol/EMA legend
+  // block (~140x112px) is painted straight over the candles, and the drawing
+  // rail costs ~30px of width. The legend only repeats what the price scale
+  // already shows, so it goes unconditionally when space is tight; the rail is
+  // a real tool and is handled by DRAW instead.
   // Keyed on the live viewport, not on EMBED: inside an iframe innerWidth IS the
   // frame width, which is the only thing that actually limits the candles.
   const COMPACT = window.innerWidth < 760;
@@ -116,7 +147,9 @@ function mount(sym) {
     locale: 'id',
     timezone: 'Asia/Jakarta',
     autosize: true,
-    hide_side_toolbar: COMPACT,
+    // The legend costs ~140x112px painted over the candles, so it stays hidden
+    // when space is tight. The rail is the only way to draw, so it follows DRAW.
+    hide_side_toolbar: COMPACT && !DRAW,
     hide_legend: COMPACT,
     hide_volume: false,
     allow_symbol_change: true,
