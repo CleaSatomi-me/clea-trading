@@ -463,15 +463,30 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
    They answer the same question ("how is this doing?"), so they share one panel:
    the ring on top, the six numbers below as a divided strip. Fewer edges, less
    empty space, and the eye reads it as one block instead of two cards. */
+/* Stats sit BESIDE the hero, not under it: both answer "how am I doing?", so
+   they belong in one band. Stacked, the stats pushed the chart down a full
+   panel height; side by side the band stays ~1 screen and the chart keeps the
+   first screen. Falls back to stacked below 1080px where there is no width
+   to share. */
+.topwrap{display:block;margin-bottom:0}
+@media(min-width:1080px){
+  .topwrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,30vw,430px);
+    gap:11px;align-items:stretch;margin-bottom:11px}
+  .topwrap>.hero{margin-bottom:0;height:100%}
+  .topwrap>.statpanel{margin-bottom:0;display:flex;flex-direction:column;
+    justify-content:center}
+}
 .statpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
   margin-bottom:14px;overflow:hidden}
 .sptop{display:flex;align-items:center;gap:13px;padding:14px}
 .ringwrap{display:flex;align-items:center;gap:13px;margin-bottom:14px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-.spkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));
+.spkpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   border-top:1px solid var(--line);background:rgba(255,255,255,.012)}
-.kvi{position:relative;padding:10px 11px 11px;min-width:0}
-.kvi+.kvi{border-left:1px solid var(--line)}
+.kvi{position:relative;padding:9px 10px 10px;min-width:0;
+  border-top:1px solid rgba(255,255,255,.045)}
+.kvi:nth-child(-n+3){border-top:0}
+.kvi:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
 .kvi:before{content:"";position:absolute;left:0;top:0;right:0;height:2px;
   background:var(--bar,var(--acc));opacity:.85}
 .kvi .k{display:block;color:var(--dim);font-size:9.5px;text-transform:uppercase;
@@ -661,6 +676,7 @@ tr:last-child td{border-bottom:0}
 .grid{min-width:0}
 </style></head><body>
 
+<div class="topwrap">
 <div class="hero">
   <div class="hrow">
     <div class="brand">
@@ -690,6 +706,29 @@ tr:last-child td{border-bottom:0}
   @@SPARK@@
   @@QUIETBAR@@
 </div>
+<div class="statpanel">
+  <div class="sptop">
+    <div class="ring" style="--p:@@WINPCT@@">
+      <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
+    </div>
+    <div class="ringtxt">
+      Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
+      avg win <b class="up">@@AW@@</b> ·
+      avg loss <b class="down">@@AL@@</b><br>
+      <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
+      auto-refresh 60 detik</span>
+    </div>
+  </div>
+  <div class="spkpi">
+    <div class="kvi" style="--bar:var(--acc)"><span class="k">Trade v2</span><span class="v">@@N@@</span></div>
+    <div class="kvi" style="--bar:@@RETCOL@@"><span class="k">Total R</span><span class="v @@RCLS@@">@@TOTR@@</span></div>
+    <div class="kvi" style="--bar:var(--pos)"><span class="k">Terbuka</span><span class="v">@@NO@@</span></div>
+    <div class="kvi" style="--bar:var(--violet)"><span class="k">Leg terealisasi</span><span class="v">@@NLEG@@</span></div>
+    <div class="kvi" style="--bar:var(--gold)"><span class="k">Pair diskor</span><span class="v">@@NPAIR@@</span></div>
+    <div class="kvi" style="--bar:@@EXPOC@@"><span class="k">Risiko terbuka</span><span class="v @@EXPOC@@">@@EXPO@@%</span></div>
+  </div>
+</div>
+</div>
 
 <div class="tabs" role="tablist">
   <button class="tab on" data-pane="ringkas" role="tab" aria-selected="true">Ringkas</button>
@@ -713,28 +752,7 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div class="col2">
-<div class="statpanel">
-  <div class="sptop">
-    <div class="ring" style="--p:@@WINPCT@@">
-      <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
-    </div>
-    <div class="ringtxt">
-      Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
-      avg win <b class="up">@@AW@@</b> ·
-      avg loss <b class="down">@@AL@@</b><br>
-      <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
-      auto-refresh 60 detik</span>
-    </div>
-  </div>
-  <div class="spkpi">
-    <div class="kvi" style="--bar:var(--acc)"><span class="k">Trade v2</span><span class="v">@@N@@</span></div>
-    <div class="kvi" style="--bar:@@RETCOL@@"><span class="k">Total R</span><span class="v @@RCLS@@">@@TOTR@@</span></div>
-    <div class="kvi" style="--bar:var(--pos)"><span class="k">Terbuka</span><span class="v">@@NO@@</span></div>
-    <div class="kvi" style="--bar:var(--violet)"><span class="k">Leg terealisasi</span><span class="v">@@NLEG@@</span></div>
-    <div class="kvi" style="--bar:var(--gold)"><span class="k">Pair diskor</span><span class="v">@@NPAIR@@</span></div>
-    <div class="kvi" style="--bar:@@EXPOC@@"><span class="k">Risiko terbuka</span><span class="v @@EXPOC@@">@@EXPO@@%</span></div>
-  </div>
-</div>
+
 
 <div class="card warn">
   <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan rekomendasi.
