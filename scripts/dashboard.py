@@ -459,8 +459,24 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   background:var(--bar,var(--acc));opacity:.85}
 .kv .k{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.9px}
 .kv .v{font-size:19px;font-weight:700;letter-spacing:-.4px;margin-top:3px}
+/* Winrate + KPI used to be two separate blocks with a dead gap between them.
+   They answer the same question ("how is this doing?"), so they share one panel:
+   the ring on top, the six numbers below as a divided strip. Fewer edges, less
+   empty space, and the eye reads it as one block instead of two cards. */
+.statpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  margin-bottom:14px;overflow:hidden}
+.sptop{display:flex;align-items:center;gap:13px;padding:14px}
 .ringwrap{display:flex;align-items:center;gap:13px;margin-bottom:14px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.spkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));
+  border-top:1px solid var(--line);background:rgba(255,255,255,.012)}
+.kvi{position:relative;padding:10px 11px 11px;min-width:0}
+.kvi+.kvi{border-left:1px solid var(--line)}
+.kvi:before{content:"";position:absolute;left:0;top:0;right:0;height:2px;
+  background:var(--bar,var(--acc));opacity:.85}
+.kvi .k{display:block;color:var(--dim);font-size:9.5px;text-transform:uppercase;
+  letter-spacing:.85px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kvi .v{display:block;font-size:16px;font-weight:700;letter-spacing:-.3px;margin-top:3px}
 .ring{width:74px;height:74px;border-radius:50%;flex:0 0 auto;
   background:conic-gradient(var(--pos) calc(var(--p) * 1%),rgba(255,255,255,.07) 0);
   display:grid;place-items:center;position:relative}
@@ -697,26 +713,27 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div class="col2">
-<div class="ringwrap">
-  <div class="ring" style="--p:@@WINPCT@@">
-    <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
+<div class="statpanel">
+  <div class="sptop">
+    <div class="ring" style="--p:@@WINPCT@@">
+      <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
+    </div>
+    <div class="ringtxt">
+      Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
+      avg win <b class="up">@@AW@@</b> ·
+      avg loss <b class="down">@@AL@@</b><br>
+      <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
+      auto-refresh 60 detik</span>
+    </div>
   </div>
-  <div class="ringtxt">
-    Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
-    avg win <b class="up">@@AW@@</b> ·
-    avg loss <b class="down">@@AL@@</b><br>
-    <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
-    auto-refresh 60 detik</span>
+  <div class="spkpi">
+    <div class="kvi" style="--bar:var(--acc)"><span class="k">Trade v2</span><span class="v">@@N@@</span></div>
+    <div class="kvi" style="--bar:@@RETCOL@@"><span class="k">Total R</span><span class="v @@RCLS@@">@@TOTR@@</span></div>
+    <div class="kvi" style="--bar:var(--pos)"><span class="k">Terbuka</span><span class="v">@@NO@@</span></div>
+    <div class="kvi" style="--bar:var(--violet)"><span class="k">Leg terealisasi</span><span class="v">@@NLEG@@</span></div>
+    <div class="kvi" style="--bar:var(--gold)"><span class="k">Pair diskor</span><span class="v">@@NPAIR@@</span></div>
+    <div class="kvi" style="--bar:@@EXPOC@@"><span class="k">Risiko terbuka</span><span class="v @@EXPOC@@">@@EXPO@@%</span></div>
   </div>
-</div>
-
-<div class="grid">
-  <div class="kv" style="--bar:var(--acc)"><div class="k">Trade v2</div><div class="v">@@N@@</div></div>
-  <div class="kv" style="--bar:@@RETCOL@@"><div class="k">Total R</div><div class="v @@RCLS@@">@@TOTR@@</div></div>
-  <div class="kv" style="--bar:var(--pos)"><div class="k">Terbuka</div><div class="v">@@NO@@</div></div>
-  <div class="kv" style="--bar:var(--violet)"><div class="k">Leg terealisasi</div><div class="v">@@NLEG@@</div></div>
-  <div class="kv" style="--bar:var(--gold)"><div class="k">Pair diskor</div><div class="v">@@NPAIR@@</div></div>
-  <div class="kv" style="--bar:@@EXPOC@@"><div class="k">Risiko terbuka</div><div class="v @@EXPOC@@">@@EXPO@@%</div></div>
 </div>
 
 <div class="card warn">
