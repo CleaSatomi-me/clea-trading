@@ -21,6 +21,8 @@ import os
 import sys
 import datetime
 
+import quiet_hours
+
 CACHE = os.path.expanduser("~/.hermes/cache/paper")
 LEDGER = os.path.join(CACHE, "ledger.json")
 OUT = os.path.join(CACHE, "hourly.json")
@@ -57,6 +59,16 @@ def main():
     n2, pairs = n_signals(FEED_V2)
     n3, _ = n_signals(FEED_V3)
 
+    # During quiet hours the scanner is deliberately silent, so the feed holds
+    # zero pairs and zero signals. Recording that as "0 pairs scanned" reads
+    # like a broken scanner; flag the hour so the page can say "paused" instead
+    # of pretending a scan happened. Equity still moves -- settlement keeps
+    # running -- so those columns stay real either way.
+    # Two conditions, not one: the clock AND an actually empty feed. Before the
+    # rule was deployed the 23:00-07:00 scans still ran normally, so flagging a
+    # night hour that produced 120 pairs would label a real scan as "paused".
+    quiet = bool(quiet_hours.is_blackout(slot) and not pairs and not n2 and not n3)
+
     rows = load(OUT, []) or []
     if not isinstance(rows, list):
         rows = []
@@ -78,6 +90,7 @@ def main():
         "equity": round(equity, 2),
         "ret_pct": round((equity / start - 1) * 100, 2) if start else 0.0,
         "d_equity": round(equity - (prev.get("equity") or 0), 2) if prev else 0.0,
+        "quiet": bool(quiet),
     }
 
     rows = [r for r in rows if r.get("hour") != entry["hour"]]
@@ -90,9 +103,10 @@ def main():
         json.dump(rows, f, indent=1, ensure_ascii=False)
     os.replace(tmp, OUT)
 
-    print("%s pairs=%d v2=%d v3=%d open=%d equity=%.2f"
+    tag = " QUIET" if quiet else ""
+    print("%s pairs=%d v2=%d v3=%d open=%d equity=%.2f%s"
           % (entry["wib"], entry["pairs"], entry["sig_v2"],
-             entry["sig_v3"], entry["open"], entry["equity"]))
+             entry["sig_v3"], entry["open"], entry["equity"], tag))
 
 
 if __name__ == "__main__":

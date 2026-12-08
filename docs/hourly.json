@@ -9,7 +9,8 @@
   "open": 37,
   "equity": 15593.98,
   "ret_pct": 55.94,
-  "d_equity": 1903.55
+  "d_equity": 1903.55,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 21:00",
@@ -21,7 +22,8 @@
   "open": 37,
   "equity": 13690.43,
   "ret_pct": 36.9,
-  "d_equity": 496.41
+  "d_equity": 496.41,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 20:00",
@@ -33,7 +35,8 @@
   "open": 41,
   "equity": 13194.02,
   "ret_pct": 31.94,
-  "d_equity": 189.52
+  "d_equity": 189.52,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 19:00",
@@ -45,7 +48,8 @@
   "open": 44,
   "equity": 13004.5,
   "ret_pct": 30.04,
-  "d_equity": -91.07
+  "d_equity": -91.07,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 18:00",
@@ -57,7 +61,8 @@
   "open": 47,
   "equity": 13095.57,
   "ret_pct": 30.96,
-  "d_equity": 178.41
+  "d_equity": 178.41,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 17:00",
@@ -69,7 +74,8 @@
   "open": 46,
   "equity": 12917.16,
   "ret_pct": 29.17,
-  "d_equity": 1439.95
+  "d_equity": 1439.95,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 16:00",
@@ -81,7 +87,8 @@
   "open": 51,
   "equity": 11477.21,
   "ret_pct": 14.77,
-  "d_equity": 349.97
+  "d_equity": 349.97,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 15:00",
@@ -93,7 +100,8 @@
   "open": 43,
   "equity": 11127.24,
   "ret_pct": 11.27,
-  "d_equity": 288.34
+  "d_equity": 288.34,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 14:00",
@@ -105,7 +113,8 @@
   "open": 37,
   "equity": 10838.9,
   "ret_pct": 8.39,
-  "d_equity": -1811.79
+  "d_equity": -1811.79,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 13:00",
@@ -117,7 +126,8 @@
   "open": 53,
   "equity": 12650.69,
   "ret_pct": 26.51,
-  "d_equity": -278.28
+  "d_equity": -278.28,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 12:00",
@@ -129,7 +139,8 @@
   "open": 53,
   "equity": 12928.97,
   "ret_pct": 29.29,
-  "d_equity": -495.24
+  "d_equity": -495.24,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 11:00",
@@ -141,7 +152,8 @@
   "open": 55,
   "equity": 13424.21,
   "ret_pct": 34.24,
-  "d_equity": -324.15
+  "d_equity": -324.15,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 10:00",
@@ -153,7 +165,8 @@
   "open": 54,
   "equity": 13748.36,
   "ret_pct": 37.48,
-  "d_equity": -252.16
+  "d_equity": -252.16,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 09:00",
@@ -165,7 +178,8 @@
   "open": 53,
   "equity": 14000.52,
   "ret_pct": 40.01,
-  "d_equity": 246.47
+  "d_equity": 246.47,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 08:00",
@@ -177,7 +191,8 @@
   "open": 43,
   "equity": 13754.05,
   "ret_pct": 37.54,
-  "d_equity": 520.57
+  "d_equity": 520.57,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 07:00",
@@ -189,7 +204,8 @@
   "open": 34,
   "equity": 13233.48,
   "ret_pct": 32.33,
-  "d_equity": 1097.7
+  "d_equity": 1097.7,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 06:00",
@@ -201,7 +217,8 @@
   "open": 38,
   "equity": 12135.78,
   "ret_pct": 21.36,
-  "d_equity": 32.28
+  "d_equity": 32.28,
+  "quiet": true
  },
  {
   "hour": "2026-12-08 05:00",
@@ -213,7 +230,8 @@
   "open": 39,
   "equity": 12103.5,
   "ret_pct": 21.03,
-  "d_equity": -59.43
+  "d_equity": -59.43,
+  "quiet": true
  },
  {
   "hour": "2026-12-08 04:00",
@@ -225,7 +243,8 @@
   "open": 40,
   "equity": 12162.93,
   "ret_pct": 21.63,
-  "d_equity": 101.27
+  "d_equity": 101.27,
+  "quiet": true
  },
  {
   "hour": "2026-12-08 03:00",
@@ -237,7 +256,8 @@
   "open": 41,
   "equity": 12061.66,
   "ret_pct": 20.62,
-  "d_equity": 64.81
+  "d_equity": 64.81,
+  "quiet": true
  },
  {
   "hour": "2026-12-08 02:00",
@@ -249,7 +269,8 @@
   "open": 42,
   "equity": 11996.85,
   "ret_pct": 19.97,
-  "d_equity": -1832.63
+  "d_equity": -1832.63,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 01:00",
@@ -261,7 +282,8 @@
   "open": 62,
   "equity": 13829.48,
   "ret_pct": 38.29,
-  "d_equity": 0.0
+  "d_equity": 0.0,
+  "quiet": false
  },
  {
   "hour": "2026-12-08 00:00",
@@ -273,6 +295,7 @@
   "open": 62,
   "equity": 13829.48,
   "ret_pct": 38.29,
-  "d_equity": 0.0
+  "d_equity": 0.0,
+  "quiet": false
  }
 ]

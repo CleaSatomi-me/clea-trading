@@ -273,19 +273,25 @@ def main():
     for r in hlog[:200]:
         de = r.get("d_equity") or 0.0
         cls = "up" if de > 0.001 else ("down" if de < -0.001 else "dim2")
+        # Quiet hours: the scanner is paused on purpose, so there is no scan to
+        # count. Printing 0 would read as "scanned 119 pairs, found 0 signals"
+        # and then as 0 pairs -- a broken scanner. Show a dash and the word.
+        q = bool(r.get("quiet"))
+        dash = '<span class="dim2">—</span>'
+        stamp = esc(r.get("wib", "")) + (' <span class="dim2">· jeda</span>' if q else "")
         h_rows.append(
         '<tr><td class="dim2">%s</td>'
-        '<td class="num dim2">%d</td>'
-        '<td class="num">%d</td>'
-        '<td class="num">%d</td>'
+        '<td class="num dim2">%s</td>'
+        '<td class="num">%s</td>'
+        '<td class="num">%s</td>'
         '<td class="num">%d</td>'
         '<td class="num">%s</td>'
         '<td class="num %s">%s</td>'
         '<td class="num %s">%s%%</td></tr>' % (
-            esc(r.get("wib", "")),
-            r.get("pairs") or 0,
-            r.get("sig_v2") or 0,
-            r.get("sig_v3") or 0,
+            stamp,
+            dash if q else (r.get("pairs") or 0),
+            dash if q else (r.get("sig_v2") or 0),
+            dash if q else (r.get("sig_v3") or 0),
             r.get("open") or 0,
             fmt_px(r.get("equity") or 0).replace(".", ","),
             cls, (("%+.2f" % de) if de else "0,00").replace(".", ","),
