@@ -61,7 +61,7 @@ white-space:nowrap;flex:0 0 auto}
 <script>
 // pairs come from the ledger: majors first, then anything with an open position
 const MAJORS = ["BTC-USDT", "ETH-USDT", "XRP-USDT"];
-const OPEN = ["ADA-USDT", "LIGHTER-USDT", "ETHFI-USDT", "JTO-USDT", "ARB-USDT", "VIRTUAL-USDT", "ZRO-USDT", "MNT-USDT", "AERO-USDT", "FIL-USDT", "JUP-USDT", "COMP-USDT", "DOT-USDT", "RENDER-USDT", "THETA-USDT", "PROM-USDT", "BNB-USDT", "ICP-USDT", "SOON-USDT", "INJ-USDT", "CRV-USDT", "WIF-USDT", "LDO-USDT", "ALGO-USDT", "SOL-USDT", "TRX-USDT"];
+const OPEN = ["ADA-USDT", "ETHFI-USDT", "JTO-USDT", "ARB-USDT", "VIRTUAL-USDT", "MNT-USDT", "AERO-USDT", "FIL-USDT", "JUP-USDT", "COMP-USDT", "THETA-USDT", "PROM-USDT", "BNB-USDT", "ICP-USDT", "SOON-USDT", "INJ-USDT", "WIF-USDT", "LDO-USDT", "ALGO-USDT", "SOL-USDT", "TRX-USDT", "ZRO-USDT", "VVV-USDT", "DOT-USDT", "AAVE-USDT"];
 const sel = document.getElementById('pairs');
 // Open positions first (they are what you came to look at), majors after.
 // Deduped because a major can also be an open position, and a repeated option

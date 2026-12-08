@@ -649,17 +649,15 @@ tr:last-child td{border-bottom:0}
      ended at y=137 while the pill row started at y=125, so the pills drew over
      the number. Distinct grid areas cannot overlap at any width -- the row
      heights come from the content instead of from guessed offsets. */
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24vw,320px);
-    grid-template-rows:auto auto auto auto auto;
-    grid-template-areas:"head spark" "lbl spark" "eq spark" "split spark" "note spark";
-    column-gap:20px;row-gap:8px;align-content:start;padding:14px 17px;margin-bottom:11px}
-  .hrow{grid-area:head;margin-bottom:2px}
-  .eqlabel{grid-area:lbl;font-size:10px;margin:0}
-  .eq{grid-area:eq;margin:0}
-  .split{grid-area:split;margin-top:2px}
-  .herofoot.note{grid-area:note;margin-top:3px;max-width:none;font-size:10px}
-  .sp{grid-area:spark;height:118px;margin-top:0;align-self:start}
+  .hero{display:flex;flex-direction:column;justify-content:center;
+    padding:16px 18px;margin-bottom:11px}
+  .hrow{position:relative}
+  .eqlabel{font-size:10px;margin:0}
+  .eq{margin:0}
+  .split{margin-top:6px}
   .eqnum{font-size:33px}
+  .bandnote{font-size:10.5px;line-height:1.55;color:var(--dim);
+    padding:0 3px 13px;max-width:96ch}
   .pane.grid2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
   /* chart column sticks and fills the screen while the right column scrolls */
   .pane.grid2 .col1{position:sticky;top:56px;align-self:start}
@@ -699,11 +697,6 @@ tr:last-child td{border-bottom:0}
     <span class="spt">Dari trade tertutup <b class="@@CLS@@">@@USDCL@@ USD</b></span>
     <span class="spt">Terkunci dari posisi terbuka <b class="@@OPN@@">@@USDOP@@ USD</b></span>
   </div>
-  <div class="herofoot note">Equity di atas = modal awal + yang sudah dikunci, termasuk
-  potongan yang sudah terealisasi dari @@NO@@ posisi yang masih terbuka (@@USDOP@@ USD).
-  Sisa posisi yang belum ditutup belum dihitung — jadi angka ini bisa turun kalau
-  harga berbalik, bukan cuma naik.</div>
-  @@SPARK@@
   @@QUIETBAR@@
 </div>
 <div class="statpanel">
@@ -729,6 +722,10 @@ tr:last-child td{border-bottom:0}
   </div>
 </div>
 </div>
+<div class="bandnote">Equity di atas = modal awal + yang sudah dikunci, termasuk
+potongan yang sudah terealisasi dari @@NO@@ posisi yang masih terbuka (@@USDOP@@ USD).
+Sisa posisi yang belum ditutup belum dihitung — jadi angka ini bisa turun kalau
+harga berbalik, bukan cuma naik.</div>
 
 <div class="tabs" role="tablist">
   <button class="tab on" data-pane="ringkas" role="tab" aria-selected="true">Ringkas</button>
@@ -1023,7 +1020,6 @@ tr:last-child td{border-bottom:0}
         "@@OPN@@": "up" if usd_open >= 0 else "down",
         "@@EXPO@@": "%d" % round(expo_pct),
         "@@EXPOC@@": "down" if expo_pct >= 20 else ("up" if expo_pct < 10 else "warnc"),
-        "@@SPARK@@": spark(curve),
         # Quiet hours must be VISIBLE, not just enforced. A visitor who opens the
         # page at 02:00 and sees 0 signals would otherwise read it as a broken
         # scanner; this says the silence is intentional and until when.
