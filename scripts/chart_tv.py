@@ -33,10 +33,17 @@ HTML = """<!DOCTYPE html>
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);
 font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;gap:10px;padding:8px 12px;
-border-bottom:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto}
-h1{font-size:15px;margin:0;font-weight:600;white-space:nowrap}
-nav{display:flex;gap:6px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:10px;padding:7px 10px;
+border-bottom:1px solid var(--line);flex:0 0 auto}
+h1{font-size:14px;margin:0;font-weight:600;white-space:nowrap}
+/* One row, one control. The old nav wrapped every open position into buttons --
+   55 pairs became 6-7 rows on a phone and pushed the chart off the first screen.
+   A select holds the same list in a single line at any width, and a native
+   picker beats 55 tiny tap targets regardless. */
+#pairs{background:var(--panel);color:var(--tx);border:1px solid var(--line);
+border-radius:6px;padding:5px 8px;font-size:13px;font-family:inherit;
+max-width:210px;flex:1 1 auto;min-width:0;cursor:pointer}
+#pairs:focus{outline:1px solid var(--acc);border-color:var(--acc)}
 button{background:var(--panel);color:var(--tx);border:1px solid var(--line);
 border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer;
 font-family:inherit}
@@ -44,16 +51,21 @@ button:hover{border-color:#3a4050}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 button.pos{border-color:#5c3d00;color:#ffb454}
 .meta{color:var(--dim);font-size:11px;margin-left:auto;text-align:right;
-line-height:1.3}
+line-height:1.3;white-space:nowrap;display:flex;align-items:center;gap:9px}
+.meta a{white-space:nowrap}
+@media(max-width:520px){
+  .m1{display:none}          /* the pair name already says which market */
+  h1{font-size:13px}
+  #pairs{max-width:none;font-size:13.5px;padding:6px 8px}
+}
 a{color:var(--acc);text-decoration:none}
 #tv{width:100%;flex:1 1 auto;min-height:0}
 </style></head><body>
 <header>
-  <h1>Chart realtime</h1>
-  <nav id="nav"></nav>
+  <h1>Chart</h1>
+  <select id="pairs" aria-label="Pilih pair"></select>
   <div class="meta">
-    BingX perpetual &middot; data live TradingView<br>
-    EMA 7/21/50 &middot; warna ubah via menu indikator<br>
+    <span class="m1">BingX perp &middot; live</span>
     <a href="./index.html">&larr; dashboard</a>
   </div>
 </header>
@@ -63,7 +75,10 @@ a{color:var(--acc);text-decoration:none}
 // pairs come from the ledger: majors first, then anything with an open position
 const MAJORS = __MAJORS__;
 const OPEN = __OPEN__;
-const nav = document.getElementById('nav');
+const sel = document.getElementById('pairs');
+// Open positions first (they are what you came to look at), majors after.
+// Deduped because a major can also be an open position, and a repeated option
+// would silently select the first match and look like the pick did nothing.
 const all = [...new Set([...OPEN, ...MAJORS])];
 // Embedded mode: the dashboard shows this page in an iframe and needs it to be
 // just the chart -- no header, no nav, no margins. Query params also pick the
@@ -108,18 +123,18 @@ function mount(sym) {
       {id: 'MAExp@tv-basicstudies', inputs: {length: 50}},
     ],
   });
-  document.querySelectorAll('#nav button').forEach(b =>
-    b.classList.toggle('on', b.dataset.sym === sym));
+  sel.value = sym;
 }
 
 all.forEach(sym => {
-  const b = document.createElement('button');
-  b.dataset.sym = sym;
-  b.textContent = sym.replace('-USDT', '');
-  if (OPEN.includes(sym)) b.classList.add('pos');
-  b.onclick = () => mount(sym);
-  nav.appendChild(b);
+  const o = document.createElement('option');
+  o.value = sym;
+  // Bullet marks a pair that currently has money on it; the plain name is the
+  // chart target. Prefix rather than suffix so it survives a narrow select.
+  o.textContent = (OPEN.includes(sym) ? '\u2022 ' : '') + sym.replace('-USDT', '');
+  sel.appendChild(o);
 });
+sel.onchange = () => mount(sel.value);
 mount(all.includes(PICK) ? PICK : all[0]);
 </script></body></html>
 """
