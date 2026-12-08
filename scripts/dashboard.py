@@ -637,12 +637,12 @@ tr:last-child td{border-bottom:0}
   .hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24vw,320px);
     grid-template-rows:auto auto auto auto auto;
     grid-template-areas:"head spark" "lbl spark" "eq spark" "split spark" "note spark";
-    column-gap:20px;row-gap:3px;align-content:start;padding:13px 17px;margin-bottom:11px}
-  .hrow{grid-area:head}
+    column-gap:20px;row-gap:8px;align-content:start;padding:14px 17px;margin-bottom:11px}
+  .hrow{grid-area:head;margin-bottom:2px}
   .eqlabel{grid-area:lbl;font-size:10px;margin:0}
   .eq{grid-area:eq;margin:0}
-  .split{grid-area:split;margin-top:1px}
-  .herofoot.note{grid-area:note;margin-top:4px;max-width:none;font-size:10px}
+  .split{grid-area:split;margin-top:2px}
+  .herofoot.note{grid-area:note;margin-top:3px;max-width:none;font-size:10px}
   .sp{grid-area:spark;height:118px;margin-top:0;align-self:start}
   .eqnum{font-size:33px}
   .pane.grid2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
