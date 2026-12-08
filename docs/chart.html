@@ -38,7 +38,7 @@ a{color:var(--acc);text-decoration:none}
 <script>
 // pairs come from the ledger: majors first, then anything with an open position
 const MAJORS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "XRP-USDT"];
-const OPEN = ["ADA-USDT", "LIGHTER-USDT", "OKB-USDT", "BNLIFE-USDT", "AR-USDT", "ETHFI-USDT", "JTO-USDT", "LINK-USDT", "PENDLE-USDT", "ARB-USDT", "DGAI-USDT", "VIRTUAL-USDT", "TIA-USDT", "HYPE-USDT", "ZRO-USDT", "MNT-USDT", "FIL-USDT", "AERO-USDT", "AVAX-USDT", "ALGO-USDT", "JUP-USDT", "CRV-USDT", "TAO-USDT", "FLUID-USDT", "BNB-USDT", "ENS-USDT", "COMP-USDT", "GRAMTON-USDT", "PIEVERSE-USDT"];
+const OPEN = ["ADA-USDT", "LIGHTER-USDT", "OKB-USDT", "BNLIFE-USDT", "AR-USDT", "ETHFI-USDT", "JTO-USDT", "LINK-USDT", "PENDLE-USDT", "ARB-USDT", "DGAI-USDT", "VIRTUAL-USDT", "TIA-USDT", "HYPE-USDT", "ZRO-USDT", "MNT-USDT", "FIL-USDT", "AERO-USDT", "AVAX-USDT", "JUP-USDT", "CRV-USDT", "TAO-USDT", "FLUID-USDT", "BNB-USDT", "ENS-USDT", "COMP-USDT", "GRAMTON-USDT", "PIEVERSE-USDT", "WIF-USDT"];
 const nav = document.getElementById('nav');
 const all = [...new Set([...OPEN, ...MAJORS])];
 // Embedded mode: the dashboard shows this page in an iframe and needs it to be
