@@ -98,6 +98,13 @@ function mount(sym) {
   cur = sym;
   document.getElementById('tv').innerHTML =
     '<div id="tvw" style="height:100%"></div>';
+  // On a phone the chart box is only ~330x320px. Measured: the left drawing rail
+  // (~30px wide) plus the symbol/EMA legend block (~140x112px, painted straight
+  // over the candles) left under half the box as usable canvas. Neither is
+  // useful here -- the rail cannot draw inside an iframe, and the legend repeats
+  // what the price scale already shows. Dropping both on narrow screens is the
+  // cheapest way to give the candles room.
+  const COMPACT = EMBED || window.innerWidth < 720;
   widget = new TradingView.widget({
     container_id: 'tvw',
     symbol: 'BINGX:' + sym.replace('-', '') + '.P',
@@ -107,7 +114,9 @@ function mount(sym) {
     locale: 'id',
     timezone: 'Asia/Jakarta',
     autosize: true,
-    hide_side_toolbar: false,
+    hide_side_toolbar: COMPACT,
+    hide_legend: COMPACT,
+    hide_volume: false,
     allow_symbol_change: true,
     withdateranges: true,
     details: false,
