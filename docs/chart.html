@@ -60,8 +60,8 @@ white-space:nowrap;flex:0 0 auto}
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 // pairs come from the ledger: majors first, then anything with an open position
-const MAJORS = ["BTC-USDT", "ETH-USDT", "XRP-USDT"];
-const OPEN = ["ADA-USDT", "ETHFI-USDT", "JTO-USDT", "ARB-USDT", "VIRTUAL-USDT", "MNT-USDT", "AERO-USDT", "FIL-USDT", "JUP-USDT", "COMP-USDT", "BNB-USDT", "ICP-USDT", "SOON-USDT", "WIF-USDT", "ALGO-USDT", "SOL-USDT", "LDO-USDT", "ZRO-USDT", "VVV-USDT", "RUNE-USDT", "ATOM-USDT", "LINK-USDT", "TAO-USDT"];
+const MAJORS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "XRP-USDT"];
+const OPEN = ["ADA-USDT", "ETHFI-USDT", "JTO-USDT", "ARB-USDT", "VIRTUAL-USDT", "MNT-USDT", "AERO-USDT", "FIL-USDT", "JUP-USDT", "COMP-USDT", "BNB-USDT", "ICP-USDT", "SOON-USDT", "WIF-USDT", "ALGO-USDT", "LDO-USDT", "RUNE-USDT", "ATOM-USDT", "LINK-USDT", "TAO-USDT"];
 const sel = document.getElementById('pairs');
 // Open positions first (they are what you came to look at), majors after.
 // Deduped because a major can also be an open position, and a repeated option
