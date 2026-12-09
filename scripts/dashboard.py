@@ -157,7 +157,11 @@ def build_ticker():
                 '<span class="ctry">%s</span>' % esc(e.get("country", "")),
                 "<b>%s</b>" % esc(e.get("title", ""))]
         if secs >= 0:
-            bits.append('<span class="when">dlm %s</span>' % fmt_countdown(secs))
+            # data-ts lets the client recompute this every minute. A countdown
+            # baked at build time is wrong within 60 seconds and the page is
+            # left open for hours.
+            bits.append('<span class="when cd" data-ts="%d">dlm %s</span>'
+                        % (e["ts"], fmt_countdown(secs)))
         fc = e.get("forecast") or ""
         pv = e.get("previous") or ""
         if fc or pv:
@@ -186,6 +190,24 @@ def build_ticker():
     return ('<div class="ticker" title="Kalender ekonomi — jam WIB, hover untuk jeda">'
             + lab + '<div class="tickwrap"><div class="ticktrack">%s%s</div></div></div>'
             % (row, row))
+
+
+def favicon_b64(kind):
+    """Base64 the favicon assets, tolerating their absence.
+
+    Data URIs keep the dashboard a single portable file -- no sibling image to
+    lose when it is copied out of the cache directory. Returns '' on failure so
+    a missing asset degrades to a plain tab icon rather than a broken build.
+    """
+    import base64
+    path = {"svg": "/home/hermes/.hermes/cache/paper/favicon.svg",
+            "32": "/home/hermes/.hermes/cache/paper/favicon-32.png",
+            "180": "/home/hermes/.hermes/cache/paper/favicon-180.png"}[kind]
+    try:
+        with open(path, "rb") as f:
+            return base64.b64encode(f.read()).decode("ascii")
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def main():
@@ -452,6 +474,15 @@ def main():
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper Trade — Clea</title>
+<!-- Favicon: SVG first (crisp at any size), then PNG fallbacks for browsers
+     that ignore SVG icons, then a tiny ICO-style 32px for legacy tabs.
+     Kept inline as data URIs so the single-file dashboard has no extra requests
+     and keeps working when opened straight off disk. -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,@@FAVICON_SVG@@">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,@@FAVICON_32@@">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,@@FAVICON_180@@">
+<link rel="mask-icon" href="data:image/svg+xml;base64,@@FAVICON_SVG@@" color="#2ee6a1">
+<meta name="theme-color" content="#0d121a">
 <style>
 :root{
   --bg:#06090e; --panel:rgba(20,26,36,.72); --line:rgba(255,255,255,.075);
@@ -1132,6 +1163,51 @@ harga berbalik, bukan cuma naik.</div>
   paint();
   setInterval(paint, 60000);
 })();
+
+// Ticker countdowns. The HTML carries the value computed at build time; this
+// recomputes from data-ts so an open tab stays honest between hourly rebuilds.
+// Past events dim instead of vanishing: a 02:00 print the reader just watched
+// should still be visible at 02:10, greyed, not silently deleted.
+(function(){
+  var MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  function fmtLeft(s){
+    if (s < 0) return 'lewat';
+    var m = Math.floor(s / 60);
+    if (m < 1) return 'sekarang';
+    if (m < 60) return m + ' mnt';
+    var h = m / 60;
+    if (h < 24) return h.toFixed(1).replace('.', ',') + ' jam';
+    return Math.floor(h / 24) + ' hr';
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function wibStamp(ts){
+    var d = new Date(ts * 1000);
+    // WIB = UTC+7, fixed: no DST, so a manual shift is exact here.
+    var u = new Date(d.getTime() + 7 * 3600 * 1000);
+    return pad(u.getUTCDate()) + ' ' + MONTHS[u.getUTCMonth()] + ' ' +
+           pad(u.getUTCHours()) + ':' + pad(u.getUTCMinutes());
+  }
+  function tick(){
+    var now = Math.floor(Date.now() / 1000);
+    var els = document.querySelectorAll('.tkick .cd');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], ts = parseInt(el.getAttribute('data-ts'), 10);
+      if (!ts) continue;
+      var s = ts - now;
+      el.textContent = s >= 0 ? ('dlm ' + fmtLeft(s)) : 'sudah rilis';
+      var kick = el.closest('.tkick');
+      if (kick) {
+        if (s < 0) kick.classList.add('past');
+        else kick.classList.remove('past');
+        // keep the leading date honest too, in case the tab outlives midnight
+        var when = kick.querySelector('.when');
+        if (when && when !== el) when.textContent = wibStamp(ts);
+      }
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+})();
 </script>
 </body></html>
 """
@@ -1156,6 +1232,9 @@ harga berbalik, bukan cuma naik.</div>
       — scanner berhenti, tidak ada sinyal atau posisi baru. Posisi terbuka tetap
       dipantau dan tetap bisa kena SL/TP.</div>""" if feed.get("quiet") else ""),
         "@@TICKER@@": build_ticker(),
+        "@@FAVICON_SVG@@": favicon_b64("svg"),
+        "@@FAVICON_32@@": favicon_b64("32"),
+        "@@FAVICON_180@@": favicon_b64("180"),
         "@@WINPCT@@": str(max(0, min(100, win_pct))),
         "@@WIN@@": "%d" % win_pct,
         "@@PF@@": ("%.2f" % S["pf"]).replace(".", ","),

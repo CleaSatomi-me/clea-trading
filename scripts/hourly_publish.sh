@@ -11,5 +11,6 @@ export PATH="$HOME/.local/bin:$PATH"
 S="$HOME/.hermes/scripts"
 
 /usr/bin/python3 "$S/hourly_log.py"
+/usr/bin/python3 "$S/econ_calendar.py" || true
 /usr/bin/python3 "$S/dashboard.py"
 "$S/sync_repo.sh" "log: hourly entry $(TZ=Asia/Jakarta date '+%d-%m %H:00 WIB')"

@@ -19,7 +19,7 @@ MSG="${1:-sync: mirror live scripts}"
 cd "$REPO"
 
 FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py prices.py postmortem.py snap.sh
-  hourly_log.py hourly_publish.sh quiet_hours.py
+  hourly_log.py hourly_publish.sh quiet_hours.py tf4_context.py econ_calendar.py
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py)
 changed=0
 for f in "${FILES[@]}"; do
