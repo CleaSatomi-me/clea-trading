@@ -177,19 +177,50 @@ def build_ticker():
     # The track is rendered twice: the CSS animation slides it by exactly -50%,
     # so the seam lands on an identical copy and the loop reads as continuous.
     row = "".join(items)
+
+    # Vertical rows for the tap-to-open panel. Mobile has no room for a scrolling
+    # ribbon: at 390px the label alone eats half the width and each item is wider
+    # than the viewport, so the bar reads as a smear. A dot plus a panel is the
+    # honest mobile form of the same information.
+    prows = []
+    for e in events:
+        imp = e.get("impact", "Low")
+        cls = {"High": "hi", "Medium": "md"}.get(imp, "lo")
+        secs = e["ts"] - now
+        if secs < 0:
+            cls += " past"
+        vals = []
+        if e.get("forecast"):
+            vals.append("f/c %s" % e["forecast"])
+        if e.get("previous"):
+            vals.append("prev %s" % e["previous"])
+        left = (('<span class="tpl cd" data-ts="%d">dlm %s</span>'
+                 % (e["ts"], fmt_countdown(secs))) if secs >= 0
+                else '<span class="tpl">sudah rilis</span>')
+        prows.append(
+            '<div class="tpi %s"><div class="tprow"><span class="tpd">%s</span>'
+            '<span class="tpc">%s</span><span class="tpb">%s</span>%s</div>%s</div>'
+            % (cls, esc(e.get("wib", "")), esc(e.get("country", "")),
+               esc(e.get("title", "")), left,
+               ('<div class="tpv">%s</div>' % esc(" · ".join(vals))) if vals else ""))
     try:
         with open("/home/hermes/.hermes/cache/charts/econ_events_meta.json") as f:
             stamp = json.load(f).get("fetched_wib", "")
     except Exception:  # noqa: BLE001
         stamp = ""
-    lab = '<div class="ticklab"><span class="led"></span>Kalender makro'
+    lab = ('<button class="ticklab" type="button" aria-expanded="false" '
+           'aria-controls="tp" id="tickbtn" title="Lihat kalender makro">'
+           '<span class="led"></span><span class="lbtxt">Kalender makro</span>')
     if stamp:
-        lab += ('<span style="color:#5f7285;letter-spacing:.3px;'
+        lab += ('<span class="lbdate" style="color:#5f7285;letter-spacing:.3px;'
                 'text-transform:none">%s</span>' % esc(stamp))
-    lab += "</div>"
-    return ('<div class="ticker" title="Kalender ekonomi — jam WIB, hover untuk jeda">'
-            + lab + '<div class="tickwrap"><div class="ticktrack">%s%s</div></div></div>'
-            % (row, row))
+    lab += '<span class="chev">▾</span></button>'
+    panel = ('<div class="tpanel" id="tp" role="region" aria-label="Kalender makro">'
+             '<div class="tphead">%s</div>%s</div>' % (
+                 esc(stamp or "Kalender ekonomi"), "".join(prows)))
+    return ('<div class="ticker" id="ticker">' + lab
+            + '<div class="tickwrap"><div class="ticktrack">%s%s</div></div>'
+            % (row, row) + panel + "</div>")
 
 
 def favicon_b64(kind):
@@ -567,9 +598,40 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   border:1px solid var(--line);display:flex;align-items:stretch;min-height:34px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
 .ticklab{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;
-  font-size:9.5px;letter-spacing:1.1px;text-transform:uppercase;color:#8ea3b8;
-  background:rgba(255,255,255,.035);border-right:1px solid var(--line);
-  white-space:nowrap;z-index:2}
+  font:inherit;font-size:9.5px;letter-spacing:1.1px;text-transform:uppercase;color:#8ea3b8;
+  background:rgba(255,255,255,.035);border:0;border-right:1px solid var(--line);
+  white-space:nowrap;z-index:2;cursor:pointer;border-radius:11px 0 0 11px}
+.ticklab:hover{background:rgba(255,255,255,.07);color:#cfdcea}
+.ticklab:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.ticklab .chev{font-size:8px;opacity:.6;margin-left:2px;transition:transform .18s}
+.ticker.open .ticklab .chev{transform:rotate(180deg)}
+.ticker.open{z-index:60}
+/* Tap-to-open panel. On a phone the ribbon is unreadable -- each item is wider
+   than the screen and the label eats half the width -- so the bar collapses to
+   one line and the content lives here instead. */
+.tpanel{display:none;position:absolute;top:100%;left:0;right:0;margin-top:6px;
+  z-index:60;border-radius:12px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(24,32,44,.99),rgba(12,17,24,.99));
+  box-shadow:0 22px 50px -18px rgba(0,0,0,.95);max-height:min(62vh,420px);
+  overflow-y:auto;padding:4px 0}
+.ticker.open .tpanel{display:block}
+.tphead{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#6f8299;
+  padding:8px 13px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
+.tpi{padding:7px 13px;border-bottom:1px solid rgba(255,255,255,.035)}
+.tpi:last-child{border-bottom:0}
+.tpi.past{opacity:.42}
+.tprow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tpd{font-size:10.5px;color:#7e8fa3;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.tpc{font-size:9px;letter-spacing:.5px;color:#6f8299;border:1px solid rgba(255,255,255,.11);
+  border-radius:4px;padding:0 4px;flex:0 0 auto}
+.tpb{font-size:12px;color:#e9f0f8;font-weight:600;flex:1 1 auto;min-width:0}
+.tpl{font-size:10px;color:#8ea3b8;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.tpi.hi .tpl{color:#ff8f99}
+.tpi.hi .tpb:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:#ff5d6c;box-shadow:0 0 6px rgba(255,93,108,.8);margin-right:6px;vertical-align:1px}
+.tpi.md .tpb:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:#e8b23a;margin-right:6px;vertical-align:1px}
+.tpv{font-size:10px;color:#6f8299;margin-top:3px;font-variant-numeric:tabular-nums}
 .ticklab .led{width:6px;height:6px;border-radius:50%;background:var(--acc);
   box-shadow:0 0 0 0 rgba(55,213,255,.6);animation:pulse 2.4s infinite}
 .tickwrap{position:relative;overflow:hidden;flex:1;min-width:0;
@@ -595,6 +657,26 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 @media(prefers-reduced-motion:reduce){
   .ticktrack{animation:none}
   .tickwrap{overflow-x:auto}
+}
+/* Phone layout: the ribbon is unusable under ~560px (label + item wider than the
+   screen), so the bar becomes a single tappable row and the details move into
+   the panel. Same data, honest form factor -- not a hidden feature. */
+@media(max-width:560px){
+  .ticker{min-height:0}
+  .tickwrap{display:none}
+  .ticklab{flex:1;border-right:0;border-radius:11px;justify-content:flex-start;
+    padding:9px 12px;font-size:10px;gap:7px;min-width:0}
+  .ticklab .lbtxt{flex:0 0 auto}
+  .ticklab .lbdate{display:none}
+  .ticklab .chev{margin-left:auto;font-size:9px}
+  .ticker:not(.open) .ticklab .chev{margin-left:auto}
+  .tpanel{max-height:min(58vh,380px);margin-top:4px}
+  .tpb{font-size:11.5px}
+  .tprow{gap:6px}
+}
+@media(min-width:561px){
+  /* desktop keeps the ribbon; the panel is opt-in via the label */
+  .ticklab .chev{margin-left:1px}
 }
 .herofoot.note{margin-top:7px;font-size:10.5px;color:#66717f;
   line-height:1.45;max-width:520px}
@@ -1207,6 +1289,29 @@ harga berbalik, bukan cuma naik.</div>
   }
   tick();
   setInterval(tick, 30000);
+})();
+
+// Tap-to-open macro panel. The label is the only control, so it has to behave
+// like one: keyboard reachable, closes on Escape, closes on outside tap, and
+// reports its state via aria-expanded for screen readers.
+(function(){
+  var box = document.getElementById('ticker');
+  var btn = document.getElementById('tickbtn');
+  if (!box || !btn) return;
+  function setOpen(v){
+    box.classList.toggle('open', v);
+    btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    setOpen(!box.classList.contains('open'));
+  });
+  document.addEventListener('click', function(e){
+    if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && box.classList.contains('open')) { setOpen(false); btn.focus(); }
+  });
 })();
 </script>
 </body></html>
