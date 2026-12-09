@@ -14,6 +14,7 @@ Usage: /usr/bin/python3 dashboard.py [out.html]
 import json
 import os
 import sys
+import time
 import datetime
 
 CACHE = os.path.expanduser("~/.hermes/cache/paper")
@@ -117,6 +118,74 @@ def spark(values, w=680, h=132, pad=10):
         '</svg>' % (w, h, col, col, area, pts, col, col,
                     xs[-1], ys[-1], col)
     )
+
+
+def fmt_countdown(secs):
+    """Coarse but unambiguous: the ticker answers 'how soon', not 'to the second'."""
+    if secs < 0:
+        return "lewat"
+    m = secs // 60
+    if m < 1:
+        return "sekarang"
+    if m < 60:
+        return "%d mnt" % m
+    h = m / 60.0
+    if h < 24:
+        return ("%.1f jam" % h).replace(".", ",")
+    return "%d hr" % (h / 24)
+
+
+def build_ticker():
+    """Macro ticker under the hero. Degrades to '' if the cache is missing."""
+    try:
+        with open("/home/hermes/.hermes/cache/charts/econ_events.json") as f:
+            events = json.load(f)
+    except Exception:  # noqa: BLE001 - a missing cache must not break the page
+        return ""
+    if not events:
+        return ""
+    now = int(time.time())
+    items = []
+    for e in events:
+        imp = e.get("impact", "Low")
+        cls = {"High": "hi", "Medium": "md"}.get(imp, "lo")
+        secs = e["ts"] - now
+        if secs < 0:
+            cls += " past"
+        bits = ['<span class="imp"></span>',
+                '<span class="when">%s</span>' % esc(e.get("wib", "")),
+                '<span class="ctry">%s</span>' % esc(e.get("country", "")),
+                "<b>%s</b>" % esc(e.get("title", ""))]
+        if secs >= 0:
+            bits.append('<span class="when">dlm %s</span>' % fmt_countdown(secs))
+        fc = e.get("forecast") or ""
+        pv = e.get("previous") or ""
+        if fc or pv:
+            tip = []
+            if fc:
+                tip.append("f/c %s" % fc)
+            if pv:
+                tip.append("prev %s" % pv)
+            bits.append('<span class="fc">%s</span>' % esc(" · ".join(tip)))
+        items.append('<div class="tkick %s">%s</div>' % (cls, "".join(bits)))
+    if not items:
+        return ""
+    # The track is rendered twice: the CSS animation slides it by exactly -50%,
+    # so the seam lands on an identical copy and the loop reads as continuous.
+    row = "".join(items)
+    try:
+        with open("/home/hermes/.hermes/cache/charts/econ_events_meta.json") as f:
+            stamp = json.load(f).get("fetched_wib", "")
+    except Exception:  # noqa: BLE001
+        stamp = ""
+    lab = '<div class="ticklab"><span class="led"></span>Kalender makro'
+    if stamp:
+        lab += ('<span style="color:#5f7285;letter-spacing:.3px;'
+                'text-transform:none">%s</span>' % esc(stamp))
+    lab += "</div>"
+    return ('<div class="ticker" title="Kalender ekonomi — jam WIB, hover untuk jeda">'
+            + lab + '<div class="tickwrap"><div class="ticktrack">%s%s</div></div></div>'
+            % (row, row))
 
 
 def main():
@@ -456,6 +525,46 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   line-height:1.55;color:#c7b48a;background:rgba(120,96,42,.13);
   border:1px solid rgba(190,155,70,.28)}
 .quietbar b{color:#e0c98a;font-weight:600}
+/* ── macro ticker ──
+   Runs under the hero band. Waiting for the user to open a calendar tab is the
+   failure mode this fixes: a High-impact print 40 minutes out should be on the
+   same screen as the equity number, not one click away.
+   The track is duplicated in JS and translated -50% for a seamless loop; hover
+   pauses it because a moving line cannot be read closely. */
+.ticker{position:relative;overflow:hidden;margin-bottom:14px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(22,29,40,.95),rgba(14,19,27,.95));
+  border:1px solid var(--line);display:flex;align-items:stretch;min-height:34px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.ticklab{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px;
+  font-size:9.5px;letter-spacing:1.1px;text-transform:uppercase;color:#8ea3b8;
+  background:rgba(255,255,255,.035);border-right:1px solid var(--line);
+  white-space:nowrap;z-index:2}
+.ticklab .led{width:6px;height:6px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 0 0 rgba(55,213,255,.6);animation:pulse 2.4s infinite}
+.tickwrap{position:relative;overflow:hidden;flex:1;min-width:0;
+  mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+.ticktrack{display:flex;width:max-content;align-items:center;
+  animation:tickmove 72s linear infinite}
+.ticker:hover .ticktrack{animation-play-state:paused}
+@keyframes tickmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tkick{display:inline-flex;align-items:center;gap:7px;padding:0 17px;font-size:11.5px;
+  white-space:nowrap;color:#c2cdda;border-right:1px solid rgba(255,255,255,.055);
+  height:34px}
+.tkick b{color:#fff;font-weight:600}
+.tkick .when{font-variant-numeric:tabular-nums;color:#7e8fa3;font-size:10.5px}
+.tkick .imp{width:5px;height:5px;border-radius:50%;flex:0 0 auto}
+.tkick.hi .imp{background:#ff5d6c;box-shadow:0 0 7px rgba(255,93,108,.85)}
+.tkick.md .imp{background:#e8b23a}
+.tkick.lo .imp{background:#5d7186}
+.tkick.past{opacity:.4}
+.tkick .ctry{font-size:9px;letter-spacing:.6px;color:#6f8299;
+  border:1px solid rgba(255,255,255,.11);border-radius:4px;padding:1px 4px}
+.tkick .fc{color:#8ea3b8;font-size:10.5px}
+@media(prefers-reduced-motion:reduce){
+  .ticktrack{animation:none}
+  .tickwrap{overflow-x:auto}
+}
 .herofoot.note{margin-top:7px;font-size:10.5px;color:#66717f;
   line-height:1.45;max-width:520px}
 .sp{display:block;width:100%;height:112px;margin-top:12px}
@@ -741,6 +850,7 @@ tr:last-child td{border-bottom:0}
   </div>
 </div>
 </div>
+@@TICKER@@
 <div class="bandnote">Equity di atas = modal awal + yang sudah dikunci, termasuk
 potongan yang sudah terealisasi dari @@NO@@ posisi yang masih terbuka (@@USDOP@@ USD).
 Sisa posisi yang belum ditutup belum dihitung — jadi angka ini bisa turun kalau
@@ -1045,6 +1155,7 @@ harga berbalik, bukan cuma naik.</div>
         "@@QUIETBAR@@": ("""<div class="quietbar">🌙 <b>Jeda malam 23:00-07:00 WIB</b>
       — scanner berhenti, tidak ada sinyal atau posisi baru. Posisi terbuka tetap
       dipantau dan tetap bisa kena SL/TP.</div>""" if feed.get("quiet") else ""),
+        "@@TICKER@@": build_ticker(),
         "@@WINPCT@@": str(max(0, min(100, win_pct))),
         "@@WIN@@": "%d" % win_pct,
         "@@PF@@": ("%.2f" % S["pf"]).replace(".", ","),
