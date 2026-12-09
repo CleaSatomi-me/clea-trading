@@ -462,7 +462,14 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
                                    "fib_kind": sig.get("fib_kind"),
                                    "fib_label": sig.get("fib_label"),
                                    "fib_near": sig.get("fib_near"),
-                                   "fib_far": sig.get("fib_far")})
+                                   "fib_far": sig.get("fib_far"),
+                                   # 4H context at entry. Without these the veto
+                                   # cannot be evaluated afterwards: a filter that
+                                   # leaves no trace is indistinguishable from one
+                                   # that never fired.
+                                   "tf4_bias": sig.get("tf4_bias"),
+                                   "tf4_verdict": sig.get("tf4_verdict"),
+                                   "tf4_stretch": sig.get("tf4_stretch")})
         seen[key] = int(time.time())
         opened.append(pos)
     cutoff = int(time.time()) - 7*86400

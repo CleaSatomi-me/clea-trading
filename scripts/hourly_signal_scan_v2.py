@@ -9,6 +9,7 @@ BAD = ('usd','stable','tokeniz','fund','swap','financ','warrant','clo','rent',
 sys.path.insert(0, '/home/hermes/.hermes/scripts')
 import fib
 import quiet_hours
+import tf4_context
 
 PUB_DIR  = '/home/hermes/.hermes/cache/charts'
 PUB_PATH = PUB_DIR + '/signals_latest.json'
@@ -454,7 +455,7 @@ def main():
     # a night run still pulled 250 CoinGecko rows, every BingX contract and ~120
     # kline series -- eight hours of real API load to produce a deliberately
     # empty result. The pause is meant to stop the work, not just hide it.
-    quiet = quiet_hours.is_blackout(now)
+    quiet = quiet_hours.is_blackout(now) or bool(quiet_hours.event_blackout(now))
     if quiet:
         if now.hour == quiet_hours.BLACKOUT_START:
             hj=HARI[now.weekday()]
@@ -503,18 +504,20 @@ def main():
             syms.append(s)
 
     def fetch(s):
-        d1=candles(s,'1h'); d15=candles(s,'15m')
-        return s, d1, d15
+        d1=candles(s,'1h'); d15=candles(s,'15m'); d4=candles(s,tf4_context.TF)
+        return s, d1, d15, d4
     raw=[]; failed=[]
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        for s,d1,d15 in ex.map(fetch,syms):
+        for s,d1,d15,d4 in ex.map(fetch,syms):
             if d1 is None:
                 failed.append(s); continue
-            raw.append(dict(sym=s, d1=d1, d15=d15, bias1=bias_of(d1),
-                            bias15=bias_of(d15) if d15 else 'FLAT'))
+            raw.append(dict(sym=s, d1=d1, d15=d15, d4=d4, bias1=bias_of(d1),
+                            bias15=bias_of(d15) if d15 else 'FLAT',
+                            bias4=tf4_context.short_name(tf4_context.classify(d4))))
 
     c1s,c1l,c1f = census(raw,'bias1')
     c5s,c5l,c5f = census(raw,'bias15')
+    c4s,c4l,c4f = census(raw,'bias4')
 
     results=[]
     for r in raw:
@@ -528,9 +531,20 @@ def main():
     results.sort(key=lambda x:(-x['score'],-x['vol']))
 
     candidates=[]
+    by_sym={r['sym']:r for r in raw}
     for a in results[:30]:
-        b=build_signal(a, [r for r in raw if r['sym']==a['sym']][0]['d1'])
-        if b: candidates.append(b)
+        row=by_sym.get(a['sym'], {})
+        ctx4=tf4_context.classify(row.get('d4'))
+        side='LONG' if a['bias']=='BULL' else 'SHORT'
+        ok4, verdict4 = tf4_context.judge(side, ctx4)
+        if not ok4:
+            _rej('tf4_lawan_arah')
+            continue
+        b=build_signal(a, row.get('d1') or [])
+        if b:
+            b['tf4']=dict(bias=ctx4.get('bias'), verdict=verdict4,
+                          struct=ctx4.get('struct'), stretch=ctx4.get('stretch'))
+            candidates.append(b)
     candidates.sort(key=lambda x:-x['rr'])
     picks=candidates[:3]
 
@@ -563,7 +577,10 @@ def main():
                           fib_kind=b.get('fib_kind'),
                           fib_near=b.get('fib_near'),
                           fib_far=b.get('fib_far'),
-                          fib_label=b.get('fib_label'))
+                          fib_label=b.get('fib_label'),
+                          tf4_bias=(b.get('tf4') or {}).get('bias'),
+                          tf4_verdict=(b.get('tf4') or {}).get('verdict'),
+                          tf4_stretch=(b.get('tf4') or {}).get('stretch'))
                      for b in candidates],
         )
         _write_pub(pub)
@@ -581,6 +598,7 @@ def main():
           "bukan sinyal untuk diikuti.", "",
           f"**Arah per timeframe** ({len(raw)} pair terbaca):",
           f"1H : SHORT {c1s}, LONG {c1l}, flat {c1f}",
+          f"4H : SHORT {c4s}, LONG {c4l}, flat {c4f}",
           f"15m: SHORT {c5s}, LONG {c5l}, flat {c5f}", ""]
 
     out=list(head)
