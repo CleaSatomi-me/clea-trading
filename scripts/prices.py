@@ -48,6 +48,17 @@ def main():
     out = {"updated": datetime.datetime.now(WIB).strftime("%d-%m-%Y %H:%M:%S"),
            "source": "BingX swap quote/price", "prices": {}, "failed": []}
 
+    # Equity parts, so the dashboard can show a live equity number instead of the
+    # value frozen at the last hourly build. `eq_base` is the ledger's stored
+    # equity; the page replaces the locked part with the running part recomputed
+    # from live prices. Without these fields the browser would have to guess the
+    # split and would double-count locks it cannot see.
+    out["eq_base"] = round(float(led.get("equity") or 0), 2)
+    out["eq_start"] = round(float(led.get("equity_start") or 10000.0), 2)
+    out["usd_open_base"] = round(sum(
+        sum(m.get("net_usd", 0) for m in p.get("marks", [])) for p in opens), 2)
+    out["usd_open_total"] = 0.0
+
     for p in opens:
         sym = p.get("symbol")
         if not sym:
@@ -65,6 +76,7 @@ def main():
         r_live = (move / risk) if risk else 0.0
         was_legs = sum(m.get("net_usd", 0) for m in p.get("marks", []))
         risk_usd = p.get("risk_usd") or 0
+        out["usd_open_total"] += round(r_live * risk_usd, 2) if risk_usd else 0.0
         out["prices"][sym] = {
             "last": px,
             "r": round(r_live, 2),

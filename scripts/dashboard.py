@@ -232,6 +232,57 @@ def build_ticker():
             % row + '<div class="tpbd" id="tpbd"></div>' + panel + "</div>")
 
 
+def build_macro_pills():
+    """Pill row of the latest released high-impact prints (actual vs forecast).
+
+    Reads the TradingView-sourced cache written by econ_results.py. ForexFactory
+    -- the source the ticker uses -- carries no `actual` field at all, so this
+    panel cannot be derived from econ_events.json; the split is intentional.
+
+    Direction is coloured green/red as above/below forecast, which is a
+    statement about the number, not about whether the print is good for risk.
+    A hot inflation print is "above" and coloured green here while being bad
+    news for a long book -- the label says above, it does not say bullish.
+    """
+    try:
+        with open('/home/hermes/.hermes/cache/charts/econ_results.json') as f:
+            d = json.load(f)
+    except Exception:  # noqa: BLE001
+        return '<span class="mf">Belum ada hasil rilis.</span>'
+    rows = d.get('rows') or []
+    if not rows:
+        return '<span class="mf">Belum ada hasil rilis.</span>'
+
+    def clean(v):
+        """Trim trailing zeros so 4.2500% reads 4.25% but 220B stays 220B."""
+        s = str(v or '').strip()
+        if not s:
+            return '—'
+        try:
+            f = float(s.replace(',', ''))
+            return ('%.4f' % f).rstrip('0').rstrip('.') if f != int(f) else '%d' % int(f)
+        except (TypeError, ValueError):
+            return esc(s)
+
+    out = []
+    for r in rows[:8]:
+        cls = {'above': 'up', 'below': 'down'}.get(r.get('dir'), 'flat')
+        arrow = {'above': '▲', 'below': '▼', 'inline': '='}.get(r.get('dir'), '·')
+        unit = r.get('unit') or ''
+        act = clean(r.get('actual')) + unit
+        fc = clean(r.get('forecast')) + unit if r.get('forecast') not in (None, '') else '—'
+        out.append(
+            '<span class="mpill %s" title="%s · %s — actual %s, forecast %s, previous %s">'
+            '<span class="mk">%s</span><span class="mt">%s</span>'
+            '<span class="mv">%s</span><span class="dir">%s</span>'
+            '<span class="mf">fc %s</span></span>'
+            % (cls, esc(r.get('wib', '')), esc(r.get('title', '')),
+               esc(act), esc(fc), esc(clean(r.get('previous'))),
+               esc(r.get('country', '')), esc(r.get('title', '')), esc(act),
+               arrow, esc(fc)))
+    return '<div class="mrow">' + ''.join(out) + '</div>'
+
+
 def favicon_b64(kind):
     """Base64 the favicon assets, tolerating their absence.
 
@@ -507,6 +558,10 @@ def main():
                 esc(f.get("tag", "")), esc(f.get("date", "")),
                 esc(f.get("title", "")), esc(f.get("body", ""))))
 
+    # One decimal, not rounded to an integer: at 297 trades a single win moves
+    # 47.8% to 48.1%, which an integer display swallows -- the reader then asks
+    # "why never changes?" (asked, 10 Dec). The ring still reads whole numbers.
+    win_pct_dec = round(S["win"], 1)
     win_pct = int(round(S["win"]))
     rcls = "up" if S["r"] >= 0 else "down"
 
@@ -592,6 +647,72 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   background:rgba(255,255,255,.045);border:1px solid var(--line);
   border-radius:7px;padding:3px 9px}
 .spt b{font-weight:700;margin-left:2px}
+/* Equity as a placeholder button instead of a permanent paragraph: the three
+   split lines plus the bandnote were ~5 rows of prose sitting between the hero
+   and the tabs, so the numbers a visitor came for were pushed below the fold on
+   a phone. The value stays visible; the explanation waits to be asked for. */
+.eqbtn{display:inline-flex;align-items:center;gap:5px;margin-top:5px;
+  font-size:10.5px;font-weight:650;letter-spacing:.2px;color:#8ea6bd;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);
+  border-radius:999px;padding:3px 10px 3px 9px;cursor:pointer;
+  font-family:inherit;line-height:1.5;white-space:nowrap;
+  transition:color .15s,border-color .15s}
+.eqbtn:hover{color:#cfe6f5;border-color:rgba(55,213,255,.34)}
+.eqbtn .qi{display:inline-flex;align-items:center;justify-content:center;
+  width:13px;height:13px;border-radius:50%;font-size:9px;font-weight:800;
+  background:rgba(55,213,255,.16);color:#8fe4ff;border:1px solid rgba(55,213,255,.3)}
+.eqbtn[aria-expanded="true"]{color:#cfe6f5;border-color:rgba(55,213,255,.34)}
+/* Live delta next to the chip: tiny, so it never competes with the equity
+   number itself, and empty until prices.json has been polled once. */
+.sptnum{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+  padding:2px 7px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);color:var(--dim);line-height:1.5}
+.sptnum.up{color:#8bf0c8;border-color:rgba(46,230,161,.26);background:rgba(46,230,161,.09)}
+.sptnum.down{color:#ffb0b6;border-color:rgba(255,95,109,.26);background:rgba(255,95,109,.09)}
+.sptnum:empty{display:none}
+.eqpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(360px,92vw);
+  padding:11px 13px;border-radius:11px;font-size:11.5px;line-height:1.65;
+  color:#b9c7d6;background:#141b26;border:1px solid rgba(55,213,255,.24);
+  box-shadow:0 14px 34px rgba(0,0,0,.55);text-align:left}
+.eqpop b{color:#e3edf7;font-weight:650}
+.eqpop .eqrow{display:flex;justify-content:space-between;gap:10px;
+  padding:2px 0;font-variant-numeric:tabular-nums}
+.eqpop .eqrow .k{color:var(--dim)}
+.eqpop hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.eqwrap{position:relative;display:inline-block}
+/* Disclaimer as a pill: it must stay on the page (the numbers are unproven) but
+   a full warning card repeated the hero's own tagline and cost a whole block
+   above the tables on a phone. */
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin:-2px 0 13px}
+.dpill{display:inline-flex;align-items:center;gap:7px;max-width:100%;
+  font-size:10.5px;line-height:1.5;color:#c7b48a;
+  background:rgba(120,96,42,.13);border:1px solid rgba(190,155,70,.28);
+  border-radius:999px;padding:4px 11px 4px 9px}
+.dpill b{color:#e0c98a;font-weight:650}
+.dpill .dotw{flex:0 0 auto;width:6px;height:6px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 3px rgba(255,180,84,.14)}
+/* Released macro prints. The ticker answers "what is coming"; this answers
+   "what came out", which the ticker can never show because it drops events the
+   moment they print. Pill row instead of a table: one line per print, readable
+   at 390px without a horizontal scroll. */
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:11px}
+.mlead{font-size:10px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--dim);font-weight:700;margin-right:2px}
+.mpill{display:inline-flex;align-items:center;gap:6px;max-width:100%;
+  font-size:10.5px;line-height:1.45;color:#c3cedb;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px 3px 7px}
+.mpill .mk{font-size:9px;font-weight:800;letter-spacing:.5px;
+  color:#8ea6bd;background:rgba(255,255,255,.06);border-radius:4px;padding:0 4px}
+.mpill .mt{color:#dbe6f0;font-weight:600}
+.mpill .mv{font-weight:750;font-variant-numeric:tabular-nums}
+.mpill .mf{color:var(--dim);font-size:10px}
+.mpill.up{border-color:rgba(46,230,161,.26);background:rgba(46,230,161,.08)}
+.mpill.up .mv{color:#8bf0c8}
+.mpill.down{border-color:rgba(255,95,109,.26);background:rgba(255,95,109,.08)}
+.mpill.down .mv{color:#ffb0b6}
+.mpill.flat .mv{color:#cfd9e4}
+.mpill .dir{font-size:9px;font-weight:700;letter-spacing:.4px;opacity:.85}
 .quietbar{margin-top:9px;padding:8px 11px;border-radius:8px;font-size:11px;
   line-height:1.55;color:#c7b48a;background:rgba(120,96,42,.13);
   border:1px solid rgba(190,155,70,.28)}
@@ -648,9 +769,20 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   box-shadow:0 0 0 0 rgba(55,213,255,.6);animation:pulse 2.4s infinite}
 .tickwrap{position:relative;overflow:hidden;flex:1;min-width:0;height:34px}
 .ticktrack{position:relative;height:100%}
+/* Crossfade must not overlap. Both items are absolutely stacked, so a plain
+   simultaneous opacity swap shows the outgoing and incoming headlines ghosted on
+   top of each other for ~200ms -- captured in a screenshot as two lines of
+   doubled text in one 30px slot. Sequencing is done in JS instead of with
+   transition-delay: a delayed visibility transition froze the computed opacity
+   mid-fade (measured 0.4 on both items, never settling) on this page. */
 .tkick{position:absolute;inset:0;display:flex;align-items:center;gap:7px;padding:0 15px;
   white-space:nowrap;color:#c2cdda;font-size:11.5px;opacity:0;pointer-events:none;
-  transform:translateY(7px);transition:opacity .26s ease,transform .26s ease}
+  transform:translateY(7px);transition:opacity .18s ease,transform .18s ease}
+/* .past dims a headline whose event already printed. That was safe for a marquee
+   (all lines visible at once) but the rotator shows ONE line at a time, and the
+   first two entries were already past -- so the visible headline sat at opacity
+   0.4 and two items appeared to be on screen at once. Dimming belongs to the
+   panel list, not to the rotating slot; the countdown already says "sudah rilis". */
 .tkick.on{opacity:1;transform:none}
 .tkick .tkin{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden}
 .tkick b{color:#fff;font-weight:600}
@@ -659,7 +791,11 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 .tkick.hi .imp{background:#ff5d6c;box-shadow:0 0 7px rgba(255,93,108,.85)}
 .tkick.md .imp{background:#e8b23a}
 .tkick.lo .imp{background:#5d7186}
-.tkick.past{opacity:.4}
+/* No .tkick.past rule here on purpose. `.tkick.past{opacity:.4}` has the same
+   specificity as `.tkick.on{opacity:1}` and was declared later, so it won: the
+   live headline of an already-printed event rendered at 40% and, together with
+   its neighbour, looked like two overlapping lines. In the rotator the countdown
+   label ("sudah rilis") carries the past state; the slot itself stays solid. */
 .tkick .ctry{font-size:9px;letter-spacing:.6px;color:#6f8299;
   border:1px solid rgba(255,255,255,.11);border-radius:4px;padding:1px 4px}
 .tkick .fc{color:#8ea3b8;font-size:10.5px}
@@ -791,6 +927,10 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 .ringin{position:relative;z-index:1;text-align:center;line-height:1.1}
 .ringin b{font-size:18px;display:block;letter-spacing:-.5px}
 .ringin span{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+/* The % keeps the label size while the number grows a decimal: at 18px inside a
+   ~58px ring, "47,8%" plus a full-size sign overflows the circle. */
+.ringin b .pct{font-size:11px;letter-spacing:0;display:inline;color:inherit;
+  text-transform:none;opacity:.8}
 .ringtxt{font-size:12.5px;color:var(--dim)}
 
 /* ── cards ── */
@@ -992,18 +1132,30 @@ tr:last-child td{border-bottom:0}
   <div class="eq">
     <span class="eqnum">@@EQ@@</span>
     <span class="chipret" style="color:@@RETCOL@@">@@RETSIGN@@@@RET@@%</span>
+    <span class="sptnum" id="eq_live_delta" title="Perubahan dari angka build"></span>
   </div>
-  <div class="split">
-    <span class="spt">Modal awal <b>@@START@@ USD</b></span>
-    <span class="spt">Dari trade tertutup <b class="@@CLS@@">@@USDCL@@ USD</b></span>
-    <span class="spt">Terkunci dari posisi terbuka <b class="@@OPN@@">@@USDOP@@ USD</b></span>
+  <div class="eqwrap">
+    <button class="eqbtn" type="button" id="eqbtn" aria-expanded="false"
+            aria-controls="eqpop" title="Rincian equity">
+      <span class="qi">i</span>Rincian equity
+    </button>
+    <div class="eqpop" id="eqpop" role="region" aria-label="Rincian equity" hidden>
+      <div class="eqrow"><span class="k">Modal awal</span><b>@@START@@ USD</b></div>
+      <div class="eqrow"><span class="k">Dari trade tertutup</span><b class="@@CLS@@">@@USDCL@@ USD</b></div>
+      <div class="eqrow"><span class="k">Terkunci dari posisi terbuka</span><b class="@@OPN@@">@@USDOP@@ USD</b></div>
+      <div class="eqrow"><span class="k">Posisi masih terbuka</span><b>@@NO@@</b></div>
+      <hr>
+      <div>Equity = modal awal + yang sudah dikunci, termasuk potongan yang sudah
+      terealisasi dari posisi terbuka. Sisa posisi yang belum ditutup belum
+      dihitung — angka ini bisa turun kalau harga berbalik, bukan cuma naik.</div>
+    </div>
   </div>
   @@QUIETBAR@@
 </div>
 <div class="statpanel">
   <div class="sptop">
     <div class="ring" style="--p:@@WINPCT@@">
-      <div class="ringin"><b>@@WIN@@%</b><span>winrate</span></div>
+      <div class="ringin"><b>@@WIN@@<span class="pct">%</span></b><span>winrate</span></div>
     </div>
     <div class="ringtxt">
       Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
@@ -1024,10 +1176,12 @@ tr:last-child td{border-bottom:0}
 </div>
 </div>
 @@TICKER@@
-<div class="bandnote">Equity di atas = modal awal + yang sudah dikunci, termasuk
-potongan yang sudah terealisasi dari @@NO@@ posisi yang masih terbuka (@@USDOP@@ USD).
-Sisa posisi yang belum ditutup belum dihitung — jadi angka ini bisa turun kalau
-harga berbalik, bukan cuma naik.</div>
+<div class="pills">
+  <span class="dpill" title="Angka ini dari sinyal yang masih diuji, bukan rekomendasi">
+    <span class="dotw"></span><b>Belum terbukti</b> — @@N@@ trade v2 masih berkorelasi,
+    satu scan = satu batch searah, bukan @@N@@ bukti independen
+  </span>
+</div>
 
 <div class="tabs" role="tablist">
   <button class="tab on" data-pane="ringkas" role="tab" aria-selected="true">Ringkas</button>
@@ -1053,12 +1207,6 @@ harga berbalik, bukan cuma naik.</div>
 <div class="col2">
 
 
-<div class="card warn">
-  <b>BELUM TERBUKTI.</b> Angka ini dari sinyal yang masih diuji, bukan rekomendasi.
-  Trade v2 masih berkorelasi — satu scan = satu batch searah, jadi @@N@@ trade itu
-  bukan @@N@@ bukti independen.
-</div>
-
 <div class="card">
   <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
   <div class="tblbar"><input class="q" data-for="open" placeholder="Cari pair…" autocomplete="off"><span class="pginfo" id="info-open"></span></div><div class="scrollbox" id="box-open"><table class="wide">
@@ -1066,6 +1214,12 @@ harga berbalik, bukan cuma naik.</div>
         <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr></thead><tbody id="tb-open">
     @@OPENROWS@@
   </tbody></table></div><div class="pg" id="pg-open"></div>
+</div>
+
+<div class="card">
+  <h2>Laporan makro <span class="cnt">@@NRES@@ rilis high-impact</span></h2>
+  <div class="mlead" style="display:block;margin:0 0 7px">Hasil rilis · actual vs forecast</div>
+  @@MACROPILLS@@
 </div>
 
 <div class="card">
@@ -1287,6 +1441,33 @@ harga berbalik, bukan cuma naik.</div>
         if (!j) return;
         var stamp = document.getElementById('livestamp');
         if (stamp) stamp.textContent = j.updated;
+        // Equity is a stored field in the ledger, so between hourly rebuilds the
+        // page showed an hour-old number while the rows below it had live prices.
+        // That reads as "equity never changes". Reconstruct it here from the same
+        // parts the build uses: locked legs (from the ledger) + the running part
+        // of each open position, which prices.json already computes per symbol.
+        var eq = document.querySelector('.eqnum');
+        if (eq && j.eq_base !== undefined && j.usd_open_total !== undefined) {
+          var live = j.eq_base + j.usd_open_total - (j.usd_open_base || 0);
+          var dlt = live - j.eq_base;
+          eq.textContent = fmt(live) + ' ';
+          // The % chip was left at the build's value while equity moved, so the
+          // two numbers on one line disagreed. Recompute it from the start
+          // capital embedded in the build's own title attribute.
+          var chip = document.querySelector('.chipret');
+          if (chip && j.eq_start) {
+            var pct = (live / j.eq_start - 1) * 100;
+            chip.textContent = (pct >= 0 ? '+' : '') +
+              pct.toFixed(2).replace('.', ',') + '%';
+            chip.style.color = pct >= 0 ? 'var(--pos)' : 'var(--neg)';
+          }
+          var el = document.getElementById('eq_live_delta');
+          if (el) {
+            el.textContent = (dlt >= 0 ? '+' : '') + dlt.toFixed(2).replace('.', ',');
+            el.className = 'sptnum ' + (dlt >= 0 ? 'up' : 'down');
+            el.title = 'Perubahan dari angka build: modal terkunci + R berjalan posisi terbuka';
+          }
+        }
         var rows = document.querySelectorAll('tr[data-sym]');
         for (var i = 0; i < rows.length; i++) {
           var p = (j.prices || {})[rows[i].getAttribute('data-sym')];
@@ -1304,6 +1485,30 @@ harga berbalik, bukan cuma naik.</div>
   }
   paint();
   setInterval(paint, 60000);
+})();
+
+// Equity detail popover. The button is the only control, so it has to close on
+// everything a reader would try: the button again, a click elsewhere, Escape, and
+// a resize that would leave the panel hanging off screen on a rotated phone.
+(function(){
+  var btn = document.getElementById('eqbtn');
+  var pop = document.getElementById('eqpop');
+  if (!btn || !pop) return;
+  function set(open){
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
+    set(pop.hidden);
+  });
+  document.addEventListener('click', function(e){
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) set(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !pop.hidden) { set(false); btn.focus(); }
+  });
+  window.addEventListener('resize', function(){ if (!pop.hidden) set(false); });
 })();
 
 // Ticker countdowns. The HTML carries the value computed at build time; this
@@ -1365,7 +1570,8 @@ harga berbalik, bukan cuma naik.</div>
   var items = track.querySelectorAll('.tkick');
   if (items.length < 2) { if (items[0]) items[0].classList.add('on'); return; }
   var ROTATE_MS = 5200;
-  var i = 0, timer = null;
+  var FADE_MS = 190;
+  var i = 0, timer = null, swap = null;
   function show(n){
     for (var k = 0; k < items.length; k++) {
       items[k].classList.toggle('on', k === n);
@@ -1373,7 +1579,12 @@ harga berbalik, bukan cuma naik.</div>
   }
   function step(){
     i = (i + 1) % items.length;
-    show(i);
+    // Clear the stage first, then bring the next one in: without this gap the
+    // two absolute items cross-fade in place and read as one doubled, unreadable
+    // line (measured: two items at opacity 0.4 in the same 30px slot).
+    show(-1);
+    clearTimeout(swap);
+    swap = setTimeout(function(){ show(i); }, FADE_MS);
   }
   function start(){
     if (timer) return;
@@ -1480,11 +1691,13 @@ harga berbalik, bukan cuma naik.</div>
       — scanner berhenti, tidak ada sinyal atau posisi baru. Posisi terbuka tetap
       dipantau dan tetap bisa kena SL/TP.</div>""" if feed.get("quiet") else ""),
         "@@TICKER@@": build_ticker(),
+        "@@MACROPILLS@@": build_macro_pills(),
+        "@@NRES@@": str(len((load('/home/hermes/.hermes/cache/charts/econ_results.json', {}) or {}).get('rows') or [])),
         "@@FAVICON_SVG@@": favicon_b64("svg"),
         "@@FAVICON_32@@": favicon_b64("32"),
         "@@FAVICON_180@@": favicon_b64("180"),
         "@@WINPCT@@": str(max(0, min(100, win_pct))),
-        "@@WIN@@": "%d" % win_pct,
+        "@@WIN@@": ("%.1f" % win_pct_dec).replace(".", ","),
         "@@PF@@": ("%.2f" % S["pf"]).replace(".", ","),
         "@@AW@@": fmt_r(S["avgw"]),
         "@@AL@@": fmt_r(S["avgl"]),
