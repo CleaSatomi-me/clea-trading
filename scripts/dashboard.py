@@ -673,11 +673,10 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 .sptnum.up{color:#8bf0c8;border-color:rgba(46,230,161,.26);background:rgba(46,230,161,.09)}
 .sptnum.down{color:#ffb0b6;border-color:rgba(255,95,109,.26);background:rgba(255,95,109,.09)}
 .sptnum:empty{display:none}
-.eqpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;
-  width:min(300px,calc(100vw - 46px));
+.eqpop{position:static;width:auto;max-width:100%;margin:8px 0 0;
   padding:10px 12px;border-radius:10px;font-size:11px;line-height:1.7;
   color:#adbccb;background:#141b26;border:1px solid rgba(55,213,255,.22);
-  box-shadow:0 14px 34px rgba(0,0,0,.55);text-align:left}
+  text-align:left}
 .eqpop b{color:#e3edf7;font-weight:650}
 .eqpop .eqrow{display:flex;justify-content:space-between;gap:10px;
   padding:2px 0;font-variant-numeric:tabular-nums}
@@ -1067,6 +1066,18 @@ tr:last-child td{border-bottom:0}
 /* The hourly log's first cell is a "10-12 16:00" stamp; without nowrap the
    space splits it into three stacked lines and triples every row height. */
 #tb-hourly td:first-child,#tbody-hourly td:first-child{white-space:nowrap}
+/* Eight columns on a 390px screen: default cell padding pushes the last one
+   (Δ USD) past the card edge and slices it mid-number. Tighten this table only,
+   rather than making the whole log scroll sideways for a 8-char delta. */
+#box-hourly td,#box-hourly th{padding-left:3px;padding-right:3px;font-size:11.5px}
+#box-hourly td:first-child,#box-hourly th:first-child{padding-left:7px;font-size:11px}
+#box-hourly td:last-child,#box-hourly th:last-child{padding-right:7px}
+/* Return is derivable from Equity and its own column costs 68px, which is what
+   pushed Δ off-screen on a 390px phone. Hide it below 560px: nothing is lost,
+   the equity column already carries the number it comes from. */
+@media(max-width:560px){
+  #box-hourly th:last-child,#box-hourly td:last-child{display:none}
+}
 
 @media(max-width:560px){
   .tabs{top:2px}
@@ -1147,11 +1158,13 @@ tr:last-child td{border-bottom:0}
   <div class="eq">
     <span class="eqnum">@@EQ@@</span>
     <span class="chipret" style="color:@@RETCOL@@">@@RETSIGN@@@@RET@@%</span>
-    <span class="sptnum" id="eq_live_delta" title="Perubahan dari angka build"></span>
   </div>
   <div class="split">
     <span class="spt">Modal awal <b>@@START@@ USD</b></span>
     <span class="spt">Dari trade tertutup <b class="@@CLS@@">@@USDCL@@ USD</b></span>
+    <span class="spt">Belum dikunci (R berjalan) <b class="@@DLTC@@"><span id="eq_live_delta">—</span> USD</b></span>
+  </div>
+  <div class="split">
     <span class="spt">Terkunci dari posisi terbuka <b class="@@OPN@@">@@USDOP@@ USD</b></span>
   </div>
   <div class="eqwrap">
@@ -1160,11 +1173,10 @@ tr:last-child td{border-bottom:0}
       <span class="qi">i</span>Cara hitungnya
     </button>
     <div class="eqpop" id="eqpop" role="region" aria-label="Cara equity dihitung" hidden>
-      Equity = modal awal + yang sudah dikunci, termasuk potongan yang sudah
-      terealisasi dari @@NO@@ posisi terbuka (@@USDOP@@ USD). Sisa posisi yang
-      belum ditutup belum dihitung — jadi angka ini bisa turun kalau harga
-      berbalik, bukan cuma naik.
-      <div class="eqrow" id="eqrow_live" hidden><span class="k">Berjalan (live)</span><b id="eqrow_live_v">—</b></div>
+      Equity = <b>modal awal</b> + <b>yang sudah dikunci</b> dari trade tertutup
+      dan dari potongan @@NO@@ posisi yang masih terbuka (@@USDOP@@ USD itu
+      bagiannya). Sisa posisi yang belum ditutup belum dihitung — jadi angka ini
+      bisa turun kalau harga berbalik, bukan cuma naik.
     </div>
   </div>
   @@QUIETBAR@@
@@ -1447,6 +1459,13 @@ tr:last-child td{border-bottom:0}
 // so this is a same-origin read -- no CORS, no third-party proxy. BingX does
 // not send Access-Control-Allow-Origin, so the browser cannot call it directly.
 (function(){
+  function money(v){
+    if (v === null || v === undefined || isNaN(v)) return '-';
+    var a = Math.abs(v).toFixed(2).replace('.', ',');
+    var p = a.split(',');
+    p[0] = p[0].replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+    return (v < 0 ? '-' : '+') + p.join(',');
+  }
   function fmt(v){
     if (v === null || v === undefined || isNaN(v)) return '-';
     var a = Math.abs(v);
@@ -1482,18 +1501,9 @@ tr:last-child td{border-bottom:0}
           }
           var el = document.getElementById('eq_live_delta');
           if (el) {
-            el.textContent = (dlt >= 0 ? '+' : '') + dlt.toFixed(2).replace('.', ',');
-            el.className = 'sptnum ' + (dlt >= 0 ? 'up' : 'down');
-            el.title = 'Perubahan dari angka build: modal terkunci + R berjalan posisi terbuka';
-          }
-          // The popover rows are frozen at build time; without this line the
-          // detail panel contradicts the live headline right above it.
-          var rl = document.getElementById('eqrow_live');
-          var rv = document.getElementById('eqrow_live_v');
-          if (rl && rv) {
-            rv.textContent = (j.usd_open_total >= 0 ? '+' : '') +
-              j.usd_open_total.toFixed(2).replace('.', ',') + ' USD';
-            rl.hidden = false;
+            var b = el.closest('b');
+            el.textContent = money(dlt);
+            if (b) b.className = dlt >= 0 ? 'up' : 'down';
           }
         }
         var rows = document.querySelectorAll('tr[data-sym]');
@@ -1740,6 +1750,13 @@ tr:last-child td{border-bottom:0}
         "@@TOTR@@": fmt_r(S["r"]),
         "@@RCLS@@": rcls,
         "@@NO@@": str(len(opens)),
+        # Distinct positions, not legs: `opens` is one record per entry, and the
+        # explainer text said "21 posisi" while the card header said "12 posisi"
+        # because 21 came from summing marks. Two different counts, one screen.
+        "@@NSYM@@": str(len({p.get("symbol") for p in opens})),
+        # Colour of the running-PnL pill: unknown at build time, so neutral
+        # until prices.json arrives and paint() sets up/down.
+        "@@DLTC@@": "dim2",
         "@@NLEG@@": str(sum(len(p.get("marks", [])) for p in opens)),
         "@@NPAIR@@": str(feed.get("n_pairs", 0)),
         "@@NPAIR2@@": str(feed.get("n_pairs", 0)),
