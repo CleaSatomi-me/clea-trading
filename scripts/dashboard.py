@@ -1461,10 +1461,24 @@ tr:last-child td{border-bottom:0}
 (function(){
   function money(v){
     if (v === null || v === undefined || isNaN(v)) return '-';
-    var a = Math.abs(v).toFixed(2).replace('.', ',');
-    var p = a.split(',');
-    p[0] = p[0].replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
-    return (v < 0 ? '-' : '+') + p.join(',');
+    // Built by hand rather than with a regex: this whole block is a Python
+    // triple-quoted string, so a JS backslash escape here would be read by
+    // Python first and either warn or arrive doubled.
+    var s = Math.abs(v).toFixed(2);
+    var dot = s.indexOf('.');
+    var int = s.slice(0, dot), dec = s.slice(dot + 1);
+    var out = '', c = 0;
+    for (var k = int.length - 1; k >= 0; k--) {
+      out = int.charAt(k) + out;
+      if (++c % 3 === 0 && k > 0) out = '.' + out;
+    }
+    return (v < 0 ? '-' : '+') + out + ',' + dec;
+  }
+  // Same grouping, no sign: equity is a level, not a delta, and "+15.292,37"
+  // reads as a gain.
+  function level(v){
+    var s = money(v);
+    return s.charAt(0) === '+' ? s.slice(1) : s;
   }
   function fmt(v){
     if (v === null || v === undefined || isNaN(v)) return '-';
@@ -1488,7 +1502,7 @@ tr:last-child td{border-bottom:0}
         if (eq && j.eq_base !== undefined && j.usd_open_total !== undefined) {
           var live = j.eq_base + j.usd_open_total - (j.usd_open_base || 0);
           var dlt = live - j.eq_base;
-          eq.textContent = fmt(live) + ' ';
+          eq.textContent = level(live) + ' ';
           // The % chip was left at the build's value while equity moved, so the
           // two numbers on one line disagreed. Recompute it from the start
           // capital embedded in the build's own title attribute.
