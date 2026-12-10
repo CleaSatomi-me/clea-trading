@@ -215,12 +215,18 @@ def build_ticker():
         lab += ('<span class="lbdate" style="color:#5f7285;letter-spacing:.3px;'
                 'text-transform:none">%s</span>' % esc(stamp))
     lab += '<span class="chev">▾</span></button>'
+    # The header used to repeat the fetch date, which every row already carries.
+    # Keeping only the two times that actually differ (data snapshot vs clock)
+    # lets both fit on one line at 390px; the full stamp stays as a tooltip.
+    datestr = esc(stamp.replace(" WIB", "") or "—")
     panel = ('<div class="tpanel" id="tp" role="region" aria-label="Kalender makro">'
-             '<div class="tphead">%s</div>%s</div>' % (
-                 esc(stamp or "Kalender ekonomi"), "".join(prows)))
+             '<div class="tphead" title="Data diambil %s">Kalender makro'
+             '<span class="tplive" id="tplive" data-fetched="%s"></span></div>%s</div>' % (
+                 datestr, esc((stamp.split(" ")[1] if " " in stamp else "") or "—"),
+                 "".join(prows)))
     return ('<div class="ticker" id="ticker">' + lab
             + '<div class="tickwrap"><div class="ticktrack">%s%s</div></div>'
-            % (row, row) + panel + "</div>")
+            % (row, row) + '<div class="tpbd" id="tpbd"></div>' + panel + "</div>")
 
 
 def favicon_b64(kind):
@@ -616,7 +622,10 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   overflow-y:auto;padding:4px 0}
 .ticker.open .tpanel{display:block}
 .tphead{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#6f8299;
-  padding:8px 13px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
+  padding:8px 13px 6px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.tplive{margin-left:auto;letter-spacing:.3px;text-transform:none;color:#7e8fa3;
+  white-space:nowrap;flex:0 0 auto}
 .tpi{padding:7px 13px;border-bottom:1px solid rgba(255,255,255,.035)}
 .tpi:last-child{border-bottom:0}
 .tpi.past{opacity:.42}
@@ -674,6 +683,39 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
   .tpb{font-size:11.5px}
   .tprow{gap:6px}
 }
+/* Mobile: the panel must anchor to the VIEWPORT, not the button. Measured on a
+   390x844 viewport: the bar sits at y=595, so a dropdown opened downward ends at
+   1014 -- 170px past the bottom edge, leaving 5 of 14 rows unreachable. A bottom
+   sheet keeps every row inside the screen no matter where the page is scrolled. */
+@media(max-width:560px){
+  .tpanel{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;
+    max-height:min(72vh,560px);border-radius:16px 16px 0 0;border-bottom:0;
+    padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -18px 48px -12px rgba(0,0,0,.9);
+    animation:tpsheet .22s cubic-bezier(.2,.8,.2,1)}
+  .tpanel:before{content:"";display:block;width:38px;height:4px;border-radius:2px;
+    background:rgba(255,255,255,.2);margin:7px auto 7px;flex:0 0 auto}
+  .tpi{padding:6px 14px}
+  /* A long event title ("SNB Monetary Policy Assessment") used to push the
+     countdown onto a second line, where it left-aligned under the timestamp and
+     read as if it belonged to the date column. Keep it right-aligned instead. */
+  .tpl{margin-left:auto;white-space:nowrap;flex:0 0 auto}
+  .tpi.hi .tpl{color:#ffaab2}
+  /* One line for the countdown, but the title may wrap inside its own column.
+     `flex:1 1 0` makes the title take only the leftover width, so a long title
+     grows the row downward while the countdown stays right-aligned on the first
+     line. Ellipsis was worse: it hid "SNB Monetary Policy Assessment" entirely
+     behind "SNB Monetary Policy Assess…". */
+  .tprow{flex-wrap:nowrap;align-items:baseline}
+  .tpb{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:break-word;display:block}
+}
+@keyframes tpsheet{from{transform:translateY(18px);opacity:.55}
+  to{transform:none;opacity:1}}
+/* Scrim behind the sheet: makes the sheet read as a layer instead of a floating
+   box, and gives an obvious tap target to dismiss. */
+.tpbd{position:fixed;inset:0;background:rgba(4,7,11,.62);z-index:59;display:none;
+  backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.tpbd.on{display:block}
 @media(min-width:561px){
   /* desktop keeps the ribbon; the panel is opt-in via the label */
   .ticklab .chev{margin-left:1px}
@@ -1297,21 +1339,60 @@ harga berbalik, bukan cuma naik.</div>
 (function(){
   var box = document.getElementById('ticker');
   var btn = document.getElementById('tickbtn');
+  var bd  = document.getElementById('tpbd');
   if (!box || !btn) return;
+  // On phones the panel is a bottom sheet, so the page behind it must not scroll
+  // underneath -- that reads as a broken sheet and lets the sheet drift.
+  var sheetMode = window.matchMedia('(max-width:560px)');
   function setOpen(v){
     box.classList.toggle('open', v);
     btn.setAttribute('aria-expanded', v ? 'true' : 'false');
+    if (bd) bd.classList.toggle('on', v && sheetMode.matches);
+    document.body.style.overflow = (v && sheetMode.matches) ? 'hidden' : '';
+    if (v) {
+      var act = box.querySelector('.tpi:not(.past)') || box.querySelector('.tpi');
+      if (act && sheetMode.matches) {
+        var p = document.getElementById('tp');
+        if (p) p.scrollTop = Math.max(0, act.offsetTop - 34);
+      }
+    }
   }
   btn.addEventListener('click', function(e){
     e.stopPropagation();
     setOpen(!box.classList.contains('open'));
   });
+  if (bd) bd.addEventListener('click', function(){ setOpen(false); });
   document.addEventListener('click', function(e){
     if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false);
   });
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' && box.classList.contains('open')) { setOpen(false); btn.focus(); }
   });
+  // Rotating a phone or resizing past the breakpoint leaves stale locks behind.
+  var relayout = function(){
+    if (box.classList.contains('open')) setOpen(true); else setOpen(false);
+  };
+  if (sheetMode.addEventListener) sheetMode.addEventListener('change', relayout);
+
+  // The header used to print the FETCH timestamp, which reads like "now" but
+  // drifts: at 12:41 it still said 12:11 while the countdowns were live, so the
+  // panel appeared to contradict itself. Show the real clock next to the data
+  // time and keep both honest.
+  var live = document.getElementById('tplive');
+  function clock(){
+    if (!live) return;
+    // Force WIB (UTC+7) rather than the device clock: the countdowns are computed
+    // in WIB, so a phone set to another zone would show a "now" that disagrees
+    // with every "dlm ..." in the list.
+    var d = new Date(Date.now() + (7*60 + (new Date().getTimezoneOffset()))*60000);
+    var p = function(n){ return (n<10?'0':'')+n; };
+    var now = p(d.getHours()) + ':' + p(d.getMinutes());
+    var got = live.getAttribute('data-fetched') || '';
+    // Only show the snapshot time when it differs from now; a matching pair is
+    // noise, and two timestamps on one line do not fit at 390px.
+    live.textContent = (got && got !== now) ? (now + ' WIB · data ' + got) : (now + ' WIB');
+  }
+  clock(); setInterval(clock, 15000);
 })();
 </script>
 </body></html>
