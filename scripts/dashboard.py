@@ -171,11 +171,14 @@ def build_ticker():
             if pv:
                 tip.append("prev %s" % pv)
             bits.append('<span class="fc">%s</span>' % esc(" · ".join(tip)))
-        items.append('<div class="tkick %s">%s</div>' % (cls, "".join(bits)))
+        items.append('<div class="tkick %s"><span class="tkin">%s</span></div>'
+                     % (cls, "".join(bits)))
     if not items:
         return ""
-    # The track is rendered twice: the CSS animation slides it by exactly -50%,
-    # so the seam lands on an identical copy and the loop reads as continuous.
+    # One headline at a time, swapped by JS. The old marquee slid the whole feed
+    # sideways, which reads as decoration and cannot be read at a glance: by the
+    # time you focus on a line it has moved. A rotator shows one complete
+    # headline, then replaces it -- the form factor news tickers actually use.
     row = "".join(items)
 
     # Vertical rows for the tap-to-open panel. Mobile has no room for a scrolling
@@ -225,8 +228,8 @@ def build_ticker():
                  datestr, esc((stamp.split(" ")[1] if " " in stamp else "") or "—"),
                  "".join(prows)))
     return ('<div class="ticker" id="ticker">' + lab
-            + '<div class="tickwrap"><div class="ticktrack">%s%s</div></div>'
-            % (row, row) + '<div class="tpbd" id="tpbd"></div>' + panel + "</div>")
+            + '<div class="tickwrap"><div class="ticktrack">%s</div></div>'
+            % row + '<div class="tpbd" id="tpbd"></div>' + panel + "</div>")
 
 
 def favicon_b64(kind):
@@ -643,16 +646,13 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 .tpv{font-size:10px;color:#6f8299;margin-top:3px;font-variant-numeric:tabular-nums}
 .ticklab .led{width:6px;height:6px;border-radius:50%;background:var(--acc);
   box-shadow:0 0 0 0 rgba(55,213,255,.6);animation:pulse 2.4s infinite}
-.tickwrap{position:relative;overflow:hidden;flex:1;min-width:0;
-  mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
-.ticktrack{display:flex;width:max-content;align-items:center;
-  animation:tickmove 72s linear infinite}
-.ticker:hover .ticktrack{animation-play-state:paused}
-@keyframes tickmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.tkick{display:inline-flex;align-items:center;gap:7px;padding:0 17px;font-size:11.5px;
-  white-space:nowrap;color:#c2cdda;border-right:1px solid rgba(255,255,255,.055);
-  height:34px}
+.tickwrap{position:relative;overflow:hidden;flex:1;min-width:0;height:34px}
+.ticktrack{position:relative;height:100%}
+.tkick{position:absolute;inset:0;display:flex;align-items:center;gap:7px;padding:0 15px;
+  white-space:nowrap;color:#c2cdda;font-size:11.5px;opacity:0;pointer-events:none;
+  transform:translateY(7px);transition:opacity .26s ease,transform .26s ease}
+.tkick.on{opacity:1;transform:none}
+.tkick .tkin{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden}
 .tkick b{color:#fff;font-weight:600}
 .tkick .when{font-variant-numeric:tabular-nums;color:#7e8fa3;font-size:10.5px}
 .tkick .imp{width:5px;height:5px;border-radius:50%;flex:0 0 auto}
@@ -671,10 +671,28 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
    screen), so the bar becomes a single tappable row and the details move into
    the panel. Same data, honest form factor -- not a hidden feature. */
 @media(max-width:560px){
-  .ticker{min-height:0}
-  .tickwrap{display:none}
-  .ticklab{flex:1;border-right:0;border-radius:11px;justify-content:flex-start;
-    padding:9px 12px;font-size:10px;gap:7px;min-width:0}
+  /* Phone: the label owns the top row and the headline sits UNDER it on a second
+     row. Side-by-side does not fit at 390px -- the label alone took half the
+     width -- and stacking keeps the full headline readable instead of truncating
+     it to a few words. */
+  .ticker{min-height:0;flex-direction:column;align-items:stretch}
+  .tickwrap{display:block;height:30px;flex:0 0 auto;
+    border-top:1px solid rgba(255,255,255,.055)}
+  .tkick{height:30px;font-size:11px;padding:0 12px;gap:6px}
+  /* 453px of content in a 336px slot: something has to go. Forecast/previous is
+     the least useful of the six fields when deciding "should I care about the
+     next print", and it is already in the panel. Everything else stays. */
+  .tkick .fc{display:none}
+  .tkick .tkin{flex:1 1 auto}
+  .tkick .when{font-size:10px}
+  /* One headline (SNB Monetary Policy Assessment) still overflows by 61px on a
+     390px screen. Let the title ellipsis rather than clipping the countdown --
+     the countdown is the actionable half. */
+  .tkick .tkin b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap}
+  .tkick .cd{flex:0 0 auto}
+  .ticklab{flex:0 0 auto;border-right:0;border-radius:11px 11px 0 0;
+    justify-content:flex-start;padding:9px 12px;font-size:10px;gap:7px;min-width:0}
   .ticklab .lbtxt{flex:0 0 auto}
   .ticklab .lbdate{display:none}
   .ticklab .chev{margin-left:auto;font-size:9px}
@@ -1331,6 +1349,50 @@ harga berbalik, bukan cuma naik.</div>
   }
   tick();
   setInterval(tick, 30000);
+})();
+
+// Headline rotator. Previously the whole feed slid sideways (marquee), which is
+// unreadable at a glance -- you cannot focus a line that is already moving. Here
+// exactly one headline is on screen; it is swapped every ROTATE_MS with a short
+// fade/rise, then the next takes its place.
+//
+// Timers are stopped when the tab is hidden so a page left open overnight does
+// not keep rotating in the background, and the rotation pauses while the macro
+// panel is open (the user is reading the full list, not the summary line).
+(function(){
+  var track = document.querySelector('.ticktrack');
+  if (!track) return;
+  var items = track.querySelectorAll('.tkick');
+  if (items.length < 2) { if (items[0]) items[0].classList.add('on'); return; }
+  var ROTATE_MS = 5200;
+  var i = 0, timer = null;
+  function show(n){
+    for (var k = 0; k < items.length; k++) {
+      items[k].classList.toggle('on', k === n);
+    }
+  }
+  function step(){
+    i = (i + 1) % items.length;
+    show(i);
+  }
+  function start(){
+    if (timer) return;
+    timer = setInterval(step, ROTATE_MS);
+  }
+  function stop(){
+    if (timer) { clearInterval(timer); timer = null; }
+  }
+  show(0);
+  start();
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stop(); else start();
+  });
+  // Panel open = user is reading the detailed list; do not shuffle underneath.
+  var box = document.getElementById('ticker');
+  if (box) {
+    var obs = function(){ if (box.classList.contains('open')) stop(); else start(); };
+    new MutationObserver(obs).observe(box, {attributes: true, attributeFilter: ['class']});
+  }
 })();
 
 // Tap-to-open macro panel. The label is the only control, so it has to behave
