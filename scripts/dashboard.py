@@ -248,10 +248,10 @@ def build_macro_pills():
         with open('/home/hermes/.hermes/cache/charts/econ_results.json') as f:
             d = json.load(f)
     except Exception:  # noqa: BLE001
-        return '<span class="mf">Belum ada hasil rilis.</span>'
+        return '<span class="mf">Belum ada hasil rilis.</span>', 0
     rows = d.get('rows') or []
     if not rows:
-        return '<span class="mf">Belum ada hasil rilis.</span>'
+        return '<span class="mf">Belum ada hasil rilis.</span>', 0
 
     def clean(v):
         """Trim trailing zeros so 4.2500% reads 4.25% but 220B stays 220B."""
@@ -265,7 +265,7 @@ def build_macro_pills():
             return esc(s)
 
     out = []
-    for r in rows[:8]:
+    for r in rows[:12]:
         cls = {'above': 'up', 'below': 'down'}.get(r.get('dir'), 'flat')
         arrow = {'above': '▲', 'below': '▼', 'inline': '='}.get(r.get('dir'), '·')
         unit = r.get('unit') or ''
@@ -280,7 +280,7 @@ def build_macro_pills():
                esc(act), esc(fc), esc(clean(r.get('previous'))),
                esc(r.get('country', '')), esc(r.get('title', '')), esc(act),
                arrow, esc(fc)))
-    return '<div class="mrow">' + ''.join(out) + '</div>'
+    return '<div class="mrow">' + ''.join(out) + '</div>', len(out)
 
 
 def favicon_b64(kind):
@@ -602,11 +602,14 @@ a{color:var(--acc);text-decoration:none}
 
 /* ── header ── */
 .hero{
-  position:relative;overflow:hidden;border-radius:18px;padding:18px;
+  position:relative;border-radius:18px;padding:18px;
   background:linear-gradient(160deg,rgba(28,36,50,.92),rgba(13,18,26,.9));
   border:1px solid var(--line);
   box-shadow:0 18px 44px -22px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
   margin-bottom:14px;
+  /* No overflow:hidden: it clipped the equity explainer to a 10px sliver at the
+     card's bottom edge. The gradient respects border-radius on its own, and no
+     child of this card is meant to bleed past it. */
 }
 .hero:before{
   content:"";position:absolute;inset:0;pointer-events:none;
@@ -670,9 +673,10 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 .sptnum.up{color:#8bf0c8;border-color:rgba(46,230,161,.26);background:rgba(46,230,161,.09)}
 .sptnum.down{color:#ffb0b6;border-color:rgba(255,95,109,.26);background:rgba(255,95,109,.09)}
 .sptnum:empty{display:none}
-.eqpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;width:min(360px,92vw);
-  padding:11px 13px;border-radius:11px;font-size:11.5px;line-height:1.65;
-  color:#b9c7d6;background:#141b26;border:1px solid rgba(55,213,255,.24);
+.eqpop{position:absolute;z-index:40;top:calc(100% + 6px);left:0;
+  width:min(300px,calc(100vw - 46px));
+  padding:10px 12px;border-radius:10px;font-size:11px;line-height:1.7;
+  color:#adbccb;background:#141b26;border:1px solid rgba(55,213,255,.22);
   box-shadow:0 14px 34px rgba(0,0,0,.55);text-align:left}
 .eqpop b{color:#e3edf7;font-weight:650}
 .eqpop .eqrow{display:flex;justify-content:space-between;gap:10px;
@@ -684,11 +688,16 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
    a full warning card repeated the hero's own tagline and cost a whole block
    above the tables on a phone. */
 .pills{display:flex;flex-wrap:wrap;gap:7px;margin:-2px 0 13px}
-.dpill{display:inline-flex;align-items:center;gap:7px;max-width:100%;
+.dpill{display:flex;align-items:flex-start;gap:7px;max-width:100%;
   font-size:10.5px;line-height:1.5;color:#c7b48a;
   background:rgba(120,96,42,.13);border:1px solid rgba(190,155,70,.28);
-  border-radius:999px;padding:4px 11px 4px 9px}
-.dpill b{color:#e0c98a;font-weight:650}
+  border-radius:12px;padding:5px 11px 5px 10px}
+/* The label must not break mid-phrase: as an inline <b> "Belum terbukti" split
+   across the wrap ("Belum" / "terbukti") and stranded the em dash. It is its own
+   non-wrapping token, with the sentence starting cleanly on the next line. */
+.dpill b{color:#e0c98a;font-weight:650;white-space:nowrap;margin-right:1px}
+.dpill .dash{color:#8e7d5c}
+.dpill .dtx{display:block;min-width:0;flex:1 1 auto}
 .dpill .dotw{flex:0 0 auto;width:6px;height:6px;border-radius:50%;
   background:var(--gold);box-shadow:0 0 0 3px rgba(255,180,84,.14)}
 /* Released macro prints. The ticker answers "what is coming"; this answers
@@ -698,15 +707,18 @@ h1{font-size:17px;margin:0;letter-spacing:-.2px;font-weight:650}
 .mrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:11px}
 .mlead{font-size:10px;text-transform:uppercase;letter-spacing:.9px;
   color:var(--dim);font-weight:700;margin-right:2px}
-.mpill{display:inline-flex;align-items:center;gap:6px;max-width:100%;
+.mpill{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;
   font-size:10.5px;line-height:1.45;color:#c3cedb;
   background:rgba(255,255,255,.045);border:1px solid var(--line);
   border-radius:999px;padding:3px 9px 3px 7px}
-.mpill .mk{font-size:9px;font-weight:800;letter-spacing:.5px;
+.mpill .mk{font-size:9px;font-weight:800;letter-spacing:.5px;flex:0 0 auto;
   color:#8ea6bd;background:rgba(255,255,255,.06);border-radius:4px;padding:0 4px}
-.mpill .mt{color:#dbe6f0;font-weight:600}
-.mpill .mv{font-weight:750;font-variant-numeric:tabular-nums}
-.mpill .mf{color:var(--dim);font-size:10px}
+/* Only the event name may shrink: a long title must truncate before it pushes
+   the actual/forecast pair out of the card. The numbers never ellipsize. */
+.mpill .mt{color:#dbe6f0;font-weight:600;flex:0 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpill .mv{font-weight:750;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.mpill .mf{color:#93a8bd;font-size:10px;flex:0 0 auto}
 .mpill.up{border-color:rgba(46,230,161,.26);background:rgba(46,230,161,.08)}
 .mpill.up .mv{color:#8bf0c8}
 .mpill.down{border-color:rgba(255,95,109,.26);background:rgba(255,95,109,.08)}
@@ -1052,6 +1064,9 @@ tr:last-child td{border-bottom:0}
 .scrollbox thead th{position:sticky;top:0;z-index:2;background:#0d131b;
   border-bottom:1px solid rgba(255,255,255,.13)}
 .scrollbox tbody tr:last-child td{border-bottom:0}
+/* The hourly log's first cell is a "10-12 16:00" stamp; without nowrap the
+   space splits it into three stacked lines and triples every row height. */
+#tb-hourly td:first-child,#tbody-hourly td:first-child{white-space:nowrap}
 
 @media(max-width:560px){
   .tabs{top:2px}
@@ -1134,20 +1149,22 @@ tr:last-child td{border-bottom:0}
     <span class="chipret" style="color:@@RETCOL@@">@@RETSIGN@@@@RET@@%</span>
     <span class="sptnum" id="eq_live_delta" title="Perubahan dari angka build"></span>
   </div>
+  <div class="split">
+    <span class="spt">Modal awal <b>@@START@@ USD</b></span>
+    <span class="spt">Dari trade tertutup <b class="@@CLS@@">@@USDCL@@ USD</b></span>
+    <span class="spt">Terkunci dari posisi terbuka <b class="@@OPN@@">@@USDOP@@ USD</b></span>
+  </div>
   <div class="eqwrap">
     <button class="eqbtn" type="button" id="eqbtn" aria-expanded="false"
-            aria-controls="eqpop" title="Rincian equity">
-      <span class="qi">i</span>Rincian equity
+            aria-controls="eqpop" title="Cara equity dihitung">
+      <span class="qi">i</span>Cara hitungnya
     </button>
-    <div class="eqpop" id="eqpop" role="region" aria-label="Rincian equity" hidden>
-      <div class="eqrow"><span class="k">Modal awal</span><b>@@START@@ USD</b></div>
-      <div class="eqrow"><span class="k">Dari trade tertutup</span><b class="@@CLS@@">@@USDCL@@ USD</b></div>
-      <div class="eqrow"><span class="k">Terkunci dari posisi terbuka</span><b class="@@OPN@@">@@USDOP@@ USD</b></div>
-      <div class="eqrow"><span class="k">Posisi masih terbuka</span><b>@@NO@@</b></div>
-      <hr>
-      <div>Equity = modal awal + yang sudah dikunci, termasuk potongan yang sudah
-      terealisasi dari posisi terbuka. Sisa posisi yang belum ditutup belum
-      dihitung — angka ini bisa turun kalau harga berbalik, bukan cuma naik.</div>
+    <div class="eqpop" id="eqpop" role="region" aria-label="Cara equity dihitung" hidden>
+      Equity = modal awal + yang sudah dikunci, termasuk potongan yang sudah
+      terealisasi dari @@NO@@ posisi terbuka (@@USDOP@@ USD). Sisa posisi yang
+      belum ditutup belum dihitung — jadi angka ini bisa turun kalau harga
+      berbalik, bukan cuma naik.
+      <div class="eqrow" id="eqrow_live" hidden><span class="k">Berjalan (live)</span><b id="eqrow_live_v">—</b></div>
     </div>
   </div>
   @@QUIETBAR@@
@@ -1178,8 +1195,10 @@ tr:last-child td{border-bottom:0}
 @@TICKER@@
 <div class="pills">
   <span class="dpill" title="Angka ini dari sinyal yang masih diuji, bukan rekomendasi">
-    <span class="dotw"></span><b>Belum terbukti</b> — @@N@@ trade v2 masih berkorelasi,
-    satu scan = satu batch searah, bukan @@N@@ bukti independen
+    <span class="dotw"></span>
+    <span class="dtx"><b>Belum terbukti.</b> <span class="dash">—</span>
+    @@N@@ trade v2 masih berkorelasi: satu scan = satu batch searah, jadi
+    bukan @@N@@ bukti independen.</span>
   </span>
 </div>
 
@@ -1467,6 +1486,15 @@ tr:last-child td{border-bottom:0}
             el.className = 'sptnum ' + (dlt >= 0 ? 'up' : 'down');
             el.title = 'Perubahan dari angka build: modal terkunci + R berjalan posisi terbuka';
           }
+          // The popover rows are frozen at build time; without this line the
+          // detail panel contradicts the live headline right above it.
+          var rl = document.getElementById('eqrow_live');
+          var rv = document.getElementById('eqrow_live_v');
+          if (rl && rv) {
+            rv.textContent = (j.usd_open_total >= 0 ? '+' : '') +
+              j.usd_open_total.toFixed(2).replace('.', ',') + ' USD';
+            rl.hidden = false;
+          }
         }
         var rows = document.querySelectorAll('tr[data-sym]');
         for (var i = 0; i < rows.length; i++) {
@@ -1671,6 +1699,10 @@ tr:last-child td{border-bottom:0}
 </body></html>
 """
 
+    # Pills are rendered once and the header count is taken from that same
+    # render, so the label can never disagree with the row it describes.
+    _mp_html, _mp_n = build_macro_pills()
+
     reps = {
         "@@NOW@@": datetime.datetime.now(WIB).strftime("%d-%m-%Y %H:%M"),
         "@@EQ@@": fmt_usd(equity),
@@ -1684,6 +1716,11 @@ tr:last-child td{border-bottom:0}
         "@@OPN@@": "up" if usd_open >= 0 else "down",
         "@@EXPO@@": "%d" % round(expo_pct),
         "@@EXPOC@@": "down" if expo_pct >= 20 else ("up" if expo_pct < 10 else "warnc"),
+        # Built once: the header count must describe the pills actually rendered,
+        # not the raw cache row count. Otherwise the card said "9 rilis" over an
+        # 8-pill row because one row was dropped for having no forecast.
+        "@@MACROPILLS@@": _mp_html,
+        "@@NRES@@": str(_mp_n),
         # Quiet hours must be VISIBLE, not just enforced. A visitor who opens the
         # page at 02:00 and sees 0 signals would otherwise read it as a broken
         # scanner; this says the silence is intentional and until when.
@@ -1691,8 +1728,6 @@ tr:last-child td{border-bottom:0}
       — scanner berhenti, tidak ada sinyal atau posisi baru. Posisi terbuka tetap
       dipantau dan tetap bisa kena SL/TP.</div>""" if feed.get("quiet") else ""),
         "@@TICKER@@": build_ticker(),
-        "@@MACROPILLS@@": build_macro_pills(),
-        "@@NRES@@": str(len((load('/home/hermes/.hermes/cache/charts/econ_results.json', {}) or {}).get('rows') or [])),
         "@@FAVICON_SVG@@": favicon_b64("svg"),
         "@@FAVICON_32@@": favicon_b64("32"),
         "@@FAVICON_180@@": favicon_b64("180"),
