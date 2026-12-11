@@ -1495,13 +1495,16 @@ tr:last-child td{border-bottom:0}
         if (stamp) stamp.textContent = j.updated;
         // Equity is a stored field in the ledger, so between hourly rebuilds the
         // page showed an hour-old number while the rows below it had live prices.
-        // That reads as "equity never changes". Reconstruct it here from the same
-        // parts the build uses: locked legs (from the ledger) + the running part
-        // of each open position, which prices.json already computes per symbol.
+        // Build it from the four parts that are actually displayed, so the pills
+        // and the headline can never disagree: start + realized + locked + running.
+        // `usd_open_base` (marks already banked from partial exits) is part of the
+        // ledger's equity but was NOT part of the old live formula — that omission
+        // is why the hero number fell below the sum of its own pills.
         var eq = document.querySelector('.eqnum');
-        if (eq && j.eq_base !== undefined && j.usd_open_total !== undefined) {
-          var live = j.eq_base + j.usd_open_total - (j.usd_open_base || 0);
-          var dlt = live - j.eq_base;
+        if (eq && j.eq_realized !== undefined && j.usd_open_total !== undefined) {
+          var base = (j.eq_start || 10000) + j.eq_realized + (j.usd_open_base || 0);
+          var live = base + j.usd_open_total;
+          var dlt = j.usd_open_total;
           eq.textContent = level(live) + ' ';
           // The % chip was left at the build's value while equity moved, so the
           // two numbers on one line disagreed. Recompute it from the start

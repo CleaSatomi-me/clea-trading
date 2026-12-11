@@ -48,13 +48,23 @@ def main():
     out = {"updated": datetime.datetime.now(WIB).strftime("%d-%m-%Y %H:%M:%S"),
            "source": "BingX swap quote/price", "prices": {}, "failed": []}
 
-    # Equity parts, so the dashboard can show a live equity number instead of the
-    # value frozen at the last hourly build. `eq_base` is the ledger's stored
-    # equity; the page replaces the locked part with the running part recomputed
-    # from live prices. Without these fields the browser would have to guess the
-    # split and would double-count locks it cannot see.
-    out["eq_base"] = round(float(led.get("equity") or 0), 2)
+    # Equity parts for the live number on the dashboard.
+    #
+    # The previous formula was `live = eq_base + usd_open_total - usd_open_base`,
+    # which is wrong: `eq_base` (ledger.equity) ALREADY contains unrealized marks
+    # as of the last hourly build, so adding today's running total and subtracting
+    # only the marks frozen at that build double-counted every gain made since.
+    # It drifted worse with every 5-minute refresh (16.278,58 -> 19.433 -> 21.068
+    # on 11 Des). Equity is only ever `start + realized + unrealized`; there is no
+    # need to reverse-engineer it from a stored snapshot.
+    #
+    # `eq_realized` is the honest base: all closed trade P/L, independent of any
+    # build. `usd_open_base` is kept only as the marks total in the ledger right
+    # now (== `usd_open_total` at the instant of build) so old pages still render.
+    realized = sum(float(t.get("pnl_usd") or 0) for t in (led.get("closed") or []))
     out["eq_start"] = round(float(led.get("equity_start") or 10000.0), 2)
+    out["eq_realized"] = round(realized, 2)
+    out["eq_base"] = round(float(led.get("equity") or 0), 2)
     out["usd_open_base"] = round(sum(
         sum(m.get("net_usd", 0) for m in p.get("marks", [])) for p in opens), 2)
     out["usd_open_total"] = 0.0
@@ -76,11 +86,22 @@ def main():
         r_live = (move / risk) if risk else 0.0
         was_legs = sum(m.get("net_usd", 0) for m in p.get("marks", []))
         risk_usd = p.get("risk_usd") or 0
-        out["usd_open_total"] += round(r_live * risk_usd, 2) if risk_usd else 0.0
+        # Running P/L must be prorated by the quantity STILL open. A position that
+        # banked TP1 at 1R has qty_remaining < qty, so its remaining leg can only
+        # earn R on the fraction still at risk. Using the full `risk_usd` charged
+        # every partial exit twice: on 11 Des this inflated total unrealized from
+        # 4.236 to 6.865 (+2.629,50) and pushed the hero equity to 23.144 when the
+        # honest figure was 20.514. Positions with qty_remaining == 0 contribute
+        # nothing — their result is already banked in `marks`.
+        qty = float(p.get("qty") or 0)
+        qty_left = float(p.get("qty_remaining") or 0)
+        left_frac = (qty_left / qty) if qty > 0 else 0.0
+        live_usd = round(r_live * risk_usd * left_frac, 2) if risk_usd else 0.0
+        out["usd_open_total"] += live_usd
         out["prices"][sym] = {
             "last": px,
             "r": round(r_live, 2),
-            "usd_open": round(r_live * risk_usd, 2) if risk_usd else 0.0,
+            "usd_open": live_usd,
             "locked_usd": round(was_legs, 2),
             "to_sl_pct": round((px - float(p.get("sl") or px)) / px * 100, 2),
             "to_tp1_pct": round((float((p.get("tp") or [px])[0]) - px) / px * 100, 2),
