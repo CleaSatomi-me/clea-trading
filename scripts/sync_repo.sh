@@ -22,7 +22,8 @@ FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export
   hourly_log.py hourly_publish.sh quiet_hours.py tf4_context.py econ_calendar.py
   econ_results.py
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py
-  diary_bg.sh)
+  diary_bg.sh chart.py trim_journal.py 9router_watchdog.sh paper_flex.py
+  hourly_level_eval.py hourly_signal_scan.py hourly_signal_scan_bingx.py)
 changed=0
 for f in "${FILES[@]}"; do
     if ! cmp -s "$SRC/$f" "scripts/$f"; then
