@@ -172,6 +172,30 @@ if os.path.exists(_dash):
     except Exception:
         pass
 
+# 6b. PUBLISH right here, not on a separate hourly cron.
+#
+# This is the fix for a real staleness bug: `hourly_publish.sh` was scheduled at
+# :10 while this tick -- the only thing that ever CLOSES a trade -- drifted to
+# :23-:37 (an "every 60m" interval creeps later as each run takes 10-60s). The
+# publish therefore always ran BEFORE the settlement that changes the winrate, so
+# the public ring was permanently one tick behind: on 11 Dec the page said 46,4%
+# (n=338) while the ledger, after the 15:37 tick closed four more trades, stood
+# at 47,1% (n=342). Rebuilding in /tmp and syncing hours later cannot fix that
+# ordering; the publisher has to follow the writer.
+#
+# sync_repo.sh is a no-op ("tidak ada perubahan", exit 0) when the bytes are
+# identical, so this only commits when the ledger actually moved.
+_sync = os.path.expanduser("~/.hermes/scripts/sync_repo.sh")
+if os.path.exists(_sync):
+    try:
+        import datetime as _dt
+        _stamp = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=7)))
+        subprocess.run(["bash", _sync,
+                        "log: tick %s WIB" % _stamp.strftime("%d-%m %H:%M")],
+                       capture_output=True, timeout=180, check=False)
+    except Exception:
+        pass
+
 # 7. rebuild the chart page so its symbol buttons follow the open positions
 _chart = os.path.expanduser("~/.hermes/scripts/chart_tv.py")
 if os.path.exists(_chart):

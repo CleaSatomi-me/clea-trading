@@ -1187,6 +1187,11 @@ tr:last-child td{border-bottom:0}
       <div class="ringin"><b>@@WIN@@<span class="pct">%</span></b><span>winrate</span></div>
     </div>
     <div class="ringtxt">
+      <!-- The ring is a SUBSET stat: v2 only, not every closed trade (v3 is a
+           shadow book, the nulls are legacy). Without the count a reader takes
+           47% as "of everything" and cannot tell the basis. Stated once, small,
+           in the same muted colour as the rest of this block. -->
+      <span style="font-size:11px">winrate dari <b>@@NTRADE@@</b> trade v2 tertutup</span><br>
       Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
       avg win <b class="up">@@AW@@</b> ·
       avg loss <b class="down">@@AL@@</b><br>
@@ -1760,6 +1765,10 @@ tr:last-child td{border-bottom:0}
         "@@FAVICON_180@@": favicon_b64("180"),
         "@@WINPCT@@": str(max(0, min(100, win_pct))),
         "@@WIN@@": ("%.1f" % win_pct_dec).replace(".", ","),
+        # Denominator of the winrate ring. Kept as its own placeholder (not
+        # @@N@@) so the label cannot silently follow a future change to the
+        # KPI tile -- it must always describe the rows the ring was built from.
+        "@@NTRADE@@": str(S["n"]),
         "@@PF@@": ("%.2f" % S["pf"]).replace(".", ","),
         "@@AW@@": fmt_r(S["avgw"]),
         "@@AL@@": fmt_r(S["avgl"]),
