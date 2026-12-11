@@ -183,8 +183,10 @@ if os.path.exists(_dash):
 # at 47,1% (n=342). Rebuilding in /tmp and syncing hours later cannot fix that
 # ordering; the publisher has to follow the writer.
 #
-# sync_repo.sh is a no-op ("tidak ada perubahan", exit 0) when the bytes are
-# identical, so this only commits when the ledger actually moved.
+# sync_repo.sh exits 0 and prints "tidak ada perubahan" when the bytes are
+# identical, so a tick that changed nothing cannot create an empty commit. In
+# practice prices.json has usually moved, so this commits about once an hour --
+# exactly the cadence the :10 job had, just correctly ordered after settlement.
 _sync = os.path.expanduser("~/.hermes/scripts/sync_repo.sh")
 if os.path.exists(_sync):
     try:
