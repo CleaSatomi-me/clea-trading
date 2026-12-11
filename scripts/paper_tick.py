@@ -18,6 +18,10 @@ PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT"
 # tps are multiples of risk, so RR(TP1) is always 1.0 — gate on stop width.
 MIN_STOP_ATR = 2.5
 MAX_STOP_ATR = 4.0
+# prices.json is refreshed every 5 min by the "Harga live posisi terbuka" cron.
+# Beyond this age the footer falls back to the stored ledger value rather than
+# quoting a live equity built from dead prices.
+STALE_MIN = 15.0
 lines = []
 
 d = pt.load()
@@ -91,12 +95,49 @@ if opened:
             f"stop {stop_atr:.2f} ATR"
         )
 
-# 4. one-line equity footer, only when something happened
+# 4. one-line equity footer, only when something happened.
+#
+# `d["equity"]` is the ledger's stored value: start + realized + marks already
+# banked from partial exits, WITHOUT unrealized P/L on legs still running. It is
+# only recomputed by the hourly dashboard build, so it lags by up to an hour and
+# understates equity whenever open positions are in profit. On 11 Des the footer
+# said 16.723,61 while the live figure was ~20.7-24.3K — three different numbers
+# on the same screen (dashboard live, stored ledger, this notification).
+#
+# Prefer prices.json (refreshed every 5 min) and fall back to the ledger when it
+# is missing or stale beyond STALE_MIN, so the footer never quotes dead data.
 if lines:
     eq = d["equity"]
+    src = "ledger"
+    try:
+        import json as _json, datetime as _dt
+        _pf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                           "cache", "paper", "prices.json")
+        with open(_pf) as _fh:
+            _pr = _json.load(_fh)
+        _stamp = _dt.datetime.strptime(_pr.get("updated", ""), "%d-%m-%Y %H:%M:%S")
+        # `updated` is written in WIB (UTC+7) by prices.py, but the host clock is
+        # UTC. Comparing them raw yields a NEGATIVE age (-419 min on 11 Des),
+        # which sails through a `<= STALE_MIN` check and quotes dead data as live.
+        # Normalise both sides to naive-WIB before subtracting.
+        _now_wib = _dt.datetime.now(_dt.timezone.utc).replace(tzinfo=None) \
+            + _dt.timedelta(hours=7)
+        _age_min = (_now_wib - _stamp).total_seconds() / 60.0
+        if (_age_min <= STALE_MIN and _pr.get("eq_realized") is not None
+                and _pr.get("usd_open_total") is not None):
+            eq = (_pr.get("eq_start") or 10000.0) + _pr["eq_realized"] \
+                + (_pr.get("usd_open_base") or 0.0) + _pr["usd_open_total"]
+            src = "live"
+    except Exception:
+        pass
     tot = (eq / d["equity_start"] - 1) * 100
     extra = f" · open {len(d['open'])}" if d["open"] else ""
-    lines.append(f"💰 {pt.fmt(eq)} USD ({tot:+.2f}%{extra})".replace(".", ","))
+    # pt.fmt() already returns Indonesian style ("16.723,61"). The old blanket
+    # `.replace(".", ",")` — meant to convert only the percent's decimal point —
+    # also rewrote the thousands separator, printing "16,723,61". Format the
+    # percent explicitly and leave fmt()'s output alone.
+    pct = f"{tot:+.2f}".replace(".", ",")
+    lines.append("💰 " + pt.fmt(eq) + " USD (" + pct + "%" + extra + ")")
     print("\n".join(lines))
 
 # 4b. post-mortem every stop that just closed -- the user asked for this to be
