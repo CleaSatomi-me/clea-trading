@@ -33,6 +33,12 @@ PUB = os.path.expanduser("~/.hermes/cache/charts/signals_latest.json")
 RISK_PCT = 1.0         # % of equity risked per trade
 START_EQUITY = 10_000.0
 TP_SPLIT = (0.4, 0.3, 0.3)   # TP1 / TP2 / TP3 partial fills
+
+# "Fully exited" test is RELATIVE, never absolute: each leg subtracts
+# qty*frac from qty_remaining, and for qty in the thousands the float residue
+# of 0.4+0.3+0.3 is ~1e-12 * qty. An absolute `<= 1e-12` therefore never fires
+# on real sizes and the position stays "open" forever, inflating open risk.
+QTY_EPS_FRAC = 1e-9
 DEFAULT_PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "BNB-USDT", "XRP-USDT", "DOGE-USDT"]
 
 
@@ -228,6 +234,7 @@ def settle(d):
                 # a stop is a market order: it fills BEYOND the stop, not at it
                 slip_px = pos["sl"] + slp.get("stop", 0.0)*atr*(1 if short else -1)
                 close_leg(d, pos, remaining_frac, slip_px, "SL", at=r["t"])
+                pos["qty_remaining"] = 0.0
                 pos["status"] = "closed"
                 pos["closed_at"] = r["t"]
                 pos["exit_reason"] = "SL" if not pos["be_moved"] else "SL_BE"
@@ -247,7 +254,8 @@ def settle(d):
                         pos["sl"] = pos["entry"]
                         pos["be_moved"] = True
                     changed.append(pos["id"])
-                    if pos["qty_remaining"] <= 1e-12:
+                    if pos["qty_remaining"] <= pos["qty"] * QTY_EPS_FRAC:
+                        pos["qty_remaining"] = 0.0
                         pos["status"] = "closed"
                         pos["closed_at"] = r["t"]
                         pos["exit_reason"] = f"TP{i+1}"
