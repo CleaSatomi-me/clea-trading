@@ -585,6 +585,33 @@ def cmd_open(args):
     save(d)
     print(f"OPENED {args.symbol} {args.side} qty={pos['qty']:.6f} "
           f"notional={fmt(pos['notional'])} risk={fmt(pos['risk_usd'])} USD")
+    _archive_async([args.symbol])
+
+
+def _archive_async(symbols):
+    """Archive the setup of freshly opened symbol(s) without blocking the caller.
+
+    Same contract as the hook in paper_tick.py: a screenshot must never delay or
+    fail a trade, so this fires and forgets. Called from the manual `open` path
+    too -- "tiap aku atau kamu trading, setup-nya disimpan" covers both.
+    """
+    try:
+        import subprocess
+        import time as _t
+        logdir = os.path.expanduser("~/.hermes/cache/setups")
+        os.makedirs(logdir, exist_ok=True)
+        fh = open(os.path.join(logdir, "archive_new.out"), "a")
+        fh.write(f"\n--- {_t.strftime('%Y-%m-%d %H:%M:%S')} manual: {','.join(symbols)}\n")
+        fh.flush()
+        subprocess.Popen(
+            ["/usr/bin/python3",
+             os.path.join(os.path.dirname(os.path.abspath(__file__)), "archive_new.py")]
+            + list(symbols),
+            stdout=fh, stderr=subprocess.STDOUT, start_new_session=True,
+            cwd=os.path.dirname(os.path.abspath(__file__)),
+        )
+    except Exception as exc:
+        print(f"warning: setup archive not started: {exc}")
 
 
 def cmd_status(args):

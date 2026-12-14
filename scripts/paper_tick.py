@@ -101,7 +101,10 @@ if opened:
     # settlement that follows; archive_new.py rebuilds the page itself and
     # ignores symbols with no open position.
     try:
-        _syms = [p["symbol"] for p in opened]
+        # v3 legs share the symbol with their v2 twin, so a plain union keeps one
+        # capture per pair instead of rewriting the same picture twice.
+        _syms = list(dict.fromkeys(
+            [p["symbol"] for p in opened] + [p["symbol"] for p in (_o3 or [])]))
         _log = open(os.path.expanduser("~/.hermes/cache/setups/archive_new.out"), "a")
         _log.write(f"\n--- {time.strftime('%Y-%m-%d %H:%M:%S')} tick: {len(_syms)} new\n")
         _log.flush()

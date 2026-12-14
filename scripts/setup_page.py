@@ -170,7 +170,9 @@ function legend(sym) {
   legEl.innerHTML = '<b>' + sym + '</b>' +
     '<span class="' + (up ? 't' : 's') + '">' + String(p.side || '').toUpperCase() + '</span>' +
     '<div class="kv"><i>E</i><span class="e">' + fmt(p.entry) + '</span></div>' +
-    '<div class="kv"><i>SL</i><span class="s">' + fmt(p.sl) + '</span></div>' +
+    '<div class="kv"><i>SL</i><span class="s">' + fmt(p.be && p.sl_initial != null ? p.sl_initial : p.sl) + '</span></div>' +
+    (p.be && p.sl_initial != null && Math.abs(p.sl_initial - p.sl) > 1e-12
+      ? '<div class="kv"><i>BE</i><span>' + fmt(p.sl) + ' (TP1)</span></div>' : '') +
     tp.map((v, i) => v ? '<div class="kv"><i>TP' + (i + 1) + '</i><span class="t">' +
       fmt(v) + '</span></div>' : '').join('') +
     (p.rr ? '<div class="kv"><i>R:R</i><span>' + p.rr + '</span></div>' : '') +
@@ -214,8 +216,16 @@ function build(sym, el) {
     candles.createPriceLine({price, color, lineWidth: width || 1,
       lineStyle: style == null ? 2 : style, axisLabelVisible: true, title});
   };
+  // The SL line is the SETUP's stop, not the running stop. After TP1 the
+  // ledger moves `sl` to breakeven (be_moved=true), so drawing `sl` alone would
+  // archive a chart whose stop sits on the entry -- the geometry that produced
+  // the trade would be lost. Draw the original stop and mark BE separately.
+  const slLine = (p.be && p.sl_initial != null) ? p.sl_initial : p.sl;
   add(p.entry, LV.entry, 'ENTRY', 0, 2);
-  add(p.sl, LV.sl, 'SL', 2, 1);
+  add(slLine, LV.sl, p.be ? 'SL (awal)' : 'SL', 2, 1);
+  if (p.be && p.sl_initial != null && Math.abs(slLine - p.sl) > 1e-12) {
+    add(p.sl, '#9fb0cc', 'BE', 1, 1);
+  }
   (p.tp || []).forEach((v, i) => add(v, LV.tp, 'TP' + (i + 1), 2, 1));
 
   if (p.opened_at) {
