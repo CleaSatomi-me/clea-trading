@@ -287,6 +287,7 @@ arsip dicatat sebagai setup teks.</div>
 <div class="acts">
 <button type="button" class="prim" id="f-make">Buat perintah</button>
 <button type="button" id="f-copy" style="display:none">Salin</button>
+<button type="button" class="prim" id="f-tg" style="display:none">Kirim ke Clea</button>
 <button type="button" id="f-close">Tutup</button>
 </div>
 <label id="f-out-l" style="display:none">Perintah untuk Clea</label>
@@ -460,7 +461,7 @@ const fCopy = document.getElementById('f-copy');
 let fData = '';   // data URL of the attached image, if any
 document.getElementById('add').onclick = () => {{ form.classList.add('on');
   document.getElementById('f-sym').focus(); }};
-document.getElementById('f-close').onclick = () => {{ form.classList.remove('on'); fOutL.style.display = 'none'; fOut.style.display = 'none'; fCopy.style.display = 'none'; }};
+document.getElementById('f-close').onclick = () => {{ form.classList.remove('on'); fOutL.style.display = 'none'; fOut.style.display = 'none'; fCopy.style.display = 'none'; document.getElementById('f-tg').style.display = 'none'; }};
 fDrop.onclick = () => fFile.click();
 fFile.onchange = () => {{
   const f = fFile.files && fFile.files[0];
@@ -496,6 +497,14 @@ document.getElementById('f-make').onclick = () => {{
   fOut.value = payload; fOutL.style.display = 'block'; fOut.style.display = 'block';
   fCopy.style.display = 'inline-block';
   fCopy.onclick = () => {{ fOut.select(); document.execCommand('copy'); fCopy.textContent = 'Tersalin'; }};
+  // One-tap path: open Telegram with the command already typed, so the user
+  // only presses Send. Telegram pre-fills `text` on t.me links via ?text=.
+  const tg = document.getElementById('f-tg');
+  tg.style.display = 'inline-block';
+  tg.onclick = () => {{
+    const url = 'https://t.me/gagacutrade_bot?text=' + encodeURIComponent(payload);
+    window.open(url, '_blank', 'noopener');
+  }};
 }};
 render();
 </script></body></html>
