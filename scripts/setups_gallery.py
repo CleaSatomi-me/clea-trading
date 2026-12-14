@@ -29,6 +29,7 @@ import json
 import os
 import shutil
 import sqlite3
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -67,9 +68,21 @@ def load_rows(days: int):
     return rows
 
 
+PUB_MAX_W = 720            # published copy is downscaled to this width
+PUB_PALETTE = 128          # adaptive palette size for those published frames
+
+
 def publish_images(rows, dry_run=False):
-    """Copy each distinct frame into docs/setups/ once. Returns {id: relpath}."""
+    """Copy each distinct frame into docs/setups/ once. Returns {id: relpath}.
+
+    The copy that goes into git is downscaled to PUB_MAX_W: the full-resolution
+    PNG stays in ~/.hermes/cache/setups (that is the archive of record), while
+    the public page only needs enough pixels to read the candles on a phone.
+    Committing 24 full-size frames a day added ~900 KB of history per day that
+    can never be removed from git again.
+    """
     IMG_DIR.mkdir(parents=True, exist_ok=True)
+    downscale_errors = []
     # exact mapping comes from the files we wrote ourselves: sha8 is the suffix
     published = {}
     for name in os.listdir(IMG_DIR):
@@ -87,7 +100,22 @@ def publish_images(rows, dry_run=False):
             stamp = r["ts"].strftime("%Y%m%d-%H%M%S")
             name = f"{sym}_{stamp}_{sha}.png"
             if not dry_run:
-                shutil.copy2(r["path"], IMG_DIR / name)
+                try:
+                    from PIL import Image as _Img
+                    with _Img.open(r["path"]) as im:
+                        im = im.convert("RGB")
+                        if im.width > PUB_MAX_W:
+                            h = round(im.height * PUB_MAX_W / im.width)
+                            im = im.resize((PUB_MAX_W, h), _Img.LANCZOS)
+                        # Charts are flat UI colours, so an adaptive palette is
+                        # visually near-lossless and about a third of the size
+                        # (measured: 65 KB RGB -> 22 KB with 128 colours).
+                        im.convert("P", palette=_Img.ADAPTIVE,
+                                   colors=PUB_PALETTE).save(
+                            IMG_DIR / name, optimize=True)
+                except Exception as exc:  # loud, not silent: see ensure_pillow()
+                    downscale_errors.append(f"{name}: {type(exc).__name__}: {exc}")
+                    shutil.copy2(r["path"], IMG_DIR / name)
                 published[sha] = name
             made += 1
         out[r["id"]] = "setups/" + name
@@ -98,7 +126,7 @@ def publish_images(rows, dry_run=False):
             if not dry_run:
                 p.unlink()
             removed += 1
-    return out, made, removed
+    return out, made, removed, downscale_errors
 
 
 PAGE = """<!doctype html>
@@ -257,7 +285,44 @@ def build(rows, img_for, days):
     return page, items
 
 
+def ensure_pillow() -> None:
+    """Re-exec with an interpreter that can import Pillow.
+
+    /usr/bin/python3 on this host has no Pillow, and the downscaler needs it.
+    Without the re-exec the resize raised, was swallowed by the fallback, and
+    every published frame stayed full size (2.1 MB for 55 frames) while the run
+    still reported success -- a silent failure is worse than a loud one.
+    """
+    try:
+        import PIL  # noqa: F401
+        return
+    except Exception:
+        pass
+    if os.environ.get("SETUPS_GALLERY_REEXEC") == "1":
+        return  # already retried; the caller falls back to plain copy
+    cands = [sys.executable, "/usr/bin/python3"]
+    cands += [str(p) for p in sorted(
+        Path.home().glob(".hermes/tools/python-*/bin/python3"))]
+    cands += [str(p) for p in sorted(
+        Path.home().glob(".hermes/installs/*/environments/*/venv/bin/python3"))]
+    for exe in cands:
+        if not exe or not os.path.isfile(exe):
+            continue
+        if os.path.realpath(exe) == os.path.realpath(sys.executable):
+            continue
+        try:
+            ok = subprocess.run([exe, "-c", "import PIL"],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL, timeout=30).returncode == 0
+        except Exception:
+            ok = False
+        if ok:
+            env = dict(os.environ, SETUPS_GALLERY_REEXEC="1")
+            os.execve(exe, [exe, os.path.abspath(__file__)] + sys.argv[1:], env)
+
+
 def main():
+    ensure_pillow()
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--per-symbol", type=int, default=3,
@@ -284,7 +349,7 @@ def main():
                 kept.append(r)
                 seen[r["symbol"]] = n + 1
         rows = kept
-    img_for, made, removed = publish_images(rows, a.dry_run)
+    img_for, made, removed, derr = publish_images(rows, a.dry_run)
     page, items = build(rows, img_for, a.days)
     out_html = DOCS / "setups.html"
     out_json = DOCS / "setups.json"
@@ -306,6 +371,10 @@ def main():
     print(f"setups_gallery: {len(items)} frame ({a.days} hari) "
           f"img+{made} -{removed} html={'updated' if changed else 'same'}"
           f"{' [dry-run]' if a.dry_run else ''}")
+    if derr:
+        print(f"setups_gallery: WARNING {len(derr)} frame tidak bisa diperkecil "
+              f"(disimpan ukuran penuh): {derr[0]}", file=sys.stderr)
+        return 1 if len(derr) == made else 0
     return 0
 
 
