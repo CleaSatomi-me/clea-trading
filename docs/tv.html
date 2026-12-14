@@ -14,12 +14,9 @@ border-bottom:1px solid var(--line);flex:0 0 auto}
 h1{font-size:14px;margin:0;font-weight:600;white-space:nowrap}
 /* One row, one control. The old nav wrapped every open position into buttons --
    55 pairs became 6-7 rows on a phone and pushed the chart off the first screen.
-   A select holds the same list in a single line at any width, and a native
-   picker beats 55 tiny tap targets regardless. */
-#pairs{background:var(--panel);color:var(--tx);border:1px solid var(--line);
-border-radius:6px;padding:5px 8px;font-size:13px;font-family:inherit;
-max-width:210px;flex:1 1 auto;min-width:0;cursor:pointer}
-#pairs:focus{outline:1px solid var(--acc);border-color:var(--acc)}
+   The pair list itself now lives in the tab strip, so the header only needs the
+   button that adds a tab; the picker is gone (it duplicated what the strip
+   already shows). */
 button{background:var(--panel);color:var(--tx);border:1px solid var(--line);
 border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer;
 font-family:inherit}
@@ -32,7 +29,6 @@ line-height:1.3;white-space:nowrap;display:flex;align-items:center;gap:9px}
 @media(max-width:520px){
   .m1{display:none}          /* the pair name already says which market */
   h1{font-size:13px}
-  #pairs{max-width:none;font-size:13.5px;padding:6px 8px}
 }
 a{color:var(--acc);text-decoration:none}
 /* Tab strip: one scrolling row, never a wrap. A wrapped strip on a phone ate
@@ -74,7 +70,7 @@ white-space:nowrap;flex:0 0 auto}
 </style></head><body>
 <header>
   <h1>Chart</h1>
-  <select id="pairs" aria-label="Pilih pair"></select>
+  <button id="newtab" type="button" title="Tab baru">+ Tab</button>
   <button id="draw" type="button" aria-pressed="false" title="Alat gambar">✏️</button>
   <div class="meta">
     <span class="m1">BingX perp &middot; live</span>
@@ -89,7 +85,9 @@ white-space:nowrap;flex:0 0 auto}
 // pairs come from the ledger: majors first, then anything with an open position
 const MAJORS = ["ETH-USDT", "BNB-USDT", "XRP-USDT"];
 const OPEN = ["ADA-USDT", "STX-USDT", "LDO-USDT", "SPX-USDT", "APT-USDT", "INJ-USDT", "GENIUS-USDT", "PHAROS-USDT", "BNLIFE-USDT", "MNT-USDT", "PIEVERSE-USDT", "OKB-USDT", "ICP-USDT", "COMP-USDT", "PEARL-USDT", "BTC-USDT", "CRV-USDT", "NEAR-USDT", "RUNE-USDT", "TWT-USDT", "SOL-USDT", "AXS-USDT", "XTZ-USDT", "ATOM-USDT", "NEO-USDT", "AR-USDT", "XLM-USDT"];
-const sel = document.getElementById('pairs');
+// A tab needs a symbol, and the list of candidates comes from the ledger (open
+// positions first, then majors). The header no longer hosts a picker: the tab
+// strip is the list, and "+ Tab" appends the next pair that has no tab yet.
 // Open positions first (they are what you came to look at), majors after.
 // Deduped because a major can also be an open position, and a repeated option
 // would silently select the first match and look like the pick did nothing.
@@ -109,17 +107,8 @@ if (EMBED) {
   const st = document.createElement('style');
   st.textContent = 'header{display:none!important}'
     + '#tabbar{padding:3px 4px!important;border-bottom:1px solid var(--line)}'
-    + 'body{padding:0!important}'
-    // The pair picker lived in the header, so move it into the strip: without
-    // it the dashboard could show tabs but never create a new one.
-    + '#pairs.mini{flex:0 0 auto;max-width:118px;font-size:12px;padding:3px 5px}';
+    + 'body{padding:0!important}';
   document.head.appendChild(st);
-  const bar = document.getElementById('tabbar');
-  const selEl = document.getElementById('pairs');
-  if (bar && selEl) {
-    selEl.classList.add('mini');
-    bar.insertBefore(selEl, document.getElementById('arsip'));
-  }
 }
 
 let cur = null;        // symbol of the visible tab
@@ -264,7 +253,6 @@ function showTab(sym) {
   sizePane(t);
   if (!t.widget) buildWidget(t);      // lazy: first view only
   widget = t.widget;
-  sel.value = sym;
   drawTabs();
   persist();
   // TradingView re-measures on window resize. One rAF after the pane becomes
@@ -342,16 +330,20 @@ drawBtn.onclick = () => {
 };
 syncDrawBtn();
 
-all.forEach(sym => {
-  const o = document.createElement('option');
-  o.value = sym;
-  // Bullet marks a pair that currently has money on it; the plain name is the
-  // chart target. Prefix rather than suffix so it survives a narrow select.
-  o.textContent = (OPEN.includes(sym) ? '\u2022 ' : '') + sym.replace('-USDT', '');
-  sel.appendChild(o);
-});
-// Picking a symbol ADDS a tab (or focuses the one that already exists).
-sel.onchange = () => openTab(sel.value);
+// "+ Tab" adds the next pair that has no tab yet, so the header needs no
+// picker: the list still lives in the tab strip, which is what was asked for.
+const newBtn = document.getElementById('newtab');
+function nextUnused(){
+  const have = new Set(TABS.map(t => t.sym));
+  const free = all.filter(s => !have.has(s));
+  return free.length ? free[0] : null;
+}
+newBtn.onclick = () => {
+  const s = nextUnused();
+  if (!s) { newBtn.title = 'Semua pair sudah terbuka'; return; }
+  openTab(s);
+};
+newBtn.title = 'Tab baru';
 
 window.addEventListener('resize', () => {
   const t = tabFor(cur);
