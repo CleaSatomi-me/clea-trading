@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-14T21:42:31+07:00",
- "count": 68,
+ "newest_at": "2026-12-14T21:42:37+07:00",
+ "count": 69,
  "items": [
+  {
+   "id": 78,
+   "symbol": "TST4-USDT",
+   "img": null,
+   "local": 1,
+   "created_at": "2026-12-14T21:42:37+07:00",
+   "source": "manual",
+   "entry": 5.0,
+   "sl": 5.5,
+   "tp1": 4.5,
+   "tp2": null,
+   "tp3": null,
+   "note": "",
+   "sl_now": 5.5,
+   "be": 0,
+   "sl_initial": 5.5
+  },
   {
    "id": 77,
    "symbol": "TST1-USDT",
