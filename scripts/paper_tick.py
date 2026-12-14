@@ -4,7 +4,7 @@
 Settles open positions, scans for new setups, opens them, and prints a SHORT
 report. Empty stdout = nothing happened = cron stays silent.
 """
-import os, sys
+import os, sys, time, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import paper_trade as pt
 import quiet_hours
@@ -94,6 +94,25 @@ if opened:
             f"SL {pt.fmt_price(pos['sl'])} · TP1 {pt.fmt_price(pos['tp'][0])} · "
             f"stop {stop_atr:.2f} ATR"
         )
+
+    # Archive the setup for every position just opened: "tiap aku atau kamu
+    # trading, setup-nya ikut disimpan". Fire-and-forget on purpose -- a
+    # screenshot takes ~6s per symbol and must never delay the tick or the
+    # settlement that follows; archive_new.py rebuilds the page itself and
+    # ignores symbols with no open position.
+    try:
+        _syms = [p["symbol"] for p in opened]
+        _log = open(os.path.expanduser("~/.hermes/cache/setups/archive_new.out"), "a")
+        _log.write(f"\n--- {time.strftime('%Y-%m-%d %H:%M:%S')} tick: {len(_syms)} new\n")
+        _log.flush()
+        subprocess.Popen(
+            ["/usr/bin/python3", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                              "archive_new.py")] + _syms,
+            stdout=_log, stderr=subprocess.STDOUT,
+            start_new_session=True, cwd=os.path.dirname(os.path.abspath(__file__)),
+        )
+    except Exception as _e:
+        lines.append(f"⚠️ arsip setup: {_e}")
 
 # 4. one-line equity footer, only when something happened.
 #

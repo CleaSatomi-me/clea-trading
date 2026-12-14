@@ -1,7 +1,43 @@
 {
- "newest_at": "2026-12-14T17:24:42+07:00",
- "count": 55,
+ "newest_at": "2026-12-14T19:15:30+07:00",
+ "count": 57,
  "items": [
+  {
+   "symbol": "STX-USDT",
+   "img": "setups/STX-USDT_20261214-191530_43832b76.png",
+   "created_at": "2026-12-14T19:15:30+07:00",
+   "source": "v2",
+   "entry": 0.20855214285714288,
+   "sl": 0.20855214285714288,
+   "tp1": 0.19621,
+   "tp2": 0.1883,
+   "tp3": 0.18379,
+   "note": "auto: trade opened"
+  },
+  {
+   "symbol": "SOL-USDT",
+   "img": "setups/SOL-USDT_20261214-191344_c4916acf.png",
+   "created_at": "2026-12-14T19:13:44+07:00",
+   "source": "v2",
+   "entry": 57.37484,
+   "sl": 58.251,
+   "tp1": 55.653,
+   "tp2": 54.787,
+   "tp3": 53.921,
+   "note": "rerun probe"
+  },
+  {
+   "symbol": "SOL-USDT",
+   "img": "setups/SOL-USDT_20261214-190250_e080bec8.png",
+   "created_at": "2026-12-14T19:02:50+07:00",
+   "source": "v2",
+   "entry": 57.37484,
+   "sl": 58.251,
+   "tp1": 55.653,
+   "tp2": 54.787,
+   "tp3": 53.921,
+   "note": "setup with levels"
+  },
   {
    "symbol": "AXS-USDT",
    "img": "setups/AXS-USDT_20261214-172442_1523a012.png",
@@ -408,18 +444,6 @@
    "tp1": 0.51117,
    "tp2": 0.5227,
    "tp3": 0.52773,
-   "note": ""
-  },
-  {
-   "symbol": "SOL-USDT",
-   "img": "setups/SOL-USDT_20261214-170714_9139a96c.png",
-   "created_at": "2026-12-14T17:07:14+07:00",
-   "source": "v3",
-   "entry": 57.43045,
-   "sl": 58.127,
-   "tp1": 56.755,
-   "tp2": 56.572,
-   "tp3": 56.069,
    "note": ""
   },
   {

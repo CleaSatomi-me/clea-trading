@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Archive setup screenshots of the live chart page.
 
-The script renders one symbol of the local chart page (chart.html) with the
+The script renders one symbol of the local setup page (setup.html) with the
 bundled headless Chromium, crops the dead black area of the frame, validates
 the result by counting pixels, stores the PNG in a dated folder and records
 the metadata in a SQLite index.
@@ -55,7 +55,8 @@ except Exception:  # pragma: no cover - environment dependent
 # ---------------------------------------------------------------------------
 HOME = Path(os.path.expanduser("~"))
 HERMES = HOME / ".hermes"
-CHART_PAGE = HERMES / "cache" / "chart.html"
+CHART_PAGE = HERMES / "cache" / "setup.html"   # setup view: candles + ENTRY/SL/TP
+TV_PAGE = HERMES / "cache" / "chart.html"      # free TradingView chart (not archived)
 CHROME = HERMES / "tools" / "chromium-1248" / "chrome-linux64" / "chrome"
 LEDGER = HERMES / "cache" / "paper" / "ledger.json"
 OUT_ROOT = HERMES / "cache" / "setups"
@@ -76,6 +77,8 @@ BLACK_SUM = 12                     # sum(rgb) <= 12 counts as black
 GREEN = (8, 153, 129)              # bullish candle body
 RED = (242, 54, 69)                # bearish candle body
 MIN_GREEN_PX = 300                 # both colours must really be on screen
+ENTRY_AMBER = (240, 185, 11)       # the ENTRY price line on the setup page
+MIN_ENTRY_PX = 250                 # a rendered entry line is a long solid run
 MIN_RED_PX = 300
 MIN_UNIQUE_COLORS = 200            # guards against a blank / single-colour page
 MIN_AIR_BELOW_PX = 12              # room under the lowest candle (axis present)
@@ -126,8 +129,14 @@ def ensure_pillow() -> None:
     if os.environ.get("SETUP_SHOT_REEXEC") == "1":
         raise CaptureError("Pillow is not importable by any python3 found on this host")
 
+    # The install autodetect dir is where Pillow actually lives on this host;
+    # /usr/bin/python3 and the tools/python-* runtime both lack it, so a cron
+    # entry that calls this script with either one must be re-exec'd into the
+    # venv that has it. Discovered at runtime, never hardcoded.
     candidates = [sys.executable, shutil.which("python3"), "/usr/bin/python3"]
     candidates += [str(p) for p in sorted(HERMES.glob("tools/python-*/bin/python3"))]
+    candidates += [str(p) for p in sorted(
+        HERMES.glob("installs/*/environments/*/venv/bin/python3"))]
     seen = set()
     for exe in candidates:
         if not exe or exe in seen:
@@ -338,7 +347,7 @@ def run_chromium(symbol: str, png_path: Path, dom_path: Path) -> None:
     if not CHART_PAGE.exists():
         raise CaptureError(f"chart page not found at {CHART_PAGE}")
 
-    url = f"file://{CHART_PAGE}?sym={quote(symbol)}&embed=1"
+    url = f"file://{CHART_PAGE}?sym={quote(symbol)}&shot=1"
     workdir = tempfile.mkdtemp(prefix="setup_shot_", dir=os.environ.get("TMPDIR") or None)
     cmd = [
         str(CHROME),
@@ -375,17 +384,33 @@ def run_chromium(symbol: str, png_path: Path, dom_path: Path) -> None:
 
 
 def verify_rendered_symbol(dom_path: Path, symbol: str) -> None:
-    """Fail when the page ignored ?sym= and mounted its default pair."""
+    """Fail when the page ignored ?sym= and mounted its default pair.
+
+    Two page types are supported because the archive follows the main view:
+    the TradingView page (tv.html, identified by its widget URL) and the setup
+    page (setup.html, identified by the active tab). Either way the check reads
+    what the page actually selected instead of trusting the query string.
+    """
     try:
         dom = dom_path.read_text(errors="ignore")
     except OSError:
         return  # no DOM to inspect: pixel checks still guard the result
 
+    expected = symbol.replace("-", "").upper()
+    active = re.search(r'class="tab active"[^>]*data-sym="([^"]+)"', dom)
+    if active:
+        got = active.group(1).replace("-", "").upper()
+        if got != expected:
+            raise CaptureError(
+                f"setup page showed {active.group(1)} instead of {symbol} "
+                f"(not an open position, nothing saved)"
+            )
+        return
+
     found = re.findall(r"BINGX%3A([A-Z0-9]+?)(?:\.P|%2E)", dom)
     if not found:
         return
     rendered = found[0]
-    expected = symbol.replace("-", "").upper()
     if rendered != expected:
         raise CaptureError(
             f"chart page fell back to {rendered} instead of {expected} "
@@ -531,6 +556,19 @@ def validate_frame(img) -> dict:
             f"candles missing: {green} green / {red} red px "
             f"(need >= {MIN_GREEN_PX} of each) - chart did not load"
         )
+
+    # A setup screenshot without its levels is just a candle picture: the whole
+    # point of the archive is the decision (ENTRY / SL / TP1-3). Both the amber
+    # entry line and the marker must be on screen, so a page that failed to load
+    # positions can never be archived as a complete setup.
+    if a is not None:
+        entry = int(np.all(a == ENTRY_AMBER, axis=2).sum())
+        if entry < MIN_ENTRY_PX:
+            raise CaptureError(
+                f"no ENTRY level on screen ({entry} amber px, need >= {MIN_ENTRY_PX}) "
+                f"- the setup did not render"
+            )
+        stats["entry_px"] = entry
     if uniq < MIN_UNIQUE_COLORS:
         raise CaptureError(
             f"only {uniq} unique colours (need > {MIN_UNIQUE_COLORS}) - page looks blank"

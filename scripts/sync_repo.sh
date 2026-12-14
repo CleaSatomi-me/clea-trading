@@ -23,7 +23,7 @@ FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export
   econ_results.py
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py
   diary_bg.sh chart.py trim_journal.py 9router_watchdog.sh paper_flex.py
-  setup_shot.py
+  setup_shot.py setup_page.py archive_new.py
   setups_gallery.py setup_archive_daily.sh
   hourly_level_eval.py hourly_signal_scan.py hourly_signal_scan_bingx.py)
 changed=0
@@ -46,8 +46,12 @@ if [ -f "$DATA/dashboard.html" ] && ! cmp -s "$DATA/dashboard.html" "docs/index.
     cp "$DATA/dashboard.html" "docs/index.html"
     changed=1
 fi
-if [ -f "$HOME/.hermes/cache/chart.html" ] && ! cmp -s "$HOME/.hermes/cache/chart.html" "docs/chart.html"; then
-    cp "$HOME/.hermes/cache/chart.html" "docs/chart.html"
+if [ -f "$HOME/.hermes/cache/setup.html" ] && ! cmp -s "$HOME/.hermes/cache/setup.html" "docs/setup.html"; then
+    cp "$HOME/.hermes/cache/setup.html" "docs/setup.html"
+    changed=1
+fi
+if [ -f "$HOME/.hermes/cache/chart.html" ] && ! cmp -s "$HOME/.hermes/cache/chart.html" "docs/tv.html"; then
+    cp "$HOME/.hermes/cache/chart.html" "docs/tv.html"
     changed=1
 fi
 # live mark prices: same-origin JSON the dashboard polls (BingX blocks CORS)

@@ -1151,7 +1151,8 @@ tr:last-child td{border-bottom:0}
         <div class="tagline">Sinyal scanner 1H · ledger v2 · diuji, belum dipercaya</div>
       </div>
     </div>
-    <a class="btn" href="./chart.html">Chart realtime →</a>
+    <a class="btn" href="./setup.html">Setup chart →</a>
+    <a class="btn" href="./tv.html">Chart TV →</a>
     <a class="btn" href="./setups.html">Arsip setup →</a>
   </div>
 
@@ -1230,13 +1231,13 @@ tr:last-child td{border-bottom:0}
 <div class="card">
   <h2>Chart <span class="cnt">BingX perpetual · 1H</span></h2>
   <div class="chartwrap">
-    <iframe src="./chart.html?embed=1&sym=BTC-USDT" title="Chart realtime"
+    <iframe src="./setup.html?embed=1&sym=BTC-USDT" title="Setup chart"
             loading="lazy" referrerpolicy="no-referrer"></iframe>
   </div>
   <div class="chartfoot">
     <span class="dim2">Chart dari halaman terpisah supaya ringan — satu iframe,
     bukan widget berat di dalam halaman ini.</span>
-    <a class="mini" href="./chart.html" target="_blank" rel="noopener">Buka layar penuh ↗</a>
+    <a class="mini" href="./setup.html" target="_blank" rel="noopener">Buka layar penuh ↗</a>
   </div>
 </div>
 </div>
