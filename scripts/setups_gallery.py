@@ -260,6 +260,8 @@ def build(rows, img_for, days):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
+    ap.add_argument("--per-symbol", type=int, default=3,
+                    help="publish at most N newest frames per symbol (default 3)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -270,6 +272,18 @@ def main():
     if not rows:
         print("setups_gallery: nothing to publish")
         return 0
+    # rows are newest-first, so keep the first N per symbol. Without this cap a
+    # 24-symbol hourly capture adds ~840 KB of PNG to git every day; the ledger
+    # keeps every row, the public gallery only needs the last few frames each.
+    if a.per_symbol > 0:
+        seen = {}
+        kept = []
+        for r in rows:
+            n = seen.get(r["symbol"], 0)
+            if n < a.per_symbol:
+                kept.append(r)
+                seen[r["symbol"]] = n + 1
+        rows = kept
     img_for, made, removed = publish_images(rows, a.dry_run)
     page, items = build(rows, img_for, a.days)
     out_html = DOCS / "setups.html"
