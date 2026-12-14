@@ -218,7 +218,8 @@ def db_connect() -> sqlite3.Connection:
     # explicit. Without sl_now/be_moved an older database keeps a breakeven stop
     # in `sl` with no way to tell it apart from a real one.
     have = {r[1] for r in conn.execute("PRAGMA table_info(setups)")}
-    for col, ddl in (("sl_now", "REAL"), ("be_moved", "INTEGER DEFAULT 0")):
+    for col, ddl in (("sl_now", "REAL"), ("be_moved", "INTEGER DEFAULT 0"),
+                     ("sl_initial", "REAL")):
         if col not in have:
             conn.execute(f"ALTER TABLE setups ADD COLUMN {col} {ddl}")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_setups_symbol_sha ON setups(symbol, sha256)")
@@ -293,14 +294,14 @@ def insert_row(conn: sqlite3.Connection, row: dict) -> int:
         """
         INSERT INTO setups
             (symbol, source, created_at, path, w, h, bytes, sha256,
-             entry, sl, tp1, tp2, tp3, note, sl_now, be_moved)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             entry, sl, tp1, tp2, tp3, note, sl_now, be_moved, sl_initial)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             row["symbol"], row["source"], row["created_at"], row["path"],
             row["w"], row["h"], row["bytes"], row["sha256"],
             row["entry"], row["sl"], row["tp1"], row["tp2"], row["tp3"], row["note"],
-            row["sl_now"], row["be_moved"],
+            row["sl_now"], row["be_moved"], row["sl_initial"],
         ),
     )
     conn.commit()
@@ -686,11 +687,13 @@ def shoot(symbol: str, positions: dict, note: str, conn: sqlite3.Connection, pre
             "bytes": len(blob),
             "sha256": sha,
             "entry": pos.get("entry"),
-            # The archive documents the trade AS DESIGNED: once TP1 hits, the
-            # ledger rewrites `sl` to breakeven, so storing that would file every
-            # runner as a setup with a zero-width stop. Keep the stop the trade
-            # was opened with and note that BE was reached.
-            "sl": pos.get("sl_initial") if pos.get("be_moved") else pos.get("sl"),
+            # Two different numbers, both needed. `sl` mirrors the ledger's
+            # current stop (it moves to breakeven after TP1); `sl_initial` is the
+            # stop the trade was opened with. Filing only the running stop made
+            # every runner look like a setup with a zero-width stop, so the
+            # geometry that produced the trade was lost from the archive.
+            "sl": pos.get("sl"),
+            "sl_initial": pos.get("sl_initial") or pos.get("sl"),
             "sl_now": pos.get("sl"),
             "be_moved": 1 if pos.get("be_moved") else 0,
             "tp1": tp[0],

@@ -1,7 +1,22 @@
 {
- "newest_at": "2026-12-14T19:29:00+07:00",
+ "newest_at": "2026-12-14T19:35:28+07:00",
  "count": 64,
  "items": [
+  {
+   "symbol": "RUNE-USDT",
+   "img": "setups/RUNE-USDT_20261214-193528_9cc49106.png",
+   "created_at": "2026-12-14T19:35:28+07:00",
+   "source": "v2",
+   "entry": 0.43740814285714286,
+   "sl": 0.43740814285714286,
+   "tp1": 0.43,
+   "tp2": 0.42644,
+   "tp3": 0.41538,
+   "note": "verify sl_initial",
+   "sl_now": 0.43740814285714286,
+   "be": 1,
+   "sl_initial": 0.44303
+  },
   {
    "symbol": "ICP-USDT",
    "img": "setups/ICP-USDT_20261214-192900_d4fc1bc1.png",
@@ -14,7 +29,8 @@
    "tp3": 1.4438,
    "note": "auto: trade opened",
    "sl_now": 1.4966557142857142,
-   "be": 1
+   "be": 1,
+   "sl_initial": 1.5146
   },
   {
    "symbol": "OKB-USDT",
@@ -28,7 +44,8 @@
    "tp3": 82.143,
    "note": "BE line test",
    "sl_now": 83.96588571428572,
-   "be": 1
+   "be": 1,
+   "sl_initial": 84.438
   },
   {
    "symbol": "INJ-USDT",
@@ -42,7 +59,8 @@
    "tp3": 4.7169,
    "note": "BE test",
    "sl_now": 4.9272,
-   "be": 0
+   "be": 0,
+   "sl_initial": 4.9272
   },
   {
    "symbol": "XLM-USDT",
@@ -56,7 +74,8 @@
    "tp3": 0.11631,
    "note": "auto: trade opened",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.1237
   },
   {
    "symbol": "AR-USDT",
@@ -70,7 +89,8 @@
    "tp3": 1.8129,
    "note": "auto: trade opened",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.9361
   },
   {
    "symbol": "NEO-USDT",
@@ -84,7 +104,8 @@
    "tp3": 1.292,
    "note": "auto: trade opened",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.3495
   },
   {
    "symbol": "ATOM-USDT",
@@ -98,7 +119,8 @@
    "tp3": 0.94102,
    "note": "auto: trade opened",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.98902
   },
   {
    "symbol": "XTZ-USDT",
@@ -112,7 +134,8 @@
    "tp3": 0.18353,
    "note": "auto: trade opened",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.18849
   },
   {
    "symbol": "STX-USDT",
@@ -125,8 +148,9 @@
    "tp2": 0.1883,
    "tp3": 0.18379,
    "note": "auto: trade opened",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.20855214285714288,
+   "be": 1,
+   "sl_initial": 0.21484
   },
   {
    "symbol": "SOL-USDT",
@@ -140,7 +164,8 @@
    "tp3": 53.921,
    "note": "rerun probe",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 58.251
   },
   {
    "symbol": "SOL-USDT",
@@ -154,7 +179,8 @@
    "tp3": 53.921,
    "note": "setup with levels",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 58.251
   },
   {
    "symbol": "AXS-USDT",
@@ -168,7 +194,8 @@
    "tp3": 0.52773,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.50013
   },
   {
    "symbol": "SOL-USDT",
@@ -182,7 +209,8 @@
    "tp3": 53.921,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 58.251
   },
   {
    "symbol": "TWT-USDT",
@@ -196,7 +224,8 @@
    "tp3": 0.2271,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.24214
   },
   {
    "symbol": "RUNE-USDT",
@@ -209,8 +238,9 @@
    "tp2": 0.42644,
    "tp3": 0.41538,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.43740814285714286,
+   "be": 1,
+   "sl_initial": 0.44303
   },
   {
    "symbol": "NEAR-USDT",
@@ -224,7 +254,8 @@
    "tp3": 2.2674,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 2.5569
   },
   {
    "symbol": "PEARL-USDT",
@@ -238,7 +269,8 @@
    "tp3": 1.5176,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.5936
   },
   {
    "symbol": "COMP-USDT",
@@ -251,8 +283,9 @@
    "tp2": 11.1,
    "tp3": 11.054,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 11.264485714285714,
+   "be": 1,
+   "sl_initial": 11.319
   },
   {
    "symbol": "OKB-USDT",
@@ -265,8 +298,9 @@
    "tp2": 82.602,
    "tp3": 82.143,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 83.96588571428572,
+   "be": 1,
+   "sl_initial": 84.438
   },
   {
    "symbol": "PIEVERSE-USDT",
@@ -280,7 +314,8 @@
    "tp3": 5.5596,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 4.4
   },
   {
    "symbol": "AKT-USDT",
@@ -293,8 +328,9 @@
    "tp2": 0.3715,
    "tp3": 0.363,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.38144885714285715,
+   "be": 1,
+   "sl_initial": 0.38386
   },
   {
    "symbol": "LDO-USDT",
@@ -307,8 +343,9 @@
    "tp2": 0.1866,
    "tp3": 0.17588,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.192555,
+   "be": 1,
+   "sl_initial": 0.19678
   },
   {
    "symbol": "ADA-USDT",
@@ -321,8 +358,9 @@
    "tp2": 0.119,
    "tp3": 0.1084,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.1402,
+   "be": 1,
+   "sl_initial": 0.1508
   },
   {
    "symbol": "AXS-USDT",
@@ -336,7 +374,8 @@
    "tp3": 0.52773,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.50013
   },
   {
    "symbol": "TWT-USDT",
@@ -350,7 +389,8 @@
    "tp3": 0.2271,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.24214
   },
   {
    "symbol": "RUNE-USDT",
@@ -364,7 +404,8 @@
    "tp3": 0.41538,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.44303
   },
   {
    "symbol": "CRV-USDT",
@@ -378,7 +419,8 @@
    "tp3": 0.11744,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.12824
   },
   {
    "symbol": "BTC-USDT",
@@ -392,7 +434,8 @@
    "tp3": 45234.9,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 48096.95
   },
   {
    "symbol": "PEARL-USDT",
@@ -406,7 +449,8 @@
    "tp3": 1.5176,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.5936
   },
   {
    "symbol": "DGAI-USDT",
@@ -420,7 +464,8 @@
    "tp3": 0.882,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.85015
   },
   {
    "symbol": "ICP-USDT",
@@ -434,7 +479,8 @@
    "tp3": 1.4438,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.5146
   },
   {
    "symbol": "OKB-USDT",
@@ -448,7 +494,8 @@
    "tp3": 82.143,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 84.438
   },
   {
    "symbol": "PIEVERSE-USDT",
@@ -462,7 +509,8 @@
    "tp3": 5.5596,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 4.4
   },
   {
    "symbol": "MNT-USDT",
@@ -475,8 +523,9 @@
    "tp2": 0.22137,
    "tp3": 0.21581,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.23791728571428572,
+   "be": 1,
+   "sl_initial": 0.24361
   },
   {
    "symbol": "BNLIFE-USDT",
@@ -490,7 +539,8 @@
    "tp3": 0.4573,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.47781
   },
   {
    "symbol": "PHAROS-USDT",
@@ -504,7 +554,8 @@
    "tp3": 0.98507,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.66427
   },
   {
    "symbol": "GENIUS-USDT",
@@ -517,8 +568,9 @@
    "tp2": 0.2529,
    "tp3": 0.25095,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.2714907142857143,
+   "be": 1,
+   "sl_initial": 0.2767
   },
   {
    "symbol": "INJ-USDT",
@@ -532,7 +584,8 @@
    "tp3": 4.7169,
    "note": "arsip harian",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 4.9272
   },
   {
    "symbol": "APT-USDT",
@@ -545,8 +598,9 @@
    "tp2": 0.33,
    "tp3": 0.32632,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.336124,
+   "be": 1,
+   "sl_initial": 0.34114
   },
   {
    "symbol": "SPX-USDT",
@@ -559,8 +613,9 @@
    "tp2": 0.2292,
    "tp3": 0.22689,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.24751042857142858,
+   "be": 1,
+   "sl_initial": 0.25274
   },
   {
    "symbol": "STX-USDT",
@@ -573,8 +628,9 @@
    "tp2": 0.1883,
    "tp3": 0.18379,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.20855214285714288,
+   "be": 1,
+   "sl_initial": 0.21484
   },
   {
    "symbol": "ADA-USDT",
@@ -587,8 +643,9 @@
    "tp2": 0.119,
    "tp3": 0.1084,
    "note": "arsip harian",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.1402,
+   "be": 1,
+   "sl_initial": 0.1508
   },
   {
    "symbol": "TWT-USDT",
@@ -602,7 +659,8 @@
    "tp3": 0.2271,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.24214
   },
   {
    "symbol": "GENIUS-USDT",
@@ -615,8 +673,9 @@
    "tp2": 0.2529,
    "tp3": 0.25095,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.2714907142857143,
+   "be": 1,
+   "sl_initial": 0.2767
   },
   {
    "symbol": "AXS-USDT",
@@ -630,21 +689,8 @@
    "tp3": 0.52773,
    "note": "",
    "sl_now": null,
-   "be": 0
-  },
-  {
-   "symbol": "RUNE-USDT",
-   "img": "setups/RUNE-USDT_20261214-170648_90a14ad8.png",
-   "created_at": "2026-12-14T17:06:48+07:00",
-   "source": "v2",
-   "entry": 0.43740814285714286,
-   "sl": 0.44303,
-   "tp1": 0.43,
-   "tp2": 0.42644,
-   "tp3": 0.41538,
-   "note": "",
-   "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.50013
   },
   {
    "symbol": "NEAR-USDT",
@@ -658,7 +704,8 @@
    "tp3": 2.2674,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 2.5569
   },
   {
    "symbol": "CRV-USDT",
@@ -672,7 +719,8 @@
    "tp3": 0.11744,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.12824
   },
   {
    "symbol": "BTC-USDT",
@@ -686,7 +734,8 @@
    "tp3": 45234.9,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 48096.95
   },
   {
    "symbol": "PEARL-USDT",
@@ -700,7 +749,8 @@
    "tp3": 1.5176,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.5936
   },
   {
    "symbol": "COMP-USDT",
@@ -713,8 +763,9 @@
    "tp2": 11.1,
    "tp3": 11.054,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 11.264485714285714,
+   "be": 1,
+   "sl_initial": 11.319
   },
   {
    "symbol": "DGAI-USDT",
@@ -728,7 +779,8 @@
    "tp3": 0.882,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.85015
   },
   {
    "symbol": "ICP-USDT",
@@ -742,7 +794,8 @@
    "tp3": 1.4438,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 1.5146
   },
   {
    "symbol": "PIEVERSE-USDT",
@@ -756,7 +809,8 @@
    "tp3": 5.5596,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 4.4
   },
   {
    "symbol": "MNT-USDT",
@@ -769,8 +823,9 @@
    "tp2": 0.22137,
    "tp3": 0.21581,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.23791728571428572,
+   "be": 1,
+   "sl_initial": 0.24361
   },
   {
    "symbol": "AKT-USDT",
@@ -783,8 +838,9 @@
    "tp2": 0.3715,
    "tp3": 0.363,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.38144885714285715,
+   "be": 1,
+   "sl_initial": 0.38386
   },
   {
    "symbol": "BNLIFE-USDT",
@@ -798,7 +854,8 @@
    "tp3": 0.4573,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.47781
   },
   {
    "symbol": "PHAROS-USDT",
@@ -812,7 +869,8 @@
    "tp3": 0.98507,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 0.66427
   },
   {
    "symbol": "INJ-USDT",
@@ -826,7 +884,8 @@
    "tp3": 4.7169,
    "note": "",
    "sl_now": null,
-   "be": 0
+   "be": 0,
+   "sl_initial": 4.9272
   },
   {
    "symbol": "APT-USDT",
@@ -839,8 +898,9 @@
    "tp2": 0.33,
    "tp3": 0.32632,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.336124,
+   "be": 1,
+   "sl_initial": 0.34114
   },
   {
    "symbol": "SPX-USDT",
@@ -853,8 +913,9 @@
    "tp2": 0.2292,
    "tp3": 0.22689,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.24751042857142858,
+   "be": 1,
+   "sl_initial": 0.25274
   },
   {
    "symbol": "LDO-USDT",
@@ -867,8 +928,9 @@
    "tp2": 0.1866,
    "tp3": 0.17588,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.192555,
+   "be": 1,
+   "sl_initial": 0.19678
   },
   {
    "symbol": "STX-USDT",
@@ -881,8 +943,9 @@
    "tp2": 0.1883,
    "tp3": 0.18379,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.20855214285714288,
+   "be": 1,
+   "sl_initial": 0.21484
   },
   {
    "symbol": "ADA-USDT",
@@ -895,8 +958,9 @@
    "tp2": 0.119,
    "tp3": 0.1084,
    "note": "",
-   "sl_now": null,
-   "be": 0
+   "sl_now": 0.1402,
+   "be": 1,
+   "sl_initial": 0.1508
   }
  ]
 }

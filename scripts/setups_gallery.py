@@ -49,7 +49,7 @@ def load_rows(days: int):
     rows = []
     for r in con.execute(
         "SELECT id,symbol,source,created_at,path,w,h,bytes,sha256,"
-        "entry,sl,tp1,tp2,tp3,note,sl_now,be_moved FROM setups ORDER BY id DESC"
+        "entry,sl,tp1,tp2,tp3,note,sl_now,be_moved,sl_initial FROM setups ORDER BY id DESC"
     ):
         try:
             ts = datetime.fromisoformat(r["created_at"])
@@ -197,7 +197,7 @@ function fmtTime(s){{ const d = new Date(s); return d.toLocaleString('id-ID',
 function lv(it){{
   const parts = [];
   if (it.entry != null) parts.push('entry <b>' + it.entry + '</b>');
-  if (it.sl != null) parts.push('SL <b>' + it.sl + '</b>' + (it.be ? ' <span style="color:#9fb0cc">(BE &#8594; ' + it.sl_now + ')</span>' : ''));
+  if (it.sl != null) parts.push('SL <b>' + (it.sl_initial != null ? it.sl_initial : it.sl) + '</b>' + (it.be ? ' <span style="color:#9fb0cc">(BE &#8594; ' + it.sl_now + ')</span>' : ''));
   const tp = [it.tp1, it.tp2, it.tp3].filter(v => v != null);
   if (tp.length) parts.push('TP <b>' + tp.join(' / ') + '</b>');
   return parts.length ? '<div class="lv">' + parts.join('') + '</div>' : '';
@@ -270,6 +270,7 @@ def build(rows, img_for, days):
             "tp1": r["tp1"], "tp2": r["tp2"], "tp3": r["tp3"],
             "note": r["note"] or "",
             "sl_now": r["sl_now"], "be": r["be_moved"] or 0,
+            "sl_initial": r["sl_initial"] if r["sl_initial"] is not None else r["sl"],
         })
     if items:
         first, last = items[-1]["created_at"][:10], items[0]["created_at"][:10]
