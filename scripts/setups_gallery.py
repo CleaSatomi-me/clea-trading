@@ -279,7 +279,10 @@ def main():
         if not a.dry_run:
             out_html.write_text(page)
         changed = True
-    payload = json.dumps({"generated_at": datetime.now(WIB).isoformat(),
+    # No wall-clock timestamp here: a "generated_at: now()" field made the file
+    # differ on every run, so sync_repo committed docs/setups.json every single
+    # hour even when no setup had been captured.
+    payload = json.dumps({"newest_at": items[0]["created_at"] if items else None,
                           "count": len(items), "items": items},
                          ensure_ascii=False, indent=1)
     if not out_json.is_file() or out_json.read_text() != payload:
