@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsip setup - Clea</title>
+<style>
+:root{--bg:#0b0e14;--card:#151a24;--line:#232a38;--tx:#e6ebf5;--dim:#8b97ab;--acc:#4da3ff;
+--up:#089981;--down:#f23645}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);
+font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(11,14,20,.94);
+backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{margin:0 0 2px;font-size:17px;font-weight:650;letter-spacing:.2px}
+.sub{color:var(--dim);font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+input[type=search]{flex:1 1 180px;min-width:140px;background:#10151e;color:var(--tx);
+border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+input[type=search]:focus{outline:none;border-color:var(--acc)}
+.chip{background:#10151e;border:1px solid var(--line);color:var(--dim);
+border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.chip.on{background:#1b2a45;border-color:var(--acc);color:#fff}
+main{padding:14px 16px 40px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(258px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+overflow:hidden;cursor:pointer}
+.card img{display:block;width:100%;height:auto;background:#000}
+.meta{padding:9px 11px 11px}
+.sym{font-weight:650;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.sym span{color:var(--dim);font-weight:400;font-size:11px}
+.lv{color:var(--dim);font-size:11.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:0 10px}
+.lv b{color:var(--tx);font-weight:550}
+.note{color:var(--dim);font-size:11px;margin-top:5px;font-style:italic}
+.empty{color:var(--dim);padding:40px 0;text-align:center}
+footer{color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);
+padding:14px 16px;margin-top:8px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;
+align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:16px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:84vh;border-radius:8px}
+#lb .cap{color:#cfd8e8;font-size:12.5px;text-align:center}
+#lb .nav{position:absolute;top:0;bottom:0;width:26%;cursor:pointer}
+#lb .nav.l{left:0}#lb .nav.r{right:0}
+</style></head><body>
+<header>
+<h1>Arsip setup</h1>
+<div class="sub">24 frame · satu hari · terbaru dulu</div>
+<div class="bar">
+<input id="q" type="search" placeholder="cari simbol atau catatan...">
+<div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+</div>
+</header>
+<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>
+Belum ada setup yang tersimpan.</div></main>
+<footer>Diambil otomatis dari halaman chart. Tiap frame disimpan ke database
+(setups.db) dan folder arsip; yang tampil di sini salinan terbit untuk web.
+Klik gambar untuk memperbesar, panah kiri/kanan untuk berpindah.</footer>
+<div id="lb"><div class="nav l" data-step="-1"></div><div class="nav r" data-step="1"></div>
+<img alt=""><div class="cap"></div></div>
+<script>
+const ITEMS = [{"symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-170855_79375679.png", "created_at": "2026-12-14T17:08:55+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": ""}, {"symbol": "GENIUS-USDT", "img": "setups/GENIUS-USDT_20261214-170842_8e3576b8.png", "created_at": "2026-12-14T17:08:42+07:00", "source": "v2", "entry": 0.2714907142857143, "sl": 0.2714907142857143, "tp1": 0.26125, "tp2": 0.2529, "tp3": 0.25095, "note": ""}, {"symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-170726_79a66381.png", "created_at": "2026-12-14T17:07:26+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "archive v2 crop-fixed"}, {"symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-170714_9139a96c.png", "created_at": "2026-12-14T17:07:14+07:00", "source": "v3", "entry": 57.43045, "sl": 58.127, "tp1": 56.755, "tp2": 56.572, "tp3": 56.069, "note": "archive v2 crop-fixed"}, {"symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-170648_90a14ad8.png", "created_at": "2026-12-14T17:06:48+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.44303, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "archive v2 crop-fixed"}, {"symbol": "NEAR-USDT", "img": "setups/NEAR-USDT_20261214-170634_1cb376bc.png", "created_at": "2026-12-14T17:06:34+07:00", "source": "v2", "entry": 2.4984100000000002, "sl": 2.5569, "tp1": 2.3832, "tp2": 2.3253, "tp3": 2.2674, "note": "archive v2 crop-fixed"}, {"symbol": "CRV-USDT", "img": "setups/CRV-USDT_20261214-170620_4add1330.png", "created_at": "2026-12-14T17:06:20+07:00", "source": "v2", "entry": 0.12605442857142857, "sl": 0.12824, "tp1": 0.12176, "tp2": 0.1196, "tp3": 0.11744, "note": "archive v2 crop-fixed"}, {"symbol": "BTC-USDT", "img": "setups/BTC-USDT_20261214-170606_38c1c59f.png", "created_at": "2026-12-14T17:06:06+07:00", "source": "v2", "entry": 47517.794285714284, "sl": 48096.95, "tp1": 46534.5, "tp2": 45542.7, "tp3": 45234.9, "note": "archive v2 crop-fixed"}, {"symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-170551_376ec92f.png", "created_at": "2026-12-14T17:05:51+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "archive v2 crop-fixed"}, {"symbol": "COMP-USDT", "img": "setups/COMP-USDT_20261214-170529_f92dd0bd.png", "created_at": "2026-12-14T17:05:29+07:00", "source": "v2", "entry": 11.264485714285714, "sl": 11.264485714285714, "tp1": 11.16, "tp2": 11.1, "tp3": 11.054, "note": "archive v2 crop-fixed"}, {"symbol": "DGAI-USDT", "img": "setups/DGAI-USDT_20261214-170510_a8d04f39.png", "created_at": "2026-12-14T17:05:10+07:00", "source": "v2", "entry": 0.856702, "sl": 0.85015, "tp1": 0.86926, "tp2": 0.87563, "tp3": 0.882, "note": "archive v2 crop-fixed"}, {"symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-170452_ad21da24.png", "created_at": "2026-12-14T17:04:52+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "archive v2 crop-fixed"}, {"symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-170439_01b20596.png", "created_at": "2026-12-14T17:04:39+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 84.438, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "archive v2 crop-fixed"}, {"symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-170428_7330953c.png", "created_at": "2026-12-14T17:04:28+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "archive v2 crop-fixed"}, {"symbol": "MNT-USDT", "img": "setups/MNT-USDT_20261214-170416_efb1b869.png", "created_at": "2026-12-14T17:04:16+07:00", "source": "v2", "entry": 0.23791728571428572, "sl": 0.23791728571428572, "tp1": 0.2269, "tp2": 0.22137, "tp3": 0.21581, "note": "archive v2 crop-fixed"}, {"symbol": "AKT-USDT", "img": "setups/AKT-USDT_20261214-170404_5ff7030e.png", "created_at": "2026-12-14T17:04:04+07:00", "source": "v3", "entry": 0.38144885714285715, "sl": 0.38144885714285715, "tp1": 0.37689, "tp2": 0.3715, "tp3": 0.363, "note": "archive v2 crop-fixed"}, {"symbol": "BNLIFE-USDT", "img": "setups/BNLIFE-USDT_20261214-170351_ba78a85e.png", "created_at": "2026-12-14T17:03:51+07:00", "source": "v3", "entry": 0.47260114285714283, "sl": 0.47781, "tp1": 0.46755, "tp2": 0.4658, "tp3": 0.4573, "note": "archive v2 crop-fixed"}, {"symbol": "PHAROS-USDT", "img": "setups/PHAROS-USDT_20261214-170340_dad0e85f.png", "created_at": "2026-12-14T17:03:40+07:00", "source": "v3", "entry": 0.7297138571428572, "sl": 0.66427, "tp1": 0.79259, "tp2": 0.85675, "tp3": 0.98507, "note": "archive v2 crop-fixed"}, {"symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-170318_3e1e1528.png", "created_at": "2026-12-14T17:03:18+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "archive v2 crop-fixed"}, {"symbol": "APT-USDT", "img": "setups/APT-USDT_20261214-170306_c447df35.png", "created_at": "2026-12-14T17:03:06+07:00", "source": "v3", "entry": 0.336124, "sl": 0.336124, "tp1": 0.33126, "tp2": 0.33, "tp3": 0.32632, "note": "archive v2 crop-fixed"}, {"symbol": "SPX-USDT", "img": "setups/SPX-USDT_20261214-170254_562789f4.png", "created_at": "2026-12-14T17:02:54+07:00", "source": "v2", "entry": 0.24751042857142858, "sl": 0.24751042857142858, "tp1": 0.23723, "tp2": 0.2292, "tp3": 0.22689, "note": "archive v2 crop-fixed"}, {"symbol": "LDO-USDT", "img": "setups/LDO-USDT_20261214-170242_f9304a1c.png", "created_at": "2026-12-14T17:02:42+07:00", "source": "v3", "entry": 0.192555, "sl": 0.192555, "tp1": 0.18842, "tp2": 0.1866, "tp3": 0.17588, "note": "archive v2 crop-fixed"}, {"symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-170230_e14660cc.png", "created_at": "2026-12-14T17:02:30+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "archive v2 crop-fixed"}, {"symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-170218_0fec61bb.png", "created_at": "2026-12-14T17:02:18+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "archive v2 crop-fixed"}];
+const grid = document.getElementById('grid'), lb = document.getElementById('lb');
+const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.cap');
+let view = [], cur = -1, sym = '', q = '';
+function fmtTime(s){ const d = new Date(s); return d.toLocaleString('id-ID',
+{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function lv(it){
+  const parts = [];
+  if (it.entry != null) parts.push('entry <b>' + it.entry + '</b>');
+  if (it.sl != null) parts.push('SL <b>' + it.sl + '</b>');
+  const tp = [it.tp1, it.tp2, it.tp3].filter(v => v != null);
+  if (tp.length) parts.push('TP <b>' + tp.join(' / ') + '</b>');
+  return parts.length ? '<div class="lv">' + parts.join('') + '</div>' : '';
+}
+function render(){
+  const list = ITEMS.filter(it =>
+    (!sym || it.symbol === sym) &&
+    (!q || (it.symbol + ' ' + (it.note||'')).toLowerCase().includes(q)));
+  view = list; grid.innerHTML = '';
+  document.getElementById('empty').hidden = list.length > 0;
+  for (const it of list){
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.innerHTML = '<img loading="lazy" src="' + it.img + '" alt="' + it.symbol + '">' +
+      '<div class="meta"><div class="sym">' + it.symbol +
+      '<span>' + fmtTime(it.created_at) + '</span></div>' + lv(it) +
+      (it.note ? '<div class="note">' + it.note + '</div>' : '') + '</div>';
+    c.onclick = () => open_(list.indexOf(it));
+    grid.appendChild(c);
+  }
+}
+function open_(i){
+  if (i < 0 || i >= view.length) return;
+  cur = i; const it = view[i];
+  lbImg.src = it.img; lbCap.textContent = it.symbol + ' · ' + fmtTime(it.created_at) +
+    (it.note ? ' · ' + it.note : '');
+  lb.classList.add('on');
+}
+lb.onclick = e => {
+  const step = e.target.dataset.step;
+  if (step) { open_(cur + (+step)); e.stopPropagation(); return; }
+  if (e.target === lb || e.target === lbImg) lb.classList.remove('on');
+};
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') lb.classList.remove('on');
+  if (e.key === 'ArrowRight') open_(cur + 1);
+  if (e.key === 'ArrowLeft') open_(cur - 1);
+});
+const syms = [...new Set(ITEMS.map(i => i.symbol))].sort();
+const chips = document.getElementById('chips');
+for (const s of syms){
+  const b = document.createElement('button');
+  b.className = 'chip'; b.textContent = s; b.dataset.sym = s;
+  b.onclick = () => {
+    sym = (sym === s) ? '' : s;
+    [...chips.children].forEach(c => c.classList.toggle('on', c.dataset.sym === sym));
+    render();
+  };
+  chips.appendChild(b);
+}
+document.getElementById('q').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+render();
+</script></body></html>

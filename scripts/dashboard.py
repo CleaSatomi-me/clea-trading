@@ -1152,6 +1152,7 @@ tr:last-child td{border-bottom:0}
       </div>
     </div>
     <a class="btn" href="./chart.html">Chart realtime →</a>
+    <a class="btn" href="./setups.html">Arsip setup →</a>
   </div>
 
   <div class="eqlabel">Equity</div>

@@ -23,6 +23,8 @@ FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export
   econ_results.py
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py
   diary_bg.sh chart.py trim_journal.py 9router_watchdog.sh paper_flex.py
+  setup_shot.py
+  setups_gallery.py setup_archive_daily.sh
   hourly_level_eval.py hourly_signal_scan.py hourly_signal_scan_bingx.py)
 changed=0
 for f in "${FILES[@]}"; do
@@ -31,6 +33,11 @@ for f in "${FILES[@]}"; do
         changed=1
     fi
 done
+
+# The setup-screenshot gallery writes docs/setups.html + docs/setups/*.png
+# straight into the repo (dedup by sha256, older than 14 days dropped). It only
+# reads setups.db, so a failure here must not block the ledger push.
+/usr/bin/python3 "$SRC/setups_gallery.py" 2>&1 | sed 's/^/  /' || true
 
 # The dashboard is the published artifact (GitHub Pages serves docs/). Copy it
 # only after checking it carries no per-account detail beyond what is already
