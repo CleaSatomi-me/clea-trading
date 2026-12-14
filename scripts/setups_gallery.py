@@ -59,7 +59,10 @@ def load_rows(days: int):
             ts = ts.replace(tzinfo=WIB)
         if ts < cutoff:
             continue
-        if not r["path"] or not Path(r["path"]).is_file():
+        # A manual, text-only entry has no file: it is still a real archive row
+        # and the gallery renders it as a placeholder card. Only rows whose file
+        # vanished are skipped below.
+        if r["path"] and not Path(r["path"]).is_file():
             continue
         d = dict(r)
         d["ts"] = ts
@@ -91,6 +94,8 @@ def publish_images(rows, dry_run=False):
     out = {}
     made = 0
     for r in rows:
+        if not r["path"]:
+            continue          # text-only row: nothing to publish, still listed
         sha = (r["sha256"] or "")[:8]
         if not sha:
             continue
@@ -155,6 +160,11 @@ main{{padding:14px 16px 40px}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:12px;
 overflow:hidden;cursor:pointer}}
 .card img{{display:block;width:100%;height:auto;background:#000}}
+.card .ph{{width:100%;aspect-ratio:900/520;background:
+repeating-linear-gradient(135deg,#141a25 0 12px,#111722 12px 24px);
+display:flex;align-items:center;justify-content:center;
+color:#4b5769;font-size:11px;letter-spacing:.4px}}
+.card .ph::after{{content:"tanpa gambar"}}
 .meta{{padding:9px 11px 11px}}
 .sym{{font-weight:650;font-size:13px;display:flex;justify-content:space-between;gap:8px}}
 .sym span{{color:var(--dim);font-weight:400;font-size:11px}}
@@ -162,6 +172,45 @@ overflow:hidden;cursor:pointer}}
 .lv b{{color:var(--tx);font-weight:550}}
 .note{{color:var(--dim);font-size:11px;margin-top:5px;font-style:italic}}
 .empty{{color:var(--dim);padding:40px 0;text-align:center}}
+/* View options. A phone wants small cards and one column; a wide screen wants
+   the opposite. These are pure CSS width switches so switching never re-renders
+   the images (no flicker, no extra bandwidth). */
+.grid.s{{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}}
+.grid.l{{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}}
+.grid.list{{grid-template-columns:1fr}}
+.grid.list .card{{display:flex;gap:12px;align-items:flex-start}}
+.grid.list .card img{{width:210px;flex:0 0 210px}}
+@media(max-width:600px){{.grid.list .card img{{width:118px;flex-basis:118px}}}}
+.badge{{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;
+border:1px solid var(--line);color:var(--dim)}}
+.badge.local{{border-color:#7a5c00;color:#ffc043}}
+button.ctl,select.ctl{{background:#10151e;color:var(--dim);border:1px solid var(--line);
+border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}}
+select.ctl{{cursor:pointer}}
+button.ctl.on{{background:#1b2a45;border-color:var(--acc);color:#fff}}
+button.ctl:hover,select.ctl:hover{{border-color:#3a4a66}}
+#add{{background:#1b2a45;border-color:var(--acc);color:#fff;font-weight:600}}
+button.ctl.del{{padding:1px 7px;font-size:11px}}
+#form{{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;z-index:60;
+overflow:auto;padding:18px 12px}}
+#form.on{{display:block}}
+#form .box{{max-width:540px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:14px;padding:16px}}
+#form h2{{margin:0 0 10px;font-size:15px}}
+#form label{{display:block;font-size:11.5px;color:var(--dim);margin:10px 0 3px}}
+#form input,#form select,#form textarea{{width:100%;box-sizing:border-box;background:#10151e;
+color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+font-size:13px;font-family:inherit}}
+#form .row2{{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+#form .acts{{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}}
+#form .acts button{{flex:1 1 auto;padding:9px 12px;border-radius:9px;font-size:13px;
+background:#10151e;color:var(--tx);border:1px solid var(--line);cursor:pointer;font-family:inherit}}
+#form .acts .prim{{background:#1b2a45;border-color:var(--acc);color:#fff;font-weight:600}}
+#form .hint{{color:var(--dim);font-size:11.5px;margin:0 0 4px;line-height:1.5}}
+#form .drop{{border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center;
+color:var(--dim);font-size:12px;cursor:pointer}}
+#form .drop:hover{{border-color:var(--acc);color:var(--tx)}}
+#form img.prev{{max-width:100%;border-radius:8px;margin-top:8px;display:none}}
 footer{{color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);
 padding:14px 16px;margin-top:8px}}
 #lb{{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;
@@ -177,14 +226,72 @@ align-items:center;justify-content:center;flex-direction:column;gap:10px;padding
 <div class="sub">__COUNT__ frame · __SPAN__ · terbaru dulu</div>
 <div class="bar">
 <input id="q" type="search" placeholder="cari simbol atau catatan...">
+<button id="add" class="ctl" type="button">+ Tambah</button>
+</div>
+<div class="bar">
 <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
 </div>
+<div class="bar">
+<select id="sort" class="ctl" aria-label="Urutan">
+<option value="new">Terbaru</option><option value="old">Terlama</option>
+<option value="sym">Simbol A-Z</option></select>
+<select id="src" class="ctl" aria-label="Sumber">
+<option value="">Semua sumber</option><option value="v2">v2</option>
+<option value="v3">v3 shadow</option><option value="manual">manual</option>
+<option value="local">lokal (belum terbit)</option></select>
+<select id="day" class="ctl" aria-label="Rentang">
+<option value="0">Semua hari</option><option value="1">Hari ini</option>
+<option value="3">3 hari</option><option value="7">7 hari</option></select>
+<button id="be" class="ctl" type="button">Hanya BE</button>
+<button id="view" class="ctl" type="button">Daftar</button>
+<span style="display:flex;gap:4px">
+<button class="ctl sz" type="button" data-sz="s">S</button>
+<button class="ctl sz" type="button" data-sz="m">M</button>
+<button class="ctl sz" type="button" data-sz="l">L</button></span>
+</div>
 </header>
-<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>
+<main><div class="grid m" id="grid"></div><div class="empty" id="empty" hidden>
 Belum ada setup yang tersimpan.</div></main>
 <footer>Diambil otomatis dari halaman chart. Tiap frame disimpan ke database
 (setups.db) dan folder arsip; yang tampil di sini salinan terbit untuk web.
 Klik gambar untuk memperbesar, panah kiri/kanan untuk berpindah.</footer>
+<div id="form"><div class="box">
+<h2>Tambah arsip setup</h2>
+<p class="hint">Halaman ini statis, jadi arsip baru ditulis lewat skrip di mesin
+(<code>setup_add.py</code>). Isi form, tekan <b>Buat perintah</b>, lalu kirim
+barisnya ke Clea di chat — hasilnya muncul di sini setelah sync berikutnya.</p>
+<div class="row2">
+<div><label>Simbol</label><input id="f-sym" placeholder="BTC-USDT"></div>
+<div><label>Arah</label><select id="f-side"><option value="short">short</option>
+<option value="long">long</option></select></div>
+</div>
+<div class="row2">
+<div><label>Entry</label><input id="f-entry" placeholder="0"></div>
+<div><label>SL (awal)</label><input id="f-sl" placeholder="0"></div>
+</div>
+<div class="row2">
+<div><label>TP1</label><input id="f-tp1" placeholder="0"></div>
+<div><label>TP2</label><input id="f-tp2" placeholder="0"></div>
+</div>
+<div class="row2">
+<div><label>TP3</label><input id="f-tp3" placeholder="0"></div>
+<div><label>Sumber</label><select id="f-src"><option value="manual">manual</option>
+<option value="discretionary">discretionary</option></select></div>
+</div>
+<label>Catatan</label><input id="f-note" placeholder="alasan masuk, konteks...">
+<label>Gambar (opsional)</label>
+<div class="drop" id="f-drop">Klik untuk pilih PNG/JPG — atau tanpa gambar,
+arsip dicatat sebagai setup teks.</div>
+<input id="f-file" type="file" accept="image/png,image/jpeg" hidden>
+<img class="prev" id="f-prev" alt="pratinjau">
+<div class="acts">
+<button type="button" class="prim" id="f-make">Buat perintah</button>
+<button type="button" id="f-copy" style="display:none">Salin</button>
+<button type="button" id="f-close">Tutup</button>
+</div>
+<label id="f-out-l" style="display:none">Perintah untuk Clea</label>
+<textarea id="f-out" rows="4" style="display:none" readonly></textarea>
+</div></div>
 <div id="lb"><div class="nav l" data-step="-1"></div><div class="nav r" data-step="1"></div>
 <img alt=""><div class="cap"></div></div>
 <script>
@@ -192,6 +299,24 @@ const ITEMS = __DATA__;
 const grid = document.getElementById('grid'), lb = document.getElementById('lb');
 const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.cap');
 let view = [], cur = -1, sym = '', q = '';
+let sortSel = 'new', srcSel = '', daySel = 0, beOnly = false;
+// Sort order survives a reload; view size/mode too. All local, no server.
+try {{
+  const st = JSON.parse(localStorage.getItem('clea_arsip') || '{{}}');
+  if (st.sort) sortSel = st.sort;
+  if (st.sz) document.getElementById('grid').className = 'grid ' + st.sz;
+  if (st.list) document.getElementById('grid').classList.add('list');
+}} catch (e) {{}}
+function savePrefs(){{
+  try {{
+    const g = document.getElementById('grid');
+    localStorage.setItem('clea_arsip', JSON.stringify({{
+      sort: sortSel,
+      sz: g.classList.contains('s') ? 's' : (g.classList.contains('l') ? 'l' : 'm'),
+      list: g.classList.contains('list'),
+    }}));
+  }} catch (e) {{}}
+}}
 function fmtTime(s){{ const d = new Date(s); return d.toLocaleString('id-ID',
 {{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}}) + ' WIB'; }}
 // Prices must read like prices. The ledger stores full float precision, and a
@@ -211,19 +336,47 @@ function lv(it){{
   if (tp.length) parts.push('TP <b>' + tp.map(fmt).join(' / ') + '</b>');
   return parts.length ? '<div class="lv">' + parts.join('') + '</div>' : '';
 }}
-function render(){{
-  const list = ITEMS.filter(it =>
+// One place decides what the grid shows: symbol chip, text query, source,
+// date range, "only BE" and sort order all combine here. Keeping it in a single
+// filter means the lightbox `view` list always matches the visible cards.
+function visible(){{
+  const now = Date.now(), dayMs = 86400000;
+  let list = ITEMS.filter(it =>
     (!sym || it.symbol === sym) &&
+    (!srcSel || (srcSel === 'local' ? it.local : it.source === srcSel)) &&
+    (!beOnly || it.be) &&
+    (!daySel || (now - new Date(it.created_at).getTime()) <= daySel * dayMs) &&
     (!q || (it.symbol + ' ' + (it.note||'')).toLowerCase().includes(q)));
+  if (sortSel === 'old') list = list.slice().reverse();
+  else if (sortSel === 'sym') list = list.slice().sort((a,b) =>
+    a.symbol.localeCompare(b.symbol) || (a.created_at < b.created_at ? 1 : -1));
+  return list;
+}}
+function render(){{
+  const list = visible();
   view = list; grid.innerHTML = '';
   document.getElementById('empty').hidden = list.length > 0;
   for (const it of list){{
     const c = document.createElement('div');
     c.className = 'card';
-    c.innerHTML = '<img loading="lazy" src="' + it.img + '" alt="' + it.symbol + '">' +
+    c.innerHTML = (it.img
+        ? '<img loading="lazy" src="' + it.img + '" alt="' + it.symbol + '">'
+        : '<div class="ph" aria-hidden="true"></div>') +
       '<div class="meta"><div class="sym">' + it.symbol +
-      '<span>' + fmtTime(it.created_at) + '</span></div>' + lv(it) +
-      (it.note ? '<div class="note">' + it.note + '</div>' : '') + '</div>';
+      '<span>' + fmtTime(it.created_at) + '</span></div>' +
+      '<div class="lv" style="gap:4px">' +
+      '<span class="badge">' + (it.source || 'manual') + '</span>' +
+      (it.be ? '<span class="badge">BE</span>' : '') +
+      (it.local ? '<span class="badge local">lokal</span>' : '') +
+      '</div>' + lv(it) +
+      (it.note ? '<div class="note">' + it.note + '</div>' : '') +
+      (it.local ? '<button class="ctl del" type="button">hapus</button>' : '') +
+      '</div>';
+    const del = c.querySelector('.del');
+    if (del) del.onclick = ev => {
+      ev.stopPropagation();
+      alert('Hapus arsip id ' + it.id + ': jalankan di chat\\nsetup_del.py --id ' + it.id);
+    };
     c.onclick = () => open_(list.indexOf(it));
     grid.appendChild(c);
   }}
@@ -231,8 +384,13 @@ function render(){{
 function open_(i){{
   if (i < 0 || i >= view.length) return;
   cur = i; const it = view[i];
-  lbImg.src = it.img; lbCap.textContent = it.symbol + ' · ' + fmtTime(it.created_at) +
-    (it.note ? ' · ' + it.note : '');
+  // A text-only setup has no picture: hide the img so the caption (which carries
+  // the levels) is what the lightbox shows, instead of a broken image icon.
+  lbImg.style.display = it.img ? '' : 'none';
+  if (it.img) lbImg.src = it.img; else lbImg.removeAttribute('src');
+  lbCap.innerHTML = '<b>' + it.symbol + '</b> · ' + fmtTime(it.created_at) +
+    (it.note ? ' · ' + it.note : '') +
+    (it.img ? '' : lv(it));
   lb.classList.add('on');
 }}
 lb.onclick = e => {{
@@ -259,6 +417,86 @@ for (const s of syms){{
   chips.appendChild(b);
 }}
 document.getElementById('q').oninput = e => {{ q = e.target.value.toLowerCase(); render(); }};
+
+// ---- view options -------------------------------------------------------
+const sortEl = document.getElementById('sort'), srcEl = document.getElementById('src');
+const dayEl = document.getElementById('day'), beBtn = document.getElementById('be');
+const viewBtn = document.getElementById('view'), gridEl = document.getElementById('grid');
+sortEl.value = sortSel;
+sortEl.onchange = () => {{ sortSel = sortEl.value; render(); }};
+srcEl.onchange = () => {{ srcSel = srcEl.value; render(); }};
+dayEl.onchange = () => {{ daySel = +dayEl.value; render(); }};
+beBtn.onclick = () => {{
+  beOnly = !beOnly;
+  beBtn.classList.toggle('on', beOnly);
+  render();
+}};
+viewBtn.onclick = () => {{
+  const list = gridEl.classList.toggle('list');
+  viewBtn.classList.toggle('on', list);
+  viewBtn.textContent = list ? 'Grid' : 'Daftar';
+  savePrefs();
+}};
+for (const b of document.querySelectorAll('.sz')) {{
+  b.classList.toggle('on', gridEl.classList.contains(b.dataset.sz));
+  b.onclick = () => {{
+    gridEl.classList.remove('s', 'm', 'l');
+    gridEl.classList.add(b.dataset.sz);
+    for (const x of document.querySelectorAll('.sz')) x.classList.toggle('on', x === b);
+    savePrefs();
+  }};
+}}
+if (gridEl.classList.contains('list')) {{ viewBtn.classList.add('on'); viewBtn.textContent = 'Grid'; }}
+
+// ---- add a manual archive entry ----------------------------------------
+// The page is static (GitHub Pages, no backend), so "add" cannot POST anywhere.
+// It composes the exact command instead: one line the user can paste into chat,
+// which Clea runs as `setup_add.py`. That keeps a single writer for the archive
+// (the script, with its validation) instead of inventing a second data path.
+const form = document.getElementById('form'), fFile = document.getElementById('f-file');
+const fPrev = document.getElementById('f-prev'), fDrop = document.getElementById('f-drop');
+const fOut = document.getElementById('f-out'), fOutL = document.getElementById('f-out-l');
+const fCopy = document.getElementById('f-copy');
+let fData = '';   // data URL of the attached image, if any
+document.getElementById('add').onclick = () => {{ form.classList.add('on');
+  document.getElementById('f-sym').focus(); }};
+document.getElementById('f-close').onclick = () => {{ form.classList.remove('on'); fOutL.style.display = 'none'; fOut.style.display = 'none'; fCopy.style.display = 'none'; }};
+fDrop.onclick = () => fFile.click();
+fFile.onchange = () => {{
+  const f = fFile.files && fFile.files[0];
+  if (!f) return;
+  if (f.size > 4 * 1024 * 1024) {{ alert('Gambar terlalu besar (maks 4 MB).'); return; }}
+  const r = new FileReader();
+  r.onload = () => {{
+    fData = String(r.result);
+    fPrev.src = fData; fPrev.style.display = 'block';
+    fDrop.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB) — klik untuk ganti';
+  }};
+  r.readAsDataURL(f);
+}};
+document.getElementById('f-make').onclick = () => {{
+  const g = id => (document.getElementById(id).value || '').trim();
+  const sym = g('f-sym').toUpperCase();
+  if (!/^[A-Z0-9]+-USDT$/.test(sym)) {{ alert('Simbol harus format BTC-USDT.'); return; }}
+  const num = id => {{ const v = parseFloat(g(id)); return isFinite(v) ? v : null; }};
+  const entry = num('f-entry'), sl = num('f-sl');
+  const tp = ['f-tp1', 'f-tp2', 'f-tp3'].map(num);
+  if (entry == null || sl == null) {{ alert('Entry dan SL wajib diisi.'); return; }}
+  if (entry === sl) {{ alert('Entry dan SL tidak boleh sama.'); return; }}
+  if (!tp.some(v => v != null)) {{ alert('Isi minimal TP1.'); return; }}
+  const cmd = ['setup_add.py', '--symbol ' + sym, '--side ' + g('f-side'),
+    '--entry ' + entry, '--sl ' + sl,
+    ...[0, 1, 2].map(k => tp[k] == null ? '' : '--tp' + (k + 1) + ' ' + tp[k]),
+    '--source ' + g('f-src'),
+    g('f-note') ? '--note ' + JSON.stringify(g('f-note')) : '',
+    fData ? '--image "TEMPANG" ' : ''].filter(Boolean).join(' ');
+  const NL = String.fromCharCode(10);
+  const payload = 'Tambah arsip setup:' + NL + '```' + NL + cmd + NL + '```' +
+    (fData ? NL + '(lampiran gambar menyusul di chat)' : '');
+  fOut.value = payload; fOutL.style.display = 'block'; fOut.style.display = 'block';
+  fCopy.style.display = 'inline-block';
+  fCopy.onclick = () => {{ fOut.select(); document.execCommand('copy'); fCopy.textContent = 'Tersalin'; }};
+}};
 render();
 </script></body></html>
 """
@@ -268,11 +506,15 @@ def build(rows, img_for, days):
     items = []
     for r in rows:
         rel = img_for.get(r["id"])
-        if not rel:
-            continue
+        # rel is empty for a text-only manual setup: keep it with img=None so the
+        # page can render a placeholder instead of losing the entry entirely.
         items.append({
+            "id": r["id"],
             "symbol": r["symbol"],
             "img": rel,
+            # Text-only manual setups have no published picture; the page draws a
+            # placeholder card from the levels instead of hiding the entry.
+            "local": 1 if (not r["path"]) else 0,
             "created_at": r["ts"].isoformat(),
             "source": r["source"],
             "entry": r["entry"], "sl": r["sl"],

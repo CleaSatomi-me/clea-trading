@@ -1,41 +1,7 @@
 {
- "newest_at": "2026-12-14T20:05:46+07:00",
- "count": 66,
+ "newest_at": "2026-12-14T19:35:28+07:00",
+ "count": 64,
  "items": [
-  {
-   "id": 69,
-   "symbol": "TEST2-USDT",
-   "img": "setups/OKB-USDT_20261214-192635_1f6d04f9.png",
-   "local": 0,
-   "created_at": "2026-12-14T20:05:46+07:00",
-   "source": "manual",
-   "entry": 200.0,
-   "sl": 190.0,
-   "tp1": 215.0,
-   "tp2": null,
-   "tp3": null,
-   "note": "uji entri manual bergambar",
-   "sl_now": 190.0,
-   "be": 0,
-   "sl_initial": 190.0
-  },
-  {
-   "id": 68,
-   "symbol": "TEST-USDT",
-   "img": null,
-   "local": 1,
-   "created_at": "2026-12-14T20:05:24+07:00",
-   "source": "discretionary",
-   "entry": 100.0,
-   "sl": 105.0,
-   "tp1": 95.0,
-   "tp2": 90.0,
-   "tp3": 85.0,
-   "note": "uji entri manual teks",
-   "sl_now": 105.0,
-   "be": 0,
-   "sl_initial": 105.0
-  },
   {
    "id": 67,
    "symbol": "RUNE-USDT",
