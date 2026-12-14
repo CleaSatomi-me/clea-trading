@@ -23,7 +23,7 @@ FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export
   econ_results.py
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py
   diary_bg.sh chart.py trim_journal.py 9router_watchdog.sh paper_flex.py
-  setup_shot.py setup_page.py archive_new.py setup_backfill.py
+  setup_shot.py setup_page.py archive_new.py setup_backfill.py chop_guard.py dry_scan.py
   setups_gallery.py setup_archive_daily.sh
   hourly_level_eval.py hourly_signal_scan.py hourly_signal_scan_bingx.py)
 changed=0
@@ -64,7 +64,7 @@ if [ -f "$DATA/hourly.json" ] && ! cmp -s "$DATA/hourly.json" "docs/hourly.json"
     cp "$DATA/hourly.json" "docs/hourly.json"
     changed=1
 fi
-for m in ANALISIS_zona_volume.md EVAL_v2_temuan_terbuka.md; do
+for m in ANALISIS_zona_volume.md EVAL_v2_temuan_terbuka.md chop_guard_hasil.md; do
     [ -f "$DATA/$m" ] || continue
     if ! cmp -s "$DATA/$m" "data/$m"; then
         cp "$DATA/$m" "data/$m"

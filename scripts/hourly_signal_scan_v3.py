@@ -9,6 +9,7 @@ BAD = ('usd','stable','tokeniz','fund','swap','financ','warrant','clo','rent',
 sys.path.insert(0, '/home/hermes/.hermes/scripts')
 import fib
 import quiet_hours
+import chop_guard
 
 PUB_DIR  = '/home/hermes/.hermes/cache/charts'
 PUB_PATH = PUB_DIR + '/signals_v3.json'   # v3 shadow feed; v2 keeps signals_latest.json
@@ -544,6 +545,22 @@ def main():
     for a in results[:30]:
         b=build_signal(a, [r for r in raw if r['sym']==a['sym']][0]['d1'])
         if b: candidates.append(b)
+    # Chop guard: the short book loses in the aggregate when BTC oscillates
+    # instead of trending (measured, see chop_guard.py). Gating happens here,
+    # before ranking, so a blocked short cannot occupy one of the 3 chat slots
+    # and the rejection counts stay honest in the published census.
+    _st = chop_guard.market_state()
+    _kept = []
+    for _b in candidates:
+        _ok, _why = chop_guard.allow_short(_st, _b['side'])
+        if _ok:
+            _kept.append(_b)
+        else:
+            _rej('chop_guard')
+    if _st:
+        REJ['chop_probe_rng'] = round(_st['rng_atr'], 2)
+        REJ['chop_probe_eff6'] = round(_st['eff6'], 2)
+    candidates = _kept
     candidates.sort(key=lambda x:-x['rr'])
     picks=candidates[:3]
 
