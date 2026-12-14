@@ -81,6 +81,8 @@ MIN_UNIQUE_COLORS = 200            # guards against a blank / single-colour page
 MIN_AIR_BELOW_PX = 12              # room under the lowest candle (axis present)
 MIN_AXIS_TEXT_PX = 40              # light label pixels in the bottom strip
 DUPLICATE_WINDOW_S = 10 * 60       # identical frame within 10 min = skip
+MAX_ATTEMPTS = 2                   # one retry when the widget has not painted
+RETRY_DELAY_S = 3
 NEAR_DUPLICATE_CHANGED = 0.025     # <= 2.5% of pixels differ = same picture
 NEAR_DUPLICATE_MEAN_ABS = 2.0      # .. and the average channel delta is tiny
 RETENTION_DAYS = 30                # PNG files older than this are deleted
@@ -737,19 +739,30 @@ def main(argv=None) -> int:
     else:
         symbols = [args.symbol.strip().upper()]
 
-    stored, skipped, failed = 0, 0, 0
+    stored, skipped, failed, retried = 0, 0, 0, 0
     try:
         for i, symbol in enumerate(symbols, 1):
             prefix = f"[{i}/{len(symbols)}] " if len(symbols) > 1 else ""
-            try:
-                result = shoot(symbol, positions, args.note, conn, prefix)
-            except CaptureError as exc:
+            # One retry per symbol. In a 24-symbol batch roughly one in five
+            # frames came back with zero candles because TradingView's widget
+            # had not painted yet -- the same symbol succeeds on a second try,
+            # so a failure here says more about network luck than about the
+            # symbol. Retries are counted so the summary stays honest.
+            result = None
+            for attempt in range(1, MAX_ATTEMPTS + 1):
+                try:
+                    result = shoot(symbol, positions, args.note, conn, prefix)
+                    break
+                except CaptureError as exc:
+                    last = f"{type(exc).__name__}: {exc}"
+                except Exception as exc:  # never surface a raw traceback to cron
+                    last = f"unexpected {type(exc).__name__}: {exc}"
+                if attempt < MAX_ATTEMPTS:
+                    retried += 1
+                    time.sleep(RETRY_DELAY_S)
+            if result is None:
                 failed += 1
-                print(f"{prefix}{symbol}: FAILED: {exc}", file=sys.stderr)
-                continue
-            except Exception as exc:  # never surface a raw traceback to cron
-                failed += 1
-                print(f"{prefix}{symbol}: FAILED: unexpected {type(exc).__name__}: {exc}",
+                print(f"{prefix}{symbol}: FAILED after {MAX_ATTEMPTS} tries: {last}",
                       file=sys.stderr)
                 continue
             if result["status"] == "stored":
@@ -765,7 +778,8 @@ def main(argv=None) -> int:
     if len(symbols) > 1:
         print(
             f"summary: {len(symbols)} symbol(s) processed, {stored} stored, "
-            f"{skipped} skipped, {failed} failed, {time.time() - started:.1f}s total"
+            f"{skipped} skipped, {failed} failed, {retried} retried, "
+            f"{time.time() - started:.1f}s total"
         )
 
     if failed and not stored and not skipped:
