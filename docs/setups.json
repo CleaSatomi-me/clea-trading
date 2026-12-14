@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-14T19:35:28+07:00",
- "count": 64,
+ "newest_at": "2026-12-14T20:20:13+07:00",
+ "count": 65,
  "items": [
+  {
+   "id": 72,
+   "symbol": "SPX-USDT",
+   "img": "setups/SPX-USDT_20261214-202013_5e035072.png",
+   "local": 0,
+   "created_at": "2026-12-14T20:20:13+07:00",
+   "source": "v3",
+   "entry": 0.23768257142857144,
+   "sl": 0.24081,
+   "tp1": 0.23465,
+   "tp2": 0.2324,
+   "tp3": 0.2293,
+   "note": "auto: trade opened",
+   "sl_now": 0.24081,
+   "be": 0,
+   "sl_initial": 0.24081
+  },
+  {
+   "id": 71,
+   "symbol": "PEARL-USDT",
+   "img": "setups/PEARL-USDT_20261214-202000_1640a24e.png",
+   "local": 0,
+   "created_at": "2026-12-14T20:20:00+07:00",
+   "source": "v2",
+   "entry": 1.5635832857142857,
+   "sl": 1.5787,
+   "tp1": 1.5346,
+   "tp2": 1.5199,
+   "tp3": 1.5052,
+   "note": "auto: trade opened",
+   "sl_now": 1.5787,
+   "be": 0,
+   "sl_initial": 1.5787
+  },
   {
    "id": 67,
    "symbol": "RUNE-USDT",
@@ -834,23 +868,6 @@
    "sl_now": null,
    "be": 0,
    "sl_initial": 48096.95
-  },
-  {
-   "id": 16,
-   "symbol": "PEARL-USDT",
-   "img": "setups/PEARL-USDT_20261214-170551_376ec92f.png",
-   "local": 0,
-   "created_at": "2026-12-14T17:05:51+07:00",
-   "source": "v2",
-   "entry": 1.5779672857142857,
-   "sl": 1.5936,
-   "tp1": 1.548,
-   "tp2": 1.5328,
-   "tp3": 1.5176,
-   "note": "",
-   "sl_now": null,
-   "be": 0,
-   "sl_initial": 1.5936
   },
   {
    "id": 15,
