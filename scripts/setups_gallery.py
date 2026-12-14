@@ -165,7 +165,7 @@ const grid = document.getElementById('grid'), lb = document.getElementById('lb')
 const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.cap');
 let view = [], cur = -1, sym = '', q = '';
 function fmtTime(s){{ const d = new Date(s); return d.toLocaleString('id-ID',
-{{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}}); }}
+{{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}}) + ' WIB'; }}
 function lv(it){{
   const parts = [];
   if (it.entry != null) parts.push('entry <b>' + it.entry + '</b>');
