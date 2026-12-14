@@ -132,10 +132,23 @@ const PICK = P.get('sym');
 if (EMBED) {
   document.documentElement.classList.add('embed');
   document.body.classList.add('embed');
+  // Only the page header goes away in embed mode. The tab strip MUST stay:
+  // hiding it too left the dashboard showing a single BTC chart with no way to
+  // pick another pair, which is exactly what "where are the new tabs?" meant.
   const st = document.createElement('style');
-  st.textContent = 'header{display:none!important}#tabbar{display:none!important}'
-    + 'body{padding:0!important}';
+  st.textContent = 'header{display:none!important}'
+    + '#tabbar{padding:3px 4px!important;border-bottom:1px solid var(--line)}'
+    + 'body{padding:0!important}'
+    // The pair picker lived in the header, so move it into the strip: without
+    // it the dashboard could show tabs but never create a new one.
+    + '#pairs.mini{flex:0 0 auto;max-width:118px;font-size:12px;padding:3px 5px}';
   document.head.appendChild(st);
+  const bar = document.getElementById('tabbar');
+  const selEl = document.getElementById('pairs');
+  if (bar && selEl) {
+    selEl.classList.add('mini');
+    bar.insertBefore(selEl, document.getElementById('arsip'));
+  }
 }
 
 let cur = null;        // symbol of the visible tab
@@ -154,14 +167,14 @@ function tabFor(sym) {
 // Tab state lives in sessionStorage (not localStorage): a reload keeps the tabs,
 // a new browser session starts clean. Same pattern as clea_draw.
 function persist() {
-  if (EMBED) return;
+  // In the dashboard (embed) the tab strip is visible, so tabs must survive a
+  // dashboard reload too -- only the active symbol is remembered.
   try {
     sessionStorage.setItem('clea_tabs',
       JSON.stringify({tabs: TABS.map(t => t.sym), active: cur}));
   } catch (e) { /* private mode / quota: tabs still work this page-load */ }
 }
 function restore() {
-  if (EMBED) return null;
   try {
     const s = JSON.parse(sessionStorage.getItem('clea_tabs') || 'null');
     return (s && Array.isArray(s.tabs)) ? s : null;
@@ -385,7 +398,16 @@ window.addEventListener('resize', () => {
 const DEEP = PICK ? String(PICK).toUpperCase() : null;
 (function init() {
   if (EMBED) {
-    openTab(DEEP || all[0], true);
+    // Embed shows the tab strip, so restore what this browser session had and
+    // prefix the deep-linked symbol instead of resetting to one tab every
+    // dashboard reload.
+    const saved = restore();
+    let syms = saved ? [...new Set(saved.tabs.filter(s => all.includes(s)))] : [];
+    if (DEEP) syms = [DEEP].concat(syms.filter(s => s !== DEEP));
+    if (!syms.length) syms = [all[0]];
+    syms.forEach(s => openTab(s, false));
+    const want = DEEP || (saved && saved.active) || syms[0];
+    showTab(syms.includes(want) ? want : syms[0]);
     return;
   }
   const saved = restore();

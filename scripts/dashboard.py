@@ -1027,7 +1027,7 @@ tr:last-child td{border-bottom:0}
 /* ── chart frame ── */
 .chartwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;
   background:#131722;line-height:0}
-.chartwrap iframe{display:block;width:100%;height:clamp(300px,50vh,600px);border:0}
+.chartwrap iframe{display:block;width:100%;height:clamp(340px,54vh,620px);border:0}
 .chartfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;
   margin-top:9px;flex-wrap:wrap}
 .chartfoot .dim2{font-size:10.5px}
