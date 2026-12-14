@@ -63,12 +63,21 @@ const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.cap');
 let view = [], cur = -1, sym = '', q = '';
 function fmtTime(s){ const d = new Date(s); return d.toLocaleString('id-ID',
 {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}) + ' WIB'; }
+// Prices must read like prices. The ledger stores full float precision, and a
+// card that says "1.4966557142857142" is unusable at a glance -- the same
+// formatter the setup chart uses keeps the archive consistent with the picture.
+function fmt(v){
+  if (v == null || !isFinite(v)) return '-';
+  return Math.abs(v) >= 1000
+    ? v.toLocaleString('en-US', {maximumFractionDigits: 2})
+    : String(+v.toFixed(v < 1 ? 5 : 4));
+}
 function lv(it){
   const parts = [];
-  if (it.entry != null) parts.push('entry <b>' + it.entry + '</b>');
-  if (it.sl != null) parts.push('SL <b>' + (it.sl_initial != null ? it.sl_initial : it.sl) + '</b>' + (it.be ? ' <span style="color:#9fb0cc">(BE &#8594; ' + it.sl_now + ')</span>' : ''));
+  if (it.entry != null) parts.push('entry <b>' + fmt(it.entry) + '</b>');
+  if (it.sl != null) parts.push('SL <b>' + fmt(it.sl_initial != null ? it.sl_initial : it.sl) + '</b>' + (it.be ? ' <span style="color:#9fb0cc">(BE &#8594; ' + fmt(it.sl_now) + ')</span>' : ''));
   const tp = [it.tp1, it.tp2, it.tp3].filter(v => v != null);
-  if (tp.length) parts.push('TP <b>' + tp.join(' / ') + '</b>');
+  if (tp.length) parts.push('TP <b>' + tp.map(fmt).join(' / ') + '</b>');
   return parts.length ? '<div class="lv">' + parts.join('') + '</div>' : '';
 }
 function render(){
