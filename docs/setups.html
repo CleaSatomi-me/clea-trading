@@ -24,6 +24,11 @@ main{padding:14px 16px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
 overflow:hidden;cursor:pointer}
 .card img{display:block;width:100%;height:auto;background:#000}
+.card .ph{width:100%;aspect-ratio:900/520;background:
+repeating-linear-gradient(135deg,#141a25 0 12px,#111722 12px 24px);
+display:flex;align-items:center;justify-content:center;
+color:#4b5769;font-size:11px;letter-spacing:.4px}
+.card .ph::after{content:"tanpa gambar"}
 .meta{padding:9px 11px 11px}
 .sym{font-weight:650;font-size:13px;display:flex;justify-content:space-between;gap:8px}
 .sym span{color:var(--dim);font-weight:400;font-size:11px}
@@ -31,6 +36,45 @@ overflow:hidden;cursor:pointer}
 .lv b{color:var(--tx);font-weight:550}
 .note{color:var(--dim);font-size:11px;margin-top:5px;font-style:italic}
 .empty{color:var(--dim);padding:40px 0;text-align:center}
+/* View options. A phone wants small cards and one column; a wide screen wants
+   the opposite. These are pure CSS width switches so switching never re-renders
+   the images (no flicker, no extra bandwidth). */
+.grid.s{grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}
+.grid.l{grid-template-columns:repeat(auto-fill,minmax(430px,1fr))}
+.grid.list{grid-template-columns:1fr}
+.grid.list .card{display:flex;gap:12px;align-items:flex-start}
+.grid.list .card img{width:210px;flex:0 0 210px}
+@media(max-width:600px){.grid.list .card img{width:118px;flex-basis:118px}}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;
+border:1px solid var(--line);color:var(--dim)}
+.badge.local{border-color:#7a5c00;color:#ffc043}
+button.ctl,select.ctl{background:#10151e;color:var(--dim);border:1px solid var(--line);
+border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}
+select.ctl{cursor:pointer}
+button.ctl.on{background:#1b2a45;border-color:var(--acc);color:#fff}
+button.ctl:hover,select.ctl:hover{border-color:#3a4a66}
+#add{background:#1b2a45;border-color:var(--acc);color:#fff;font-weight:600}
+button.ctl.del{padding:1px 7px;font-size:11px}
+#form{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;z-index:60;
+overflow:auto;padding:18px 12px}
+#form.on{display:block}
+#form .box{max-width:540px;margin:0 auto;background:var(--card);border:1px solid var(--line);
+border-radius:14px;padding:16px}
+#form h2{margin:0 0 10px;font-size:15px}
+#form label{display:block;font-size:11.5px;color:var(--dim);margin:10px 0 3px}
+#form input,#form select,#form textarea{width:100%;box-sizing:border-box;background:#10151e;
+color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+font-size:13px;font-family:inherit}
+#form .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#form .acts{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+#form .acts button{flex:1 1 auto;padding:9px 12px;border-radius:9px;font-size:13px;
+background:#10151e;color:var(--tx);border:1px solid var(--line);cursor:pointer;font-family:inherit}
+#form .acts .prim{background:#1b2a45;border-color:var(--acc);color:#fff;font-weight:600}
+#form .hint{color:var(--dim);font-size:11.5px;margin:0 0 4px;line-height:1.5}
+#form .drop{border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center;
+color:var(--dim);font-size:12px;cursor:pointer}
+#form .drop:hover{border-color:var(--acc);color:var(--tx)}
+#form img.prev{max-width:100%;border-radius:8px;margin-top:8px;display:none}
 footer{color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);
 padding:14px 16px;margin-top:8px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;
@@ -43,24 +87,100 @@ align-items:center;justify-content:center;flex-direction:column;gap:10px;padding
 </style></head><body>
 <header>
 <h1>Arsip setup</h1>
-<div class="sub">64 frame · satu hari · terbaru dulu</div>
+<div class="sub">66 frame · satu hari · terbaru dulu</div>
 <div class="bar">
 <input id="q" type="search" placeholder="cari simbol atau catatan...">
+<button id="add" class="ctl" type="button">+ Tambah</button>
+</div>
+<div class="bar">
 <div id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
 </div>
+<div class="bar">
+<select id="sort" class="ctl" aria-label="Urutan">
+<option value="new">Terbaru</option><option value="old">Terlama</option>
+<option value="sym">Simbol A-Z</option></select>
+<select id="src" class="ctl" aria-label="Sumber">
+<option value="">Semua sumber</option><option value="v2">v2</option>
+<option value="v3">v3 shadow</option><option value="manual">manual</option>
+<option value="local">lokal (belum terbit)</option></select>
+<select id="day" class="ctl" aria-label="Rentang">
+<option value="0">Semua hari</option><option value="1">Hari ini</option>
+<option value="3">3 hari</option><option value="7">7 hari</option></select>
+<button id="be" class="ctl" type="button">Hanya BE</button>
+<button id="view" class="ctl" type="button">Daftar</button>
+<span style="display:flex;gap:4px">
+<button class="ctl sz" type="button" data-sz="s">S</button>
+<button class="ctl sz" type="button" data-sz="m">M</button>
+<button class="ctl sz" type="button" data-sz="l">L</button></span>
+</div>
 </header>
-<main><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>
+<main><div class="grid m" id="grid"></div><div class="empty" id="empty" hidden>
 Belum ada setup yang tersimpan.</div></main>
 <footer>Diambil otomatis dari halaman chart. Tiap frame disimpan ke database
 (setups.db) dan folder arsip; yang tampil di sini salinan terbit untuk web.
 Klik gambar untuk memperbesar, panah kiri/kanan untuk berpindah.</footer>
+<div id="form"><div class="box">
+<h2>Tambah arsip setup</h2>
+<p class="hint">Halaman ini statis, jadi arsip baru ditulis lewat skrip di mesin
+(<code>setup_add.py</code>). Isi form, tekan <b>Buat perintah</b>, lalu kirim
+barisnya ke Clea di chat — hasilnya muncul di sini setelah sync berikutnya.</p>
+<div class="row2">
+<div><label>Simbol</label><input id="f-sym" placeholder="BTC-USDT"></div>
+<div><label>Arah</label><select id="f-side"><option value="short">short</option>
+<option value="long">long</option></select></div>
+</div>
+<div class="row2">
+<div><label>Entry</label><input id="f-entry" placeholder="0"></div>
+<div><label>SL (awal)</label><input id="f-sl" placeholder="0"></div>
+</div>
+<div class="row2">
+<div><label>TP1</label><input id="f-tp1" placeholder="0"></div>
+<div><label>TP2</label><input id="f-tp2" placeholder="0"></div>
+</div>
+<div class="row2">
+<div><label>TP3</label><input id="f-tp3" placeholder="0"></div>
+<div><label>Sumber</label><select id="f-src"><option value="manual">manual</option>
+<option value="discretionary">discretionary</option></select></div>
+</div>
+<label>Catatan</label><input id="f-note" placeholder="alasan masuk, konteks...">
+<label>Gambar (opsional)</label>
+<div class="drop" id="f-drop">Klik untuk pilih PNG/JPG — atau tanpa gambar,
+arsip dicatat sebagai setup teks.</div>
+<input id="f-file" type="file" accept="image/png,image/jpeg" hidden>
+<img class="prev" id="f-prev" alt="pratinjau">
+<div class="acts">
+<button type="button" class="prim" id="f-make">Buat perintah</button>
+<button type="button" id="f-copy" style="display:none">Salin</button>
+<button type="button" id="f-close">Tutup</button>
+</div>
+<label id="f-out-l" style="display:none">Perintah untuk Clea</label>
+<textarea id="f-out" rows="4" style="display:none" readonly></textarea>
+</div></div>
 <div id="lb"><div class="nav l" data-step="-1"></div><div class="nav r" data-step="1"></div>
 <img alt=""><div class="cap"></div></div>
 <script>
-const ITEMS = [{"symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-193528_9cc49106.png", "created_at": "2026-12-14T19:35:28+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.43740814285714286, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "verify sl_initial", "sl_now": 0.43740814285714286, "be": 1, "sl_initial": 0.44303}, {"symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-192900_d4fc1bc1.png", "created_at": "2026-12-14T19:29:00+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "auto: trade opened", "sl_now": 1.4966557142857142, "be": 1, "sl_initial": 1.5146}, {"symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-192635_1f6d04f9.png", "created_at": "2026-12-14T19:26:35+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 84.438, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "BE line test", "sl_now": 83.96588571428572, "be": 1, "sl_initial": 84.438}, {"symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-192556_1a4b48ed.png", "created_at": "2026-12-14T19:25:56+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "BE test", "sl_now": 4.9272, "be": 0, "sl_initial": 4.9272}, {"symbol": "XLM-USDT", "img": "setups/XLM-USDT_20261214-191911_f7a8edb2.png", "created_at": "2026-12-14T19:19:11+07:00", "source": "v2", "entry": 0.1221622, "sl": 0.1237, "tp1": 0.12013, "tp2": 0.11771, "tp3": 0.11631, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 0.1237}, {"symbol": "AR-USDT", "img": "setups/AR-USDT_20261214-191904_74cdd917.png", "created_at": "2026-12-14T19:19:04+07:00", "source": "v2", "entry": 1.90493, "sl": 1.9361, "tp1": 1.856, "tp2": 1.8437, "tp3": 1.8129, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 1.9361}, {"symbol": "NEO-USDT", "img": "setups/NEO-USDT_20261214-191857_ffa2e905.png", "created_at": "2026-12-14T19:18:57+07:00", "source": "v2", "entry": 1.336782857142857, "sl": 1.3495, "tp1": 1.313, "tp2": 1.2995, "tp3": 1.292, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 1.3495}, {"symbol": "ATOM-USDT", "img": "setups/ATOM-USDT_20261214-191849_6da0c9c9.png", "created_at": "2026-12-14T19:18:49+07:00", "source": "v2", "entry": 0.9792785714285713, "sl": 0.98902, "tp1": 0.96022, "tp2": 0.95062, "tp3": 0.94102, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 0.98902}, {"symbol": "XTZ-USDT", "img": "setups/XTZ-USDT_20261214-191843_15155b6e.png", "created_at": "2026-12-14T19:18:43+07:00", "source": "v2", "entry": 0.18721457142857142, "sl": 0.18849, "tp1": 0.18477, "tp2": 0.1844, "tp3": 0.18353, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 0.18849}, {"symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-191530_43832b76.png", "created_at": "2026-12-14T19:15:30+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "auto: trade opened", "sl_now": 0.20855214285714288, "be": 1, "sl_initial": 0.21484}, {"symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-191344_c4916acf.png", "created_at": "2026-12-14T19:13:44+07:00", "source": "v2", "entry": 57.37484, "sl": 58.251, "tp1": 55.653, "tp2": 54.787, "tp3": 53.921, "note": "rerun probe", "sl_now": null, "be": 0, "sl_initial": 58.251}, {"symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-190250_e080bec8.png", "created_at": "2026-12-14T19:02:50+07:00", "source": "v2", "entry": 57.37484, "sl": 58.251, "tp1": 55.653, "tp2": 54.787, "tp3": 53.921, "note": "setup with levels", "sl_now": null, "be": 0, "sl_initial": 58.251}, {"symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-172442_1523a012.png", "created_at": "2026-12-14T17:24:42+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.50013}, {"symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-172430_8bb31c31.png", "created_at": "2026-12-14T17:24:30+07:00", "source": "v2", "entry": 57.37484, "sl": 58.251, "tp1": 55.653, "tp2": 54.787, "tp3": 53.921, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 58.251}, {"symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-172419_c651ac7a.png", "created_at": "2026-12-14T17:24:19+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.24214}, {"symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-172408_265b80e4.png", "created_at": "2026-12-14T17:24:08+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.43740814285714286, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "arsip harian", "sl_now": 0.43740814285714286, "be": 1, "sl_initial": 0.44303}, {"symbol": "NEAR-USDT", "img": "setups/NEAR-USDT_20261214-172357_1c36e303.png", "created_at": "2026-12-14T17:23:57+07:00", "source": "v2", "entry": 2.4984100000000002, "sl": 2.5569, "tp1": 2.3832, "tp2": 2.3253, "tp3": 2.2674, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 2.5569}, {"symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-172323_cb8e673c.png", "created_at": "2026-12-14T17:23:23+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 1.5936}, {"symbol": "COMP-USDT", "img": "setups/COMP-USDT_20261214-172312_fa8a9aac.png", "created_at": "2026-12-14T17:23:12+07:00", "source": "v2", "entry": 11.264485714285714, "sl": 11.264485714285714, "tp1": 11.16, "tp2": 11.1, "tp3": 11.054, "note": "arsip harian", "sl_now": 11.264485714285714, "be": 1, "sl_initial": 11.319}, {"symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-172236_bc323eaf.png", "created_at": "2026-12-14T17:22:36+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 83.96588571428572, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "arsip harian", "sl_now": 83.96588571428572, "be": 1, "sl_initial": 84.438}, {"symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-172225_784fed59.png", "created_at": "2026-12-14T17:22:25+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 4.4}, {"symbol": "AKT-USDT", "img": "setups/AKT-USDT_20261214-172203_beeb749c.png", "created_at": "2026-12-14T17:22:03+07:00", "source": "v3", "entry": 0.38144885714285715, "sl": 0.38144885714285715, "tp1": 0.37689, "tp2": 0.3715, "tp3": 0.363, "note": "arsip harian", "sl_now": 0.38144885714285715, "be": 1, "sl_initial": 0.38386}, {"symbol": "LDO-USDT", "img": "setups/LDO-USDT_20261214-172000_13991a1a.png", "created_at": "2026-12-14T17:20:00+07:00", "source": "v3", "entry": 0.192555, "sl": 0.192555, "tp1": 0.18842, "tp2": 0.1866, "tp3": 0.17588, "note": "arsip harian", "sl_now": 0.192555, "be": 1, "sl_initial": 0.19678}, {"symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-171924_b5f7f3c9.png", "created_at": "2026-12-14T17:19:24+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "arsip harian", "sl_now": 0.1402, "be": 1, "sl_initial": 0.1508}, {"symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-171742_84f09ac9.png", "created_at": "2026-12-14T17:17:42+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.50013}, {"symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-171720_63f568c0.png", "created_at": "2026-12-14T17:17:20+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.24214}, {"symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-171709_e745098a.png", "created_at": "2026-12-14T17:17:09+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.44303, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.44303}, {"symbol": "CRV-USDT", "img": "setups/CRV-USDT_20261214-171648_7fdf379f.png", "created_at": "2026-12-14T17:16:48+07:00", "source": "v2", "entry": 0.12605442857142857, "sl": 0.12824, "tp1": 0.12176, "tp2": 0.1196, "tp3": 0.11744, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.12824}, {"symbol": "BTC-USDT", "img": "setups/BTC-USDT_20261214-171635_f4f70fa9.png", "created_at": "2026-12-14T17:16:35+07:00", "source": "v2", "entry": 47517.794285714284, "sl": 48096.95, "tp1": 46534.5, "tp2": 45542.7, "tp3": 45234.9, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 48096.95}, {"symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-171623_08c6598a.png", "created_at": "2026-12-14T17:16:23+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 1.5936}, {"symbol": "DGAI-USDT", "img": "setups/DGAI-USDT_20261214-171601_e7eeb374.png", "created_at": "2026-12-14T17:16:01+07:00", "source": "v2", "entry": 0.856702, "sl": 0.85015, "tp1": 0.86926, "tp2": 0.87563, "tp3": 0.882, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.85015}, {"symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-171550_be022978.png", "created_at": "2026-12-14T17:15:50+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 1.5146}, {"symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-171539_61d2b836.png", "created_at": "2026-12-14T17:15:39+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 84.438, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 84.438}, {"symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-171528_6ed1fec2.png", "created_at": "2026-12-14T17:15:28+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 4.4}, {"symbol": "MNT-USDT", "img": "setups/MNT-USDT_20261214-171513_ebfee2c3.png", "created_at": "2026-12-14T17:15:13+07:00", "source": "v2", "entry": 0.23791728571428572, "sl": 0.23791728571428572, "tp1": 0.2269, "tp2": 0.22137, "tp3": 0.21581, "note": "arsip harian", "sl_now": 0.23791728571428572, "be": 1, "sl_initial": 0.24361}, {"symbol": "BNLIFE-USDT", "img": "setups/BNLIFE-USDT_20261214-171452_0b31eb56.png", "created_at": "2026-12-14T17:14:52+07:00", "source": "v3", "entry": 0.47260114285714283, "sl": 0.47781, "tp1": 0.46755, "tp2": 0.4658, "tp3": 0.4573, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.47781}, {"symbol": "PHAROS-USDT", "img": "setups/PHAROS-USDT_20261214-171440_4fa9aaba.png", "created_at": "2026-12-14T17:14:40+07:00", "source": "v3", "entry": 0.7297138571428572, "sl": 0.66427, "tp1": 0.79259, "tp2": 0.85675, "tp3": 0.98507, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.66427}, {"symbol": "GENIUS-USDT", "img": "setups/GENIUS-USDT_20261214-171429_e1f1ad95.png", "created_at": "2026-12-14T17:14:29+07:00", "source": "v2", "entry": 0.2714907142857143, "sl": 0.2714907142857143, "tp1": 0.26125, "tp2": 0.2529, "tp3": 0.25095, "note": "arsip harian", "sl_now": 0.2714907142857143, "be": 1, "sl_initial": 0.2767}, {"symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-171417_0b148931.png", "created_at": "2026-12-14T17:14:17+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 4.9272}, {"symbol": "APT-USDT", "img": "setups/APT-USDT_20261214-171406_c3c99693.png", "created_at": "2026-12-14T17:14:06+07:00", "source": "v3", "entry": 0.336124, "sl": 0.336124, "tp1": 0.33126, "tp2": 0.33, "tp3": 0.32632, "note": "arsip harian", "sl_now": 0.336124, "be": 1, "sl_initial": 0.34114}, {"symbol": "SPX-USDT", "img": "setups/SPX-USDT_20261214-171355_92eb5020.png", "created_at": "2026-12-14T17:13:55+07:00", "source": "v2", "entry": 0.24751042857142858, "sl": 0.24751042857142858, "tp1": 0.23723, "tp2": 0.2292, "tp3": 0.22689, "note": "arsip harian", "sl_now": 0.24751042857142858, "be": 1, "sl_initial": 0.25274}, {"symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-171334_b8ad8dfa.png", "created_at": "2026-12-14T17:13:34+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "arsip harian", "sl_now": 0.20855214285714288, "be": 1, "sl_initial": 0.21484}, {"symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-171323_dd0d4ece.png", "created_at": "2026-12-14T17:13:23+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "arsip harian", "sl_now": 0.1402, "be": 1, "sl_initial": 0.1508}, {"symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-170855_79375679.png", "created_at": "2026-12-14T17:08:55+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.24214}, {"symbol": "GENIUS-USDT", "img": "setups/GENIUS-USDT_20261214-170842_8e3576b8.png", "created_at": "2026-12-14T17:08:42+07:00", "source": "v2", "entry": 0.2714907142857143, "sl": 0.2714907142857143, "tp1": 0.26125, "tp2": 0.2529, "tp3": 0.25095, "note": "", "sl_now": 0.2714907142857143, "be": 1, "sl_initial": 0.2767}, {"symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-170726_79a66381.png", "created_at": "2026-12-14T17:07:26+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.50013}, {"symbol": "NEAR-USDT", "img": "setups/NEAR-USDT_20261214-170634_1cb376bc.png", "created_at": "2026-12-14T17:06:34+07:00", "source": "v2", "entry": 2.4984100000000002, "sl": 2.5569, "tp1": 2.3832, "tp2": 2.3253, "tp3": 2.2674, "note": "", "sl_now": null, "be": 0, "sl_initial": 2.5569}, {"symbol": "CRV-USDT", "img": "setups/CRV-USDT_20261214-170620_4add1330.png", "created_at": "2026-12-14T17:06:20+07:00", "source": "v2", "entry": 0.12605442857142857, "sl": 0.12824, "tp1": 0.12176, "tp2": 0.1196, "tp3": 0.11744, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.12824}, {"symbol": "BTC-USDT", "img": "setups/BTC-USDT_20261214-170606_38c1c59f.png", "created_at": "2026-12-14T17:06:06+07:00", "source": "v2", "entry": 47517.794285714284, "sl": 48096.95, "tp1": 46534.5, "tp2": 45542.7, "tp3": 45234.9, "note": "", "sl_now": null, "be": 0, "sl_initial": 48096.95}, {"symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-170551_376ec92f.png", "created_at": "2026-12-14T17:05:51+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "", "sl_now": null, "be": 0, "sl_initial": 1.5936}, {"symbol": "COMP-USDT", "img": "setups/COMP-USDT_20261214-170529_f92dd0bd.png", "created_at": "2026-12-14T17:05:29+07:00", "source": "v2", "entry": 11.264485714285714, "sl": 11.264485714285714, "tp1": 11.16, "tp2": 11.1, "tp3": 11.054, "note": "", "sl_now": 11.264485714285714, "be": 1, "sl_initial": 11.319}, {"symbol": "DGAI-USDT", "img": "setups/DGAI-USDT_20261214-170510_a8d04f39.png", "created_at": "2026-12-14T17:05:10+07:00", "source": "v2", "entry": 0.856702, "sl": 0.85015, "tp1": 0.86926, "tp2": 0.87563, "tp3": 0.882, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.85015}, {"symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-170452_ad21da24.png", "created_at": "2026-12-14T17:04:52+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "", "sl_now": null, "be": 0, "sl_initial": 1.5146}, {"symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-170428_7330953c.png", "created_at": "2026-12-14T17:04:28+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "", "sl_now": null, "be": 0, "sl_initial": 4.4}, {"symbol": "MNT-USDT", "img": "setups/MNT-USDT_20261214-170416_efb1b869.png", "created_at": "2026-12-14T17:04:16+07:00", "source": "v2", "entry": 0.23791728571428572, "sl": 0.23791728571428572, "tp1": 0.2269, "tp2": 0.22137, "tp3": 0.21581, "note": "", "sl_now": 0.23791728571428572, "be": 1, "sl_initial": 0.24361}, {"symbol": "AKT-USDT", "img": "setups/AKT-USDT_20261214-170404_5ff7030e.png", "created_at": "2026-12-14T17:04:04+07:00", "source": "v3", "entry": 0.38144885714285715, "sl": 0.38144885714285715, "tp1": 0.37689, "tp2": 0.3715, "tp3": 0.363, "note": "", "sl_now": 0.38144885714285715, "be": 1, "sl_initial": 0.38386}, {"symbol": "BNLIFE-USDT", "img": "setups/BNLIFE-USDT_20261214-170351_ba78a85e.png", "created_at": "2026-12-14T17:03:51+07:00", "source": "v3", "entry": 0.47260114285714283, "sl": 0.47781, "tp1": 0.46755, "tp2": 0.4658, "tp3": 0.4573, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.47781}, {"symbol": "PHAROS-USDT", "img": "setups/PHAROS-USDT_20261214-170340_dad0e85f.png", "created_at": "2026-12-14T17:03:40+07:00", "source": "v3", "entry": 0.7297138571428572, "sl": 0.66427, "tp1": 0.79259, "tp2": 0.85675, "tp3": 0.98507, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.66427}, {"symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-170318_3e1e1528.png", "created_at": "2026-12-14T17:03:18+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "", "sl_now": null, "be": 0, "sl_initial": 4.9272}, {"symbol": "APT-USDT", "img": "setups/APT-USDT_20261214-170306_c447df35.png", "created_at": "2026-12-14T17:03:06+07:00", "source": "v3", "entry": 0.336124, "sl": 0.336124, "tp1": 0.33126, "tp2": 0.33, "tp3": 0.32632, "note": "", "sl_now": 0.336124, "be": 1, "sl_initial": 0.34114}, {"symbol": "SPX-USDT", "img": "setups/SPX-USDT_20261214-170254_562789f4.png", "created_at": "2026-12-14T17:02:54+07:00", "source": "v2", "entry": 0.24751042857142858, "sl": 0.24751042857142858, "tp1": 0.23723, "tp2": 0.2292, "tp3": 0.22689, "note": "", "sl_now": 0.24751042857142858, "be": 1, "sl_initial": 0.25274}, {"symbol": "LDO-USDT", "img": "setups/LDO-USDT_20261214-170242_f9304a1c.png", "created_at": "2026-12-14T17:02:42+07:00", "source": "v3", "entry": 0.192555, "sl": 0.192555, "tp1": 0.18842, "tp2": 0.1866, "tp3": 0.17588, "note": "", "sl_now": 0.192555, "be": 1, "sl_initial": 0.19678}, {"symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-170230_e14660cc.png", "created_at": "2026-12-14T17:02:30+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "", "sl_now": 0.20855214285714288, "be": 1, "sl_initial": 0.21484}, {"symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-170218_0fec61bb.png", "created_at": "2026-12-14T17:02:18+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "", "sl_now": 0.1402, "be": 1, "sl_initial": 0.1508}];
+const ITEMS = [{"id": 69, "symbol": "TEST2-USDT", "img": "setups/OKB-USDT_20261214-192635_1f6d04f9.png", "local": 0, "created_at": "2026-12-14T20:05:46+07:00", "source": "manual", "entry": 200.0, "sl": 190.0, "tp1": 215.0, "tp2": null, "tp3": null, "note": "uji entri manual bergambar", "sl_now": 190.0, "be": 0, "sl_initial": 190.0}, {"id": 68, "symbol": "TEST-USDT", "img": null, "local": 1, "created_at": "2026-12-14T20:05:24+07:00", "source": "discretionary", "entry": 100.0, "sl": 105.0, "tp1": 95.0, "tp2": 90.0, "tp3": 85.0, "note": "uji entri manual teks", "sl_now": 105.0, "be": 0, "sl_initial": 105.0}, {"id": 67, "symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-193528_9cc49106.png", "local": 0, "created_at": "2026-12-14T19:35:28+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.43740814285714286, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "verify sl_initial", "sl_now": 0.43740814285714286, "be": 1, "sl_initial": 0.44303}, {"id": 66, "symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-192900_d4fc1bc1.png", "local": 0, "created_at": "2026-12-14T19:29:00+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "auto: trade opened", "sl_now": 1.4966557142857142, "be": 1, "sl_initial": 1.5146}, {"id": 65, "symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-192635_1f6d04f9.png", "local": 0, "created_at": "2026-12-14T19:26:35+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 84.438, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "BE line test", "sl_now": 83.96588571428572, "be": 1, "sl_initial": 84.438}, {"id": 64, "symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-192556_1a4b48ed.png", "local": 0, "created_at": "2026-12-14T19:25:56+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "BE test", "sl_now": 4.9272, "be": 0, "sl_initial": 4.9272}, {"id": 63, "symbol": "XLM-USDT", "img": "setups/XLM-USDT_20261214-191911_f7a8edb2.png", "local": 0, "created_at": "2026-12-14T19:19:11+07:00", "source": "v2", "entry": 0.1221622, "sl": 0.1237, "tp1": 0.12013, "tp2": 0.11771, "tp3": 0.11631, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 0.1237}, {"id": 62, "symbol": "AR-USDT", "img": "setups/AR-USDT_20261214-191904_74cdd917.png", "local": 0, "created_at": "2026-12-14T19:19:04+07:00", "source": "v2", "entry": 1.90493, "sl": 1.9361, "tp1": 1.856, "tp2": 1.8437, "tp3": 1.8129, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 1.9361}, {"id": 61, "symbol": "NEO-USDT", "img": "setups/NEO-USDT_20261214-191857_ffa2e905.png", "local": 0, "created_at": "2026-12-14T19:18:57+07:00", "source": "v2", "entry": 1.336782857142857, "sl": 1.3495, "tp1": 1.313, "tp2": 1.2995, "tp3": 1.292, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 1.3495}, {"id": 60, "symbol": "ATOM-USDT", "img": "setups/ATOM-USDT_20261214-191849_6da0c9c9.png", "local": 0, "created_at": "2026-12-14T19:18:49+07:00", "source": "v2", "entry": 0.9792785714285713, "sl": 0.98902, "tp1": 0.96022, "tp2": 0.95062, "tp3": 0.94102, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 0.98902}, {"id": 59, "symbol": "XTZ-USDT", "img": "setups/XTZ-USDT_20261214-191843_15155b6e.png", "local": 0, "created_at": "2026-12-14T19:18:43+07:00", "source": "v2", "entry": 0.18721457142857142, "sl": 0.18849, "tp1": 0.18477, "tp2": 0.1844, "tp3": 0.18353, "note": "auto: trade opened", "sl_now": null, "be": 0, "sl_initial": 0.18849}, {"id": 58, "symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-191530_43832b76.png", "local": 0, "created_at": "2026-12-14T19:15:30+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "auto: trade opened", "sl_now": 0.20855214285714288, "be": 1, "sl_initial": 0.21484}, {"id": 57, "symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-191344_c4916acf.png", "local": 0, "created_at": "2026-12-14T19:13:44+07:00", "source": "v2", "entry": 57.37484, "sl": 58.251, "tp1": 55.653, "tp2": 54.787, "tp3": 53.921, "note": "rerun probe", "sl_now": null, "be": 0, "sl_initial": 58.251}, {"id": 56, "symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-190250_e080bec8.png", "local": 0, "created_at": "2026-12-14T19:02:50+07:00", "source": "v2", "entry": 57.37484, "sl": 58.251, "tp1": 55.653, "tp2": 54.787, "tp3": 53.921, "note": "setup with levels", "sl_now": null, "be": 0, "sl_initial": 58.251}, {"id": 55, "symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-172442_1523a012.png", "local": 0, "created_at": "2026-12-14T17:24:42+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.50013}, {"id": 54, "symbol": "SOL-USDT", "img": "setups/SOL-USDT_20261214-172430_8bb31c31.png", "local": 0, "created_at": "2026-12-14T17:24:30+07:00", "source": "v2", "entry": 57.37484, "sl": 58.251, "tp1": 55.653, "tp2": 54.787, "tp3": 53.921, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 58.251}, {"id": 53, "symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-172419_c651ac7a.png", "local": 0, "created_at": "2026-12-14T17:24:19+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.24214}, {"id": 52, "symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-172408_265b80e4.png", "local": 0, "created_at": "2026-12-14T17:24:08+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.43740814285714286, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "arsip harian", "sl_now": 0.43740814285714286, "be": 1, "sl_initial": 0.44303}, {"id": 51, "symbol": "NEAR-USDT", "img": "setups/NEAR-USDT_20261214-172357_1c36e303.png", "local": 0, "created_at": "2026-12-14T17:23:57+07:00", "source": "v2", "entry": 2.4984100000000002, "sl": 2.5569, "tp1": 2.3832, "tp2": 2.3253, "tp3": 2.2674, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 2.5569}, {"id": 50, "symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-172323_cb8e673c.png", "local": 0, "created_at": "2026-12-14T17:23:23+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 1.5936}, {"id": 49, "symbol": "COMP-USDT", "img": "setups/COMP-USDT_20261214-172312_fa8a9aac.png", "local": 0, "created_at": "2026-12-14T17:23:12+07:00", "source": "v2", "entry": 11.264485714285714, "sl": 11.264485714285714, "tp1": 11.16, "tp2": 11.1, "tp3": 11.054, "note": "arsip harian", "sl_now": 11.264485714285714, "be": 1, "sl_initial": 11.319}, {"id": 48, "symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-172236_bc323eaf.png", "local": 0, "created_at": "2026-12-14T17:22:36+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 83.96588571428572, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "arsip harian", "sl_now": 83.96588571428572, "be": 1, "sl_initial": 84.438}, {"id": 47, "symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-172225_784fed59.png", "local": 0, "created_at": "2026-12-14T17:22:25+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 4.4}, {"id": 46, "symbol": "AKT-USDT", "img": "setups/AKT-USDT_20261214-172203_beeb749c.png", "local": 0, "created_at": "2026-12-14T17:22:03+07:00", "source": "v3", "entry": 0.38144885714285715, "sl": 0.38144885714285715, "tp1": 0.37689, "tp2": 0.3715, "tp3": 0.363, "note": "arsip harian", "sl_now": 0.38144885714285715, "be": 1, "sl_initial": 0.38386}, {"id": 45, "symbol": "LDO-USDT", "img": "setups/LDO-USDT_20261214-172000_13991a1a.png", "local": 0, "created_at": "2026-12-14T17:20:00+07:00", "source": "v3", "entry": 0.192555, "sl": 0.192555, "tp1": 0.18842, "tp2": 0.1866, "tp3": 0.17588, "note": "arsip harian", "sl_now": 0.192555, "be": 1, "sl_initial": 0.19678}, {"id": 44, "symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-171924_b5f7f3c9.png", "local": 0, "created_at": "2026-12-14T17:19:24+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "arsip harian", "sl_now": 0.1402, "be": 1, "sl_initial": 0.1508}, {"id": 43, "symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-171742_84f09ac9.png", "local": 0, "created_at": "2026-12-14T17:17:42+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.50013}, {"id": 42, "symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-171720_63f568c0.png", "local": 0, "created_at": "2026-12-14T17:17:20+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.24214}, {"id": 41, "symbol": "RUNE-USDT", "img": "setups/RUNE-USDT_20261214-171709_e745098a.png", "local": 0, "created_at": "2026-12-14T17:17:09+07:00", "source": "v2", "entry": 0.43740814285714286, "sl": 0.44303, "tp1": 0.43, "tp2": 0.42644, "tp3": 0.41538, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.44303}, {"id": 40, "symbol": "CRV-USDT", "img": "setups/CRV-USDT_20261214-171648_7fdf379f.png", "local": 0, "created_at": "2026-12-14T17:16:48+07:00", "source": "v2", "entry": 0.12605442857142857, "sl": 0.12824, "tp1": 0.12176, "tp2": 0.1196, "tp3": 0.11744, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.12824}, {"id": 39, "symbol": "BTC-USDT", "img": "setups/BTC-USDT_20261214-171635_f4f70fa9.png", "local": 0, "created_at": "2026-12-14T17:16:35+07:00", "source": "v2", "entry": 47517.794285714284, "sl": 48096.95, "tp1": 46534.5, "tp2": 45542.7, "tp3": 45234.9, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 48096.95}, {"id": 38, "symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-171623_08c6598a.png", "local": 0, "created_at": "2026-12-14T17:16:23+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 1.5936}, {"id": 37, "symbol": "DGAI-USDT", "img": "setups/DGAI-USDT_20261214-171601_e7eeb374.png", "local": 0, "created_at": "2026-12-14T17:16:01+07:00", "source": "v2", "entry": 0.856702, "sl": 0.85015, "tp1": 0.86926, "tp2": 0.87563, "tp3": 0.882, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.85015}, {"id": 36, "symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-171550_be022978.png", "local": 0, "created_at": "2026-12-14T17:15:50+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 1.5146}, {"id": 35, "symbol": "OKB-USDT", "img": "setups/OKB-USDT_20261214-171539_61d2b836.png", "local": 0, "created_at": "2026-12-14T17:15:39+07:00", "source": "v2", "entry": 83.96588571428572, "sl": 84.438, "tp1": 83.061, "tp2": 82.602, "tp3": 82.143, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 84.438}, {"id": 34, "symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-171528_6ed1fec2.png", "local": 0, "created_at": "2026-12-14T17:15:28+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 4.4}, {"id": 33, "symbol": "MNT-USDT", "img": "setups/MNT-USDT_20261214-171513_ebfee2c3.png", "local": 0, "created_at": "2026-12-14T17:15:13+07:00", "source": "v2", "entry": 0.23791728571428572, "sl": 0.23791728571428572, "tp1": 0.2269, "tp2": 0.22137, "tp3": 0.21581, "note": "arsip harian", "sl_now": 0.23791728571428572, "be": 1, "sl_initial": 0.24361}, {"id": 32, "symbol": "BNLIFE-USDT", "img": "setups/BNLIFE-USDT_20261214-171452_0b31eb56.png", "local": 0, "created_at": "2026-12-14T17:14:52+07:00", "source": "v3", "entry": 0.47260114285714283, "sl": 0.47781, "tp1": 0.46755, "tp2": 0.4658, "tp3": 0.4573, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.47781}, {"id": 31, "symbol": "PHAROS-USDT", "img": "setups/PHAROS-USDT_20261214-171440_4fa9aaba.png", "local": 0, "created_at": "2026-12-14T17:14:40+07:00", "source": "v3", "entry": 0.7297138571428572, "sl": 0.66427, "tp1": 0.79259, "tp2": 0.85675, "tp3": 0.98507, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 0.66427}, {"id": 30, "symbol": "GENIUS-USDT", "img": "setups/GENIUS-USDT_20261214-171429_e1f1ad95.png", "local": 0, "created_at": "2026-12-14T17:14:29+07:00", "source": "v2", "entry": 0.2714907142857143, "sl": 0.2714907142857143, "tp1": 0.26125, "tp2": 0.2529, "tp3": 0.25095, "note": "arsip harian", "sl_now": 0.2714907142857143, "be": 1, "sl_initial": 0.2767}, {"id": 29, "symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-171417_0b148931.png", "local": 0, "created_at": "2026-12-14T17:14:17+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "arsip harian", "sl_now": null, "be": 0, "sl_initial": 4.9272}, {"id": 28, "symbol": "APT-USDT", "img": "setups/APT-USDT_20261214-171406_c3c99693.png", "local": 0, "created_at": "2026-12-14T17:14:06+07:00", "source": "v3", "entry": 0.336124, "sl": 0.336124, "tp1": 0.33126, "tp2": 0.33, "tp3": 0.32632, "note": "arsip harian", "sl_now": 0.336124, "be": 1, "sl_initial": 0.34114}, {"id": 27, "symbol": "SPX-USDT", "img": "setups/SPX-USDT_20261214-171355_92eb5020.png", "local": 0, "created_at": "2026-12-14T17:13:55+07:00", "source": "v2", "entry": 0.24751042857142858, "sl": 0.24751042857142858, "tp1": 0.23723, "tp2": 0.2292, "tp3": 0.22689, "note": "arsip harian", "sl_now": 0.24751042857142858, "be": 1, "sl_initial": 0.25274}, {"id": 26, "symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-171334_b8ad8dfa.png", "local": 0, "created_at": "2026-12-14T17:13:34+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "arsip harian", "sl_now": 0.20855214285714288, "be": 1, "sl_initial": 0.21484}, {"id": 25, "symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-171323_dd0d4ece.png", "local": 0, "created_at": "2026-12-14T17:13:23+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "arsip harian", "sl_now": 0.1402, "be": 1, "sl_initial": 0.1508}, {"id": 24, "symbol": "TWT-USDT", "img": "setups/TWT-USDT_20261214-170855_79375679.png", "local": 0, "created_at": "2026-12-14T17:08:55+07:00", "source": "v2", "entry": 0.23887128571428573, "sl": 0.24214, "tp1": 0.2347, "tp2": 0.2303, "tp3": 0.2271, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.24214}, {"id": 23, "symbol": "GENIUS-USDT", "img": "setups/GENIUS-USDT_20261214-170842_8e3576b8.png", "local": 0, "created_at": "2026-12-14T17:08:42+07:00", "source": "v2", "entry": 0.2714907142857143, "sl": 0.2714907142857143, "tp1": 0.26125, "tp2": 0.2529, "tp3": 0.25095, "note": "", "sl_now": 0.2714907142857143, "be": 1, "sl_initial": 0.2767}, {"id": 22, "symbol": "AXS-USDT", "img": "setups/AXS-USDT_20261214-170726_79a66381.png", "local": 0, "created_at": "2026-12-14T17:07:26+07:00", "source": "v3", "entry": 0.505735, "sl": 0.50013, "tp1": 0.51117, "tp2": 0.5227, "tp3": 0.52773, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.50013}, {"id": 19, "symbol": "NEAR-USDT", "img": "setups/NEAR-USDT_20261214-170634_1cb376bc.png", "local": 0, "created_at": "2026-12-14T17:06:34+07:00", "source": "v2", "entry": 2.4984100000000002, "sl": 2.5569, "tp1": 2.3832, "tp2": 2.3253, "tp3": 2.2674, "note": "", "sl_now": null, "be": 0, "sl_initial": 2.5569}, {"id": 18, "symbol": "CRV-USDT", "img": "setups/CRV-USDT_20261214-170620_4add1330.png", "local": 0, "created_at": "2026-12-14T17:06:20+07:00", "source": "v2", "entry": 0.12605442857142857, "sl": 0.12824, "tp1": 0.12176, "tp2": 0.1196, "tp3": 0.11744, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.12824}, {"id": 17, "symbol": "BTC-USDT", "img": "setups/BTC-USDT_20261214-170606_38c1c59f.png", "local": 0, "created_at": "2026-12-14T17:06:06+07:00", "source": "v2", "entry": 47517.794285714284, "sl": 48096.95, "tp1": 46534.5, "tp2": 45542.7, "tp3": 45234.9, "note": "", "sl_now": null, "be": 0, "sl_initial": 48096.95}, {"id": 16, "symbol": "PEARL-USDT", "img": "setups/PEARL-USDT_20261214-170551_376ec92f.png", "local": 0, "created_at": "2026-12-14T17:05:51+07:00", "source": "v2", "entry": 1.5779672857142857, "sl": 1.5936, "tp1": 1.548, "tp2": 1.5328, "tp3": 1.5176, "note": "", "sl_now": null, "be": 0, "sl_initial": 1.5936}, {"id": 15, "symbol": "COMP-USDT", "img": "setups/COMP-USDT_20261214-170529_f92dd0bd.png", "local": 0, "created_at": "2026-12-14T17:05:29+07:00", "source": "v2", "entry": 11.264485714285714, "sl": 11.264485714285714, "tp1": 11.16, "tp2": 11.1, "tp3": 11.054, "note": "", "sl_now": 11.264485714285714, "be": 1, "sl_initial": 11.319}, {"id": 14, "symbol": "DGAI-USDT", "img": "setups/DGAI-USDT_20261214-170510_a8d04f39.png", "local": 0, "created_at": "2026-12-14T17:05:10+07:00", "source": "v2", "entry": 0.856702, "sl": 0.85015, "tp1": 0.86926, "tp2": 0.87563, "tp3": 0.882, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.85015}, {"id": 13, "symbol": "ICP-USDT", "img": "setups/ICP-USDT_20261214-170452_ad21da24.png", "local": 0, "created_at": "2026-12-14T17:04:52+07:00", "source": "v2", "entry": 1.4966557142857142, "sl": 1.5146, "tp1": 1.475, "tp2": 1.4615, "tp3": 1.4438, "note": "", "sl_now": null, "be": 0, "sl_initial": 1.5146}, {"id": 11, "symbol": "PIEVERSE-USDT", "img": "setups/PIEVERSE-USDT_20261214-170428_7330953c.png", "local": 0, "created_at": "2026-12-14T17:04:28+07:00", "source": "v2", "entry": 4.693941285714286, "sl": 4.4, "tp1": 5.1905, "tp2": 5.2697, "tp3": 5.5596, "note": "", "sl_now": null, "be": 0, "sl_initial": 4.4}, {"id": 10, "symbol": "MNT-USDT", "img": "setups/MNT-USDT_20261214-170416_efb1b869.png", "local": 0, "created_at": "2026-12-14T17:04:16+07:00", "source": "v2", "entry": 0.23791728571428572, "sl": 0.23791728571428572, "tp1": 0.2269, "tp2": 0.22137, "tp3": 0.21581, "note": "", "sl_now": 0.23791728571428572, "be": 1, "sl_initial": 0.24361}, {"id": 9, "symbol": "AKT-USDT", "img": "setups/AKT-USDT_20261214-170404_5ff7030e.png", "local": 0, "created_at": "2026-12-14T17:04:04+07:00", "source": "v3", "entry": 0.38144885714285715, "sl": 0.38144885714285715, "tp1": 0.37689, "tp2": 0.3715, "tp3": 0.363, "note": "", "sl_now": 0.38144885714285715, "be": 1, "sl_initial": 0.38386}, {"id": 8, "symbol": "BNLIFE-USDT", "img": "setups/BNLIFE-USDT_20261214-170351_ba78a85e.png", "local": 0, "created_at": "2026-12-14T17:03:51+07:00", "source": "v3", "entry": 0.47260114285714283, "sl": 0.47781, "tp1": 0.46755, "tp2": 0.4658, "tp3": 0.4573, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.47781}, {"id": 7, "symbol": "PHAROS-USDT", "img": "setups/PHAROS-USDT_20261214-170340_dad0e85f.png", "local": 0, "created_at": "2026-12-14T17:03:40+07:00", "source": "v3", "entry": 0.7297138571428572, "sl": 0.66427, "tp1": 0.79259, "tp2": 0.85675, "tp3": 0.98507, "note": "", "sl_now": null, "be": 0, "sl_initial": 0.66427}, {"id": 6, "symbol": "INJ-USDT", "img": "setups/INJ-USDT_20261214-170318_3e1e1528.png", "local": 0, "created_at": "2026-12-14T17:03:18+07:00", "source": "v3", "entry": 4.856021428571428, "sl": 4.9272, "tp1": 4.787, "tp2": 4.752, "tp3": 4.7169, "note": "", "sl_now": null, "be": 0, "sl_initial": 4.9272}, {"id": 5, "symbol": "APT-USDT", "img": "setups/APT-USDT_20261214-170306_c447df35.png", "local": 0, "created_at": "2026-12-14T17:03:06+07:00", "source": "v3", "entry": 0.336124, "sl": 0.336124, "tp1": 0.33126, "tp2": 0.33, "tp3": 0.32632, "note": "", "sl_now": 0.336124, "be": 1, "sl_initial": 0.34114}, {"id": 4, "symbol": "SPX-USDT", "img": "setups/SPX-USDT_20261214-170254_562789f4.png", "local": 0, "created_at": "2026-12-14T17:02:54+07:00", "source": "v2", "entry": 0.24751042857142858, "sl": 0.24751042857142858, "tp1": 0.23723, "tp2": 0.2292, "tp3": 0.22689, "note": "", "sl_now": 0.24751042857142858, "be": 1, "sl_initial": 0.25274}, {"id": 3, "symbol": "LDO-USDT", "img": "setups/LDO-USDT_20261214-170242_f9304a1c.png", "local": 0, "created_at": "2026-12-14T17:02:42+07:00", "source": "v3", "entry": 0.192555, "sl": 0.192555, "tp1": 0.18842, "tp2": 0.1866, "tp3": 0.17588, "note": "", "sl_now": 0.192555, "be": 1, "sl_initial": 0.19678}, {"id": 2, "symbol": "STX-USDT", "img": "setups/STX-USDT_20261214-170230_e14660cc.png", "local": 0, "created_at": "2026-12-14T17:02:30+07:00", "source": "v2", "entry": 0.20855214285714288, "sl": 0.20855214285714288, "tp1": 0.19621, "tp2": 0.1883, "tp3": 0.18379, "note": "", "sl_now": 0.20855214285714288, "be": 1, "sl_initial": 0.21484}, {"id": 1, "symbol": "ADA-USDT", "img": "setups/ADA-USDT_20261214-170218_0fec61bb.png", "local": 0, "created_at": "2026-12-14T17:02:18+07:00", "source": "manual", "entry": 0.1402, "sl": 0.1402, "tp1": 0.1296, "tp2": 0.119, "tp3": 0.1084, "note": "", "sl_now": 0.1402, "be": 1, "sl_initial": 0.1508}];
 const grid = document.getElementById('grid'), lb = document.getElementById('lb');
 const lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.cap');
 let view = [], cur = -1, sym = '', q = '';
+let sortSel = 'new', srcSel = '', daySel = 0, beOnly = false;
+// Sort order survives a reload; view size/mode too. All local, no server.
+try {
+  const st = JSON.parse(localStorage.getItem('clea_arsip') || '{}');
+  if (st.sort) sortSel = st.sort;
+  if (st.sz) document.getElementById('grid').className = 'grid ' + st.sz;
+  if (st.list) document.getElementById('grid').classList.add('list');
+} catch (e) {}
+function savePrefs(){
+  try {
+    const g = document.getElementById('grid');
+    localStorage.setItem('clea_arsip', JSON.stringify({
+      sort: sortSel,
+      sz: g.classList.contains('s') ? 's' : (g.classList.contains('l') ? 'l' : 'm'),
+      list: g.classList.contains('list'),
+    }));
+  } catch (e) {}
+}
 function fmtTime(s){ const d = new Date(s); return d.toLocaleString('id-ID',
 {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'}) + ' WIB'; }
 // Prices must read like prices. The ledger stores full float precision, and a
@@ -80,19 +200,48 @@ function lv(it){
   if (tp.length) parts.push('TP <b>' + tp.map(fmt).join(' / ') + '</b>');
   return parts.length ? '<div class="lv">' + parts.join('') + '</div>' : '';
 }
-function render(){
-  const list = ITEMS.filter(it =>
+// One place decides what the grid shows: symbol chip, text query, source,
+// date range, "only BE" and sort order all combine here. Keeping it in a single
+// filter means the lightbox `view` list always matches the visible cards.
+function visible(){
+  const now = Date.now(), dayMs = 86400000;
+  let list = ITEMS.filter(it =>
     (!sym || it.symbol === sym) &&
+    (!srcSel || (srcSel === 'local' ? it.local : it.source === srcSel)) &&
+    (!beOnly || it.be) &&
+    (!daySel || (now - new Date(it.created_at).getTime()) <= daySel * dayMs) &&
     (!q || (it.symbol + ' ' + (it.note||'')).toLowerCase().includes(q)));
+  if (sortSel === 'old') list = list.slice().reverse();
+  else if (sortSel === 'sym') list = list.slice().sort((a,b) =>
+    a.symbol.localeCompare(b.symbol) || (a.created_at < b.created_at ? 1 : -1));
+  return list;
+}
+function render(){
+  const list = visible();
   view = list; grid.innerHTML = '';
   document.getElementById('empty').hidden = list.length > 0;
   for (const it of list){
     const c = document.createElement('div');
     c.className = 'card';
-    c.innerHTML = '<img loading="lazy" src="' + it.img + '" alt="' + it.symbol + '">' +
+    c.innerHTML = (it.img
+        ? '<img loading="lazy" src="' + it.img + '" alt="' + it.symbol + '">'
+        : '<div class="ph" aria-hidden="true"></div>') +
       '<div class="meta"><div class="sym">' + it.symbol +
-      '<span>' + fmtTime(it.created_at) + '</span></div>' + lv(it) +
-      (it.note ? '<div class="note">' + it.note + '</div>' : '') + '</div>';
+      '<span>' + fmtTime(it.created_at) + '</span></div>' +
+      '<div class="lv" style="gap:4px">' +
+      '<span class="badge">' + (it.source || 'manual') + '</span>' +
+      (it.be ? '<span class="badge">BE</span>' : '') +
+      (it.local ? '<span class="badge local">lokal</span>' : '') +
+      '</div>' + lv(it) +
+      (it.note ? '<div class="note">' + it.note + '</div>' : '') +
+      (it.local ? '<button class="ctl del" type="button">hapus</button>' : '') +
+      '</div>';
+    const del = c.querySelector('.del');
+    if (del) del.onclick = ev => {
+      ev.stopPropagation();
+      alert('Hapus arsip id ' + it.id + ': jalankan di chat
+setup_del.py --id ' + it.id);
+    };
     c.onclick = () => open_(list.indexOf(it));
     grid.appendChild(c);
   }
@@ -100,8 +249,13 @@ function render(){
 function open_(i){
   if (i < 0 || i >= view.length) return;
   cur = i; const it = view[i];
-  lbImg.src = it.img; lbCap.textContent = it.symbol + ' · ' + fmtTime(it.created_at) +
-    (it.note ? ' · ' + it.note : '');
+  // A text-only setup has no picture: hide the img so the caption (which carries
+  // the levels) is what the lightbox shows, instead of a broken image icon.
+  lbImg.style.display = it.img ? '' : 'none';
+  if (it.img) lbImg.src = it.img; else lbImg.removeAttribute('src');
+  lbCap.innerHTML = '<b>' + it.symbol + '</b> · ' + fmtTime(it.created_at) +
+    (it.note ? ' · ' + it.note : '') +
+    (it.img ? '' : lv(it));
   lb.classList.add('on');
 }
 lb.onclick = e => {
@@ -128,5 +282,88 @@ for (const s of syms){
   chips.appendChild(b);
 }
 document.getElementById('q').oninput = e => { q = e.target.value.toLowerCase(); render(); };
+
+// ---- view options -------------------------------------------------------
+const sortEl = document.getElementById('sort'), srcEl = document.getElementById('src');
+const dayEl = document.getElementById('day'), beBtn = document.getElementById('be');
+const viewBtn = document.getElementById('view'), gridEl = document.getElementById('grid');
+sortEl.value = sortSel;
+sortEl.onchange = () => { sortSel = sortEl.value; render(); };
+srcEl.onchange = () => { srcSel = srcEl.value; render(); };
+dayEl.onchange = () => { daySel = +dayEl.value; render(); };
+beBtn.onclick = () => {
+  beOnly = !beOnly;
+  beBtn.classList.toggle('on', beOnly);
+  render();
+};
+viewBtn.onclick = () => {
+  const list = gridEl.classList.toggle('list');
+  viewBtn.classList.toggle('on', list);
+  viewBtn.textContent = list ? 'Grid' : 'Daftar';
+  savePrefs();
+};
+for (const b of document.querySelectorAll('.sz')) {
+  b.classList.toggle('on', gridEl.classList.contains(b.dataset.sz));
+  b.onclick = () => {
+    gridEl.classList.remove('s', 'm', 'l');
+    gridEl.classList.add(b.dataset.sz);
+    for (const x of document.querySelectorAll('.sz')) x.classList.toggle('on', x === b);
+    savePrefs();
+  };
+}
+if (gridEl.classList.contains('list')) { viewBtn.classList.add('on'); viewBtn.textContent = 'Grid'; }
+
+// ---- add a manual archive entry ----------------------------------------
+// The page is static (GitHub Pages, no backend), so "add" cannot POST anywhere.
+// It composes the exact command instead: one line the user can paste into chat,
+// which Clea runs as `setup_add.py`. That keeps a single writer for the archive
+// (the script, with its validation) instead of inventing a second data path.
+const form = document.getElementById('form'), fFile = document.getElementById('f-file');
+const fPrev = document.getElementById('f-prev'), fDrop = document.getElementById('f-drop');
+const fOut = document.getElementById('f-out'), fOutL = document.getElementById('f-out-l');
+const fCopy = document.getElementById('f-copy');
+let fData = '';   // data URL of the attached image, if any
+document.getElementById('add').onclick = () => { form.classList.add('on');
+  document.getElementById('f-sym').focus(); };
+document.getElementById('f-close').onclick = () => { form.classList.remove('on'); fOutL.style.display = 'none'; fOut.style.display = 'none'; fCopy.style.display = 'none'; };
+fDrop.onclick = () => fFile.click();
+fFile.onchange = () => {
+  const f = fFile.files && fFile.files[0];
+  if (!f) return;
+  if (f.size > 4 * 1024 * 1024) { alert('Gambar terlalu besar (maks 4 MB).'); return; }
+  const r = new FileReader();
+  r.onload = () => {
+    fData = String(r.result);
+    fPrev.src = fData; fPrev.style.display = 'block';
+    fDrop.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB) — klik untuk ganti';
+  };
+  r.readAsDataURL(f);
+};
+document.getElementById('f-make').onclick = () => {
+  const g = id => (document.getElementById(id).value || '').trim();
+  const sym = g('f-sym').toUpperCase();
+  if (!/^[A-Z0-9]+-USDT$/.test(sym)) { alert('Simbol harus format BTC-USDT.'); return; }
+  const num = id => { const v = parseFloat(g(id)); return isFinite(v) ? v : null; };
+  const entry = num('f-entry'), sl = num('f-sl');
+  const tp = ['f-tp1', 'f-tp2', 'f-tp3'].map(num);
+  if (entry == null || sl == null) { alert('Entry dan SL wajib diisi.'); return; }
+  if (entry === sl) { alert('Entry dan SL tidak boleh sama.'); return; }
+  if (!tp.some(v => v != null)) { alert('Isi minimal TP1.'); return; }
+  const cmd = ['setup_add.py', '--symbol ' + sym, '--side ' + g('f-side'),
+    '--entry ' + entry, '--sl ' + sl,
+    '--tp1 ' + (tp[0] ?? 'null'), '--tp2 ' + (tp[1] ?? 'null'), '--tp3 ' + (tp[2] ?? 'null'),
+    '--source ' + g('f-src'),
+    g('f-note') ? '--note ' + JSON.stringify(g('f-note')) : '',
+    fData ? '--image "TEMPANG" ' : ''].filter(Boolean).join(' ');
+  const payload = 'Tambah arsip setup:' + '
+```
+' + cmd + '
+```' +
+    (fData ? '
+(lampiran gambar menyusul di chat)' : '');
+  fOut.value = payload; fOutL.style.display = 'block'; fOut.style.display = 'block';
+  fCopy.style.display = 'inline-block';
+  fCopy.onclick = () => { fOut.select(); document.execCommand('copy'); fCopy.textContent = 'Tersalin'; };
+};
 render();
 </script></body></html>
