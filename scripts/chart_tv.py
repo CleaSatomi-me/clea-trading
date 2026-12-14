@@ -71,6 +71,9 @@ border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;
 -webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
 #tabbar::-webkit-scrollbar{display:none}
 #tabs{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+#arsip{margin-left:auto;flex:0 0 auto;color:#9fb0cc;text-decoration:none;
+font-size:12px;padding:5px 9px;border:1px solid #2a3345;border-radius:8px}
+#arsip:hover{color:#fff;border-color:var(--acc)}
 .tab{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
 background:var(--panel);color:var(--dim);border:1px solid var(--line);
 border-radius:6px;padding:4px 6px 4px 9px;font-size:12.5px;line-height:1.25;
@@ -107,7 +110,8 @@ white-space:nowrap;flex:0 0 auto}
     <a href="./index.html">&larr; dashboard</a>
   </div>
 </header>
-<div id="tabbar" aria-label="Tab chart"><div id="tabs" role="tablist"></div></div>
+<div id="tabbar" aria-label="Tab chart"><div id="tabs" role="tablist"></div>
+<a id="arsip" href="./setups.html" title="Arsip screenshot setup">Arsip ↗</a></div>
 <div id="tv"></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
