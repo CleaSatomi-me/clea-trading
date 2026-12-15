@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-15T16:45:12+07:00",
- "count": 119,
+ "newest_at": "2026-12-15T17:45:34+07:00",
+ "count": 120,
  "items": [
+  {
+   "id": 157,
+   "symbol": "BNB-USDT",
+   "img": "setups/BNB-USDT_20261215-174534_a8ec6eec.png",
+   "local": 0,
+   "created_at": "2026-12-15T17:45:34+07:00",
+   "source": "v2",
+   "entry": 431.4365142857143,
+   "sl": 434.8,
+   "tp1": 424.99,
+   "tp2": 421.72,
+   "tp3": 418.45,
+   "note": "auto: trade opened",
+   "sl_now": 434.8,
+   "be": 0,
+   "sl_initial": 434.8
+  },
+  {
+   "id": 156,
+   "symbol": "DGAI-USDT",
+   "img": "setups/DGAI-USDT_20261215-174525_7820c105.png",
+   "local": 0,
+   "created_at": "2026-12-15T17:45:25+07:00",
+   "source": "v2",
+   "entry": 0.8262504285714286,
+   "sl": 0.83415,
+   "tp1": 0.81111,
+   "tp2": 0.7991,
+   "tp3": 0.79575,
+   "note": "auto: trade opened",
+   "sl_now": 0.83415,
+   "be": 0,
+   "sl_initial": 0.83415
+  },
   {
    "id": 155,
    "symbol": "ETC-USDT",
@@ -1973,23 +2007,6 @@
    "sl_now": null,
    "be": 0,
    "sl_initial": 0.12824
-  },
-  {
-   "id": 14,
-   "symbol": "DGAI-USDT",
-   "img": "setups/DGAI-USDT_20261214-170510_a8d04f39.png",
-   "local": 0,
-   "created_at": "2026-12-14T17:05:10+07:00",
-   "source": "v2",
-   "entry": 0.856702,
-   "sl": 0.85015,
-   "tp1": 0.86926,
-   "tp2": 0.87563,
-   "tp3": 0.882,
-   "note": "",
-   "sl_now": null,
-   "be": 0,
-   "sl_initial": 0.85015
   },
   {
    "id": 8,
