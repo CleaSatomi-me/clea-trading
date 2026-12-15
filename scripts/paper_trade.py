@@ -347,12 +347,18 @@ def scan(symbol, interval="1h", min_stop_atr=2.5, max_stop_atr=4.0):
             "ema": (e7[i], e21[i], e50[i])}
 
 
-def load_feed(max_age_min=150, path=None):
+def load_feed(max_age_min=45, path=None):
     """Read the scanner's published signal feed.
 
     One scan, two consumers: the chat report and this ledger read the SAME
     file, so the scoreboard can never quietly measure a different strategy
     than the one being published. Returns (payload, error).
+
+    max_age_min is deliberately tight. A feed left on disk outlives a reboot:
+    after the 09:47-10:36 outage the next tick would have opened positions from
+    a signal published an hour earlier, filling at entry_lo/entry_hi -- prices
+    that no longer exist. Healthy cadence is scan :05, tick :08, so 45 minutes
+    still absorbs cron lateness while refusing a dead hour.
     """
     import datetime as _dt
     src = path or PUB
