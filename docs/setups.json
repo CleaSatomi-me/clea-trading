@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-15T08:32:19+07:00",
- "count": 95,
+ "newest_at": "2026-12-15T09:32:40+07:00",
+ "count": 96,
  "items": [
+  {
+   "id": 125,
+   "symbol": "CAP-USDT",
+   "img": "setups/CAP-USDT_20261215-093240_5a14f4a1.png",
+   "local": 0,
+   "created_at": "2026-12-15T09:32:40+07:00",
+   "source": "v2",
+   "entry": 0.12965101428571427,
+   "sl": 0.12615,
+   "tp1": 0.13446,
+   "tp2": 0.1365,
+   "tp3": 0.1434,
+   "note": "auto: trade opened",
+   "sl_now": 0.12615,
+   "be": 0,
+   "sl_initial": 0.12615
+  },
   {
    "id": 124,
    "symbol": "TRUMPSOL-USDT",
