@@ -283,6 +283,67 @@ def build_macro_pills():
     return '<div class="mrow">' + ''.join(out) + '</div>', len(out)
 
 
+
+NEWS_JSON = "/home/hermes/.hermes/cache/charts/macro_news.json"
+NEWS_EVERY = 6000   # ms each headline sits on screen
+
+
+def build_news_carousel():
+    """One-at-a-time macro news rail, sourced from public outlet RSS.
+
+    This replaces the iframe chart that used to live in .col1: a full-size
+    second page inside the overview cost the first screen and the reader
+    never reached the numbers. A headline rail is content that belongs on
+    the overview.
+
+    Every slide is rendered server-side and the first one carries .on, so a
+    reader with JS blocked still sees the newest story rather than an empty
+    box. Links open the outlet in a new tab -- the headline is the outlet's
+    words; nothing is paraphrased into our voice.
+    """
+    try:
+        with open(NEWS_JSON) as f:
+            d = json.load(f)
+    except Exception:  # noqa: BLE001 - a missing cache must not break the page
+        return ""
+    rows = d.get("rows") or []
+    if not rows:
+        return ""
+    slides = []
+    for i, r in enumerate(rows):
+        cls = " on" if i == 0 else ""
+        desc = (r.get("desc") or "").strip()
+        slides.append(
+            '<a class="nslide%s" href="%s" target="_blank" rel="noopener" '
+            'aria-hidden="%s" tabindex="%s">'
+            '<span class="ntop"><b class="nsrc">%s</b>'
+            '<span class="nwhen">%s WIB</span></span>'
+            '<span class="nttl">%s</span>%s'
+            '<span class="ncta">Baca di %s ↗</span></a>'
+            % (cls, esc(r.get("link", "")), "false" if i == 0 else "true",
+               "0" if i == 0 else "-1",
+               esc(r.get("source", "")), esc(r.get("wib", "")),
+               esc(r.get("title", "")),
+               ('<span class="ndesc">%s</span>' % esc(desc)) if desc else "",
+               esc(r.get("source", ""))))
+    dots = "".join(
+        '<button class="ndot%s" type="button" data-i="%d" aria-label="Berita %d dari %d">'
+        '</button>' % (" on" if i == 0 else "", i, i + 1, len(rows))
+        for i in range(len(rows)))
+    return (
+        '<div class="news" id="news" data-every="%d" role="region" '
+        'aria-roledescription="carousel" aria-label="Berita makro dari media">'
+        '<div class="ntrack">%s</div>'
+        '<div class="nnav">'
+        '<button class="nbtn" type="button" id="nprev" aria-label="Berita sebelumnya">‹</button>'
+        '<div class="ndots">%s</div>'
+        '<button class="nbtn" type="button" id="nnext" aria-label="Berita berikutnya">›</button>'
+        '</div>'
+        '<div class="nmeta">Sumber: CNBC · BBC · Investing.com · Cointelegraph · '
+        'diperbarui %s WIB</div>'
+        '</div>' % (NEWS_EVERY, "".join(slides), dots,
+                    esc(d.get("updated_wib", ""))))
+
 def favicon_b64(kind):
     """Base64 the favicon assets, tolerating their absence.
 
@@ -1024,17 +1085,43 @@ tr:last-child td{border-bottom:0}
   box-shadow:0 6px 18px -8px rgba(55,213,255,.8)}
 
 
-/* ── chart frame ── */
-.chartwrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;
-  background:#131722;line-height:0}
-.chartwrap iframe{display:block;width:100%;height:clamp(340px,54vh,620px);border:0}
-.chartfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;
-  margin-top:9px;flex-wrap:wrap}
-.chartfoot .dim2{font-size:10.5px}
-.mini{font-size:10.5px;font-weight:650;padding:4px 9px;border-radius:7px;
-  border:1px solid var(--line);color:#c3cedb;white-space:nowrap}
-.mini:hover{border-color:rgba(55,213,255,.45);color:#dff7ff}
-
+/* ── macro news rail (replaces the old iframe chart frame) ── */
+.news{display:flex;flex-direction:column}
+.ntrack{position:relative;min-height:178px}
+.nslide{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;
+  padding:13px 14px;border-radius:12px;text-decoration:none;opacity:0;
+  visibility:hidden;transform:translateY(6px);
+  background:linear-gradient(150deg,rgba(55,213,255,.07),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.09);
+  transition:opacity .22s ease,transform .22s ease,visibility .22s}
+.nslide.on{opacity:1;visibility:visible;transform:none}
+.nslide:hover{border-color:rgba(55,213,255,.45)}
+.ntop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nsrc{font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+  color:#8ea6bd;background:rgba(255,255,255,.06);border-radius:4px;padding:1px 5px}
+.nwhen{font-size:10px;color:#7e8fa3;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.nttl{font-size:13.5px;line-height:1.42;font-weight:650;color:#eaf2fa;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ndesc{font-size:11.5px;line-height:1.5;color:#9fb0c2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ncta{font-size:10.5px;font-weight:650;color:#7ce0ff;margin-top:auto}
+.nnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.nbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:#c3cedb;font-size:15px;line-height:1;
+  cursor:pointer;flex:0 0 auto}
+.nbtn:hover{border-color:rgba(55,213,255,.45);color:#dff7ff}
+.ndots{display:flex;gap:5px;align-items:center;justify-content:center;flex:1;min-width:0;flex-wrap:wrap}
+.ndot{width:6px;height:6px;padding:0;border-radius:50%;border:0;cursor:pointer;
+  background:rgba(255,255,255,.16)}
+.ndot.on{background:var(--acc);box-shadow:0 0 0 3px rgba(55,213,255,.16)}
+.nmeta{font-size:9.5px;color:#63707f;margin-top:7px;line-height:1.5}
+@media(max-width:560px){
+  .ntrack{min-height:206px}
+  .nttl{font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nslide{transition:none}
+}
 /* ── table toolbar + paging ── */
 .tblbar{display:flex;gap:8px;align-items:center;margin-bottom:9px;flex-wrap:wrap}
 .q{flex:1 1 150px;min-width:120px;background:rgba(255,255,255,.045);border:1px solid var(--line);
@@ -1083,7 +1170,6 @@ tr:last-child td{border-bottom:0}
   .tabs{top:2px}
   .tab{font-size:11.5px;padding:7px 6px}
   .scrollbox{max-height:60vh}
-  .chartwrap iframe{height:clamp(240px,38vh,380px)}
 }
 
 /* ── warn ── */
@@ -1128,10 +1214,7 @@ tr:last-child td{border-bottom:0}
   .pane.grid2{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
   /* chart column sticks and fills the screen while the right column scrolls */
   .pane.grid2 .col1{position:sticky;top:56px;align-self:start}
-  .pane.grid2 .col1 .card{display:flex;flex-direction:column;margin-bottom:0}
-  .pane.grid2 .col1 .chartwrap{flex:1 1 auto;min-height:0}
-  .pane.grid2 .chartwrap iframe{height:calc(100vh - 404px);min-height:300px;max-height:none}
-  .pane.grid2 .chartfoot{display:none}
+  .pane.grid2 .col1 .card{margin-bottom:0}
   .pane.grid2 .col1 h2{margin-bottom:8px}
 }
 @media(min-width:1080px){ .pane.grid2 .col2{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;align-content:start} }
@@ -1229,16 +1312,8 @@ tr:last-child td{border-bottom:0}
 <div id="pane-ringkas" class="pane grid2">
 <div class="col1">
 <div class="card">
-  <h2>Chart <span class="cnt">BingX perpetual · 1H</span></h2>
-  <div class="chartwrap">
-    <iframe src="./setup.html?embed=1&sym=BTC-USDT" title="Setup chart"
-            loading="lazy" referrerpolicy="no-referrer"></iframe>
-  </div>
-  <div class="chartfoot">
-    <span class="dim2">Chart dari halaman terpisah supaya ringan — satu iframe,
-    bukan widget berat di dalam halaman ini.</span>
-    <a class="mini" href="./setup.html" target="_blank" rel="noopener">Buka layar penuh ↗</a>
-  </div>
+  <h2>Berita &amp; laporan <span class="cnt">sumber media · auto</span></h2>
+  @@NEWSRAIL@@
 </div>
 </div>
 
@@ -1729,6 +1804,62 @@ tr:last-child td{border-bottom:0}
   }
   clock(); setInterval(clock, 15000);
 })();
+
+// Macro news rail. Same discipline as the ticker rotator: exactly one slide is
+// visible; timers stop on a hidden tab and on hover (a reader mid-headline must
+// not have it swapped away). prev/next and the dots are explicit controls so the
+// rail is usable without waiting for the interval.
+(function(){
+  var rail = document.getElementById('news');
+  if (!rail) return;
+  var slides = rail.querySelectorAll('.nslide');
+  if (slides.length < 2) {
+    // Single story: no rotation, and no dead arrows either.
+    var nav1 = rail.querySelector('.nnav');
+    if (nav1) nav1.style.display = 'none';
+    return;
+  }
+  var dots = rail.querySelectorAll('.ndot');
+  var every = parseInt(rail.getAttribute('data-every'), 10) || 6000;
+  var i = 0, timer = null, paused = false;
+  function show(n){
+    i = (n + slides.length) % slides.length;
+    for (var k = 0; k < slides.length; k++) {
+      var on = k === i;
+      slides[k].classList.toggle('on', on);
+      slides[k].setAttribute('aria-hidden', on ? 'false' : 'true');
+      slides[k].setAttribute('tabindex', on ? '0' : '-1');
+      if (dots[k]) dots[k].classList.toggle('on', on);
+    }
+  }
+  function start(){
+    if (timer || paused) return;
+    timer = setInterval(function(){
+      // Clear first, then bring the next in: stacking two visible slides made a
+      // ghosted double line on the ticker, the same trap applies here.
+      show(i + 1);
+    }, every);
+  }
+  function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+  rail.addEventListener('mouseenter', function(){ paused = true; stop(); });
+  rail.addEventListener('mouseleave', function(){ paused = false; start(); });
+  rail.addEventListener('focusin', function(){ paused = true; stop(); });
+  rail.addEventListener('focusout', function(){ paused = false; start(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stop(); else start();
+  });
+  var prev = document.getElementById('nprev');
+  var next = document.getElementById('nnext');
+  if (prev) prev.addEventListener('click', function(){ show(i - 1); });
+  if (next) next.addEventListener('click', function(){ show(i + 1); });
+  for (var d = 0; d < dots.length; d++) {
+    (function(n){
+      dots[n].addEventListener('click', function(){ show(n); });
+    })(d);
+  }
+  show(0);
+  start();
+})();
 </script>
 </body></html>
 """
@@ -1754,6 +1885,12 @@ tr:last-child td{border-bottom:0}
         # not the raw cache row count. Otherwise the card said "9 rilis" over an
         # 8-pill row because one row was dropped for having no forecast.
         "@@MACROPILLS@@": _mp_html,
+        # News rail replaces the old iframe chart in .col1. An empty string is a
+        # valid render when the RSS cache is missing -- the card then shows the
+        # fallback line below instead of a dead iframe.
+        "@@NEWSRAIL@@": build_news_carousel() or
+                        '<div class="dim2">Belum ada berita tersimpan. '
+                        'Fetcher jalan tiap jam bersama laporan makro.</div>',
         "@@NRES@@": str(_mp_n),
         # Quiet hours must be VISIBLE, not just enforced. A visitor who opens the
         # page at 02:00 and sees 0 signals would otherwise read it as a broken

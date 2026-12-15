@@ -16,6 +16,10 @@ S="$HOME/.hermes/scripts"
 # It was added next to the calendar but nothing ever invoked it, so the
 # panel sat on a week-old cache while econ_events.json moved hourly.
 /usr/bin/python3 "$S/econ_results.py" || true
+# macro_news.py fills the news rail in the overview column that replaced
+# the iframe chart. Same cadence as the calendar: an hourly headline list
+# is the point, and a failure must not stop the dashboard rebuild.
+/usr/bin/python3 "$S/macro_news.py" || true
 /usr/bin/python3 "$S/dashboard.py"
 
 # NO sync_repo.sh here, deliberately.

@@ -20,7 +20,7 @@ cd "$REPO"
 
 FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export_xlsx.py sync_repo.sh chart_tv.py prices.py postmortem.py snap.sh
   hourly_log.py hourly_publish.sh quiet_hours.py tf4_context.py econ_calendar.py
-  econ_results.py
+  econ_results.py macro_news.py
   hourly_signal_scan_v3.py tp_counterfactual.py backfill_mfe.py fib.py sweep_fib.py
   diary_bg.sh chart.py trim_journal.py 9router_watchdog.sh paper_flex.py
   setup_shot.py setup_page.py archive_new.py setup_backfill.py chop_guard.py dry_scan.py
