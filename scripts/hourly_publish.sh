@@ -12,6 +12,10 @@ S="$HOME/.hermes/scripts"
 
 /usr/bin/python3 "$S/hourly_log.py"
 /usr/bin/python3 "$S/econ_calendar.py" || true
+# econ_results.py feeds the "Laporan Makro" pill row (actual vs forecast).
+# It was added next to the calendar but nothing ever invoked it, so the
+# panel sat on a week-old cache while econ_events.json moved hourly.
+/usr/bin/python3 "$S/econ_results.py" || true
 /usr/bin/python3 "$S/dashboard.py"
 
 # NO sync_repo.sh here, deliberately.
