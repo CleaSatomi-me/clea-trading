@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-16T17:09:28+07:00",
- "count": 146,
+ "newest_at": "2026-12-16T18:09:35+07:00",
+ "count": 147,
  "items": [
+  {
+   "id": 204,
+   "symbol": "LIGHTER-USDT",
+   "img": "setups/LIGHTER-USDT_20261216-180935_0bbae678.png",
+   "local": 0,
+   "created_at": "2026-12-16T18:09:35+07:00",
+   "source": "v2",
+   "entry": 2.1886714285714284,
+   "sl": 2.1609,
+   "tp1": 2.2419,
+   "tp2": 2.2683,
+   "tp3": 2.2959,
+   "note": "auto: trade opened",
+   "sl_now": 2.1609,
+   "be": 0,
+   "sl_initial": 2.1609
+  },
   {
    "id": 203,
    "symbol": "TAO-USDT",
