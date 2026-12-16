@@ -42,6 +42,12 @@ FEEDS = [
     ("BBC",       "UK", "https://feeds.bbci.co.uk/news/business/rss.xml", 5),
     ("Investing", "GL", "https://www.investing.com/rss/news.rss", 4),
     ("Cointelegraph", "CR", "https://cointelegraph.com/rss", 3),
+    # Bitcoin Magazine: reachable only at /feed (the /rss path 301s to an HTML
+    # page). Lookonchain was requested too but is not reachable from this box:
+    # lookonchain.com times out (DNS resolves, TCP never connects), its Medium
+    # mirror returns a single FAQ item, xurl has no auth, and the public X
+    # mirrors answer 410/451. Left out rather than stubbed.
+    ("Bitcoin Magazine", "CR", "https://bitcoinmagazine.com/feed", 3),
 ]
 
 # Words that make a headline relevant to a 1H crypto book. A headline needs one
@@ -62,6 +68,7 @@ OUTLET_LABEL = {
     "BBC": "BBC",
     "Investing": "Investing.com",
     "Cointelegraph": "Cointelegraph",
+    "Bitcoin Magazine": "Bitcoin Magazine",
 }
 
 
@@ -107,10 +114,48 @@ def _norm(title):
     return re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
 
 
+def _image(it):
+    """Best available article image, or ''. Outlets expose it four ways.
+
+    Order: explicit media:thumbnail (BBC), media:content image (some WP feeds),
+    enclosure of an image type (Investing.com, Cointelegraph), then the first
+    <img> inside the content/description HTML (Bitcoin Magazine). CNBC's RSS
+    carries none of these -- an item without one renders text-only, which is
+    still complete, so a missing image is not a reason to drop the story.
+    """
+    media_ns = "{http://search.yahoo.com/mrss/}"
+    for el in it.iter():
+        tag = el.tag.split("}")[-1]
+        url = (el.attrib.get("url") or "").strip()
+        if not url:
+            continue
+        if tag == "thumbnail" and el.tag.startswith(media_ns):
+            return url
+        if tag == "content" and el.tag.startswith(media_ns) and el.attrib.get("medium") in (None, "image"):
+            return url
+        if tag == "enclosure" and (el.attrib.get("type") or "").startswith("image/"):
+            return url
+    html = (it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "") + \
+           (it.findtext("description") or "")
+    m = re.search(r'<img[^>]+src=["\']([^"\']+)', html, re.I)
+    return m.group(1) if m else ""
+
+
+def _sanitize(raw):
+    """Escape bare ampersands so strict XML parsers accept WordPress feeds.
+
+    Bitcoin Magazine emits &nbsp; / &#8217; without the entities being declared,
+    which makes ElementTree raise "undefined entity" and would silently drop
+    the whole feed. Only untouched & are rewritten; existing entities stay.
+    """
+    txt = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    return re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)", "&amp;", txt)
+
+
 def parse_feed(raw, outlet, region, cap):
     out = []
     try:
-        root = ET.fromstring(raw)
+        root = ET.fromstring(_sanitize(raw))
     except ET.ParseError:
         return out
     ch = root.find("channel")
@@ -136,6 +181,7 @@ def parse_feed(raw, outlet, region, cap):
             "ts": ts,
             "wib": datetime.fromtimestamp(ts, WIB).strftime("%d-%m %H:%M"),
             "desc": _clean(it.findtext("description")),
+            "img": _image(it),
         })
     return out
 

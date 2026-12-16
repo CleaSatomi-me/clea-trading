@@ -313,15 +313,27 @@ def build_news_carousel():
     for i, r in enumerate(rows):
         cls = " on" if i == 0 else ""
         desc = (r.get("desc") or "").strip()
+        img = (r.get("img") or "").strip()
+        if not img:
+            cls += " nothumb"
+        # Lazy + no-referrer: the thumbnail is loaded from the outlet's CDN, and
+        # sending our page as the referrer leaks the dashboard URL to 5 outlets.
+        # onerror drops the frame so a dead CDN image leaves a clean text slide
+        # instead of a broken-image glyph. No width/height guessing: the frame
+        # is sized by CSS and object-fit crops.
+        thumb = ('<span class="nthumb"><img src="%s" alt="" loading="lazy" '
+                 'referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'
+                 '</span>' % esc(img)) if img else ""
         slides.append(
             '<a class="nslide%s" href="%s" target="_blank" rel="noopener" '
             'aria-hidden="%s" tabindex="%s">'
+            '%s'
             '<span class="ntop"><b class="nsrc">%s</b>'
             '<span class="nwhen">%s WIB</span></span>'
             '<span class="nttl">%s</span>%s'
             '<span class="ncta">Baca di %s ↗</span></a>'
             % (cls, esc(r.get("link", "")), "false" if i == 0 else "true",
-               "0" if i == 0 else "-1",
+               "0" if i == 0 else "-1", thumb,
                esc(r.get("source", "")), esc(r.get("wib", "")),
                esc(r.get("title", "")),
                ('<span class="ndesc">%s</span>' % esc(desc)) if desc else "",
@@ -1088,23 +1100,33 @@ tr:last-child td{border-bottom:0}
 /* ── macro news rail (replaces the old iframe chart frame) ── */
 .news{display:flex;flex-direction:column}
 .ntrack{position:relative;min-height:178px}
-.nslide{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;
-  padding:13px 14px;border-radius:12px;text-decoration:none;opacity:0;
-  visibility:hidden;transform:translateY(6px);
+.nslide{position:absolute;inset:0;display:grid;grid-template-columns:96px minmax(0,1fr);
+  grid-template-rows:auto auto 1fr auto;column-gap:11px;row-gap:5px;
+  align-content:start;padding:11px 12px;border-radius:12px;text-decoration:none;
+  opacity:0;visibility:hidden;transform:translateY(6px);
   background:linear-gradient(150deg,rgba(55,213,255,.07),rgba(255,255,255,.02));
   border:1px solid rgba(255,255,255,.09);
   transition:opacity .22s ease,transform .22s ease,visibility .22s}
+/* A slide without an image keeps the text readable by spanning both columns:
+   CNBC's RSS carries no thumbnail, and a 96px empty gutter would look broken. */
+.nslide.nothumb{grid-template-columns:minmax(0,1fr)}
+.nslide.nothumb>*{grid-column:1}
+.nthumb{grid-column:1;grid-row:1 / span 4;align-self:start;display:block;
+  width:96px;height:96px;border-radius:9px;overflow:hidden;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.nthumb img{display:block;width:100%;height:100%;object-fit:cover}
 .nslide.on{opacity:1;visibility:visible;transform:none}
 .nslide:hover{border-color:rgba(55,213,255,.45)}
-.ntop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ntop{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  grid-column:2;min-width:0}
 .nsrc{font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
   color:#8ea6bd;background:rgba(255,255,255,.06);border-radius:4px;padding:1px 5px}
 .nwhen{font-size:10px;color:#7e8fa3;font-variant-numeric:tabular-nums;flex:0 0 auto}
-.nttl{font-size:13.5px;line-height:1.42;font-weight:650;color:#eaf2fa;
+.nttl{grid-column:2;font-size:13px;line-height:1.4;font-weight:650;color:#eaf2fa;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ndesc{font-size:11.5px;line-height:1.5;color:#9fb0c2;
+.ndesc{grid-column:2;font-size:11px;line-height:1.45;color:#9fb0c2;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ncta{font-size:10.5px;font-weight:650;color:#7ce0ff;margin-top:auto}
+.ncta{grid-column:2;font-size:10.5px;font-weight:650;color:#7ce0ff;margin-top:auto}
 .nnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
 .nbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
   background:rgba(255,255,255,.04);color:#c3cedb;font-size:15px;line-height:1;
@@ -1116,8 +1138,16 @@ tr:last-child td{border-bottom:0}
 .ndot.on{background:var(--acc);box-shadow:0 0 0 3px rgba(55,213,255,.16)}
 .nmeta{font-size:9.5px;color:#63707f;margin-top:7px;line-height:1.5}
 @media(max-width:560px){
-  .ntrack{min-height:206px}
+  /* 232px, not 214: with a 3-line title the description (clamped to 2 lines)
+     still needed 22px more and was clipped inside the slide. */
+  .ntrack{min-height:232px}
   .nttl{font-size:12.5px}
+  .nslide{grid-template-columns:78px minmax(0,1fr);column-gap:9px}
+  .nthumb{width:78px;height:78px}
+  /* On a phone the thumb and the text both need the width, so the description
+     is the first thing to go -- the headline and the source link carry the
+     story, and a half-sliced line reads worse than none. */
+  .ndesc{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   .nslide{transition:none}
