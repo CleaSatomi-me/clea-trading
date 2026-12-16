@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-16T14:06:20+07:00",
- "count": 135,
+ "newest_at": "2026-12-16T15:06:40+07:00",
+ "count": 136,
  "items": [
+  {
+   "id": 187,
+   "symbol": "XTZ-USDT",
+   "img": "setups/XTZ-USDT_20261216-150640_e373a401.png",
+   "local": 0,
+   "created_at": "2026-12-16T15:06:40+07:00",
+   "source": "v3",
+   "entry": 0.1762375714285714,
+   "sl": 0.17903,
+   "tp1": 0.17353,
+   "tp2": 0.1708,
+   "tp3": 0.16803,
+   "note": "auto: trade opened",
+   "sl_now": 0.17903,
+   "be": 0,
+   "sl_initial": 0.17903
+  },
+  {
+   "id": 186,
+   "symbol": "ZEC-USDT",
+   "img": "setups/ZEC-USDT_20261216-150632_3d42784e.png",
+   "local": 0,
+   "created_at": "2026-12-16T15:06:32+07:00",
+   "source": "v2",
+   "entry": 620.1579,
+   "sl": 636.61,
+   "tp1": 595.38,
+   "tp2": 587.83,
+   "tp3": 571.57,
+   "note": "auto: trade opened",
+   "sl_now": 636.61,
+   "be": 0,
+   "sl_initial": 636.61
+  },
   {
    "id": 185,
    "symbol": "VIRTUAL-USDT",
@@ -1956,23 +1990,6 @@
    "sl_now": null,
    "be": 0,
    "sl_initial": 0.98902
-  },
-  {
-   "id": 59,
-   "symbol": "XTZ-USDT",
-   "img": "setups/XTZ-USDT_20261214-191843_15155b6e.png",
-   "local": 0,
-   "created_at": "2026-12-14T19:18:43+07:00",
-   "source": "v2",
-   "entry": 0.18721457142857142,
-   "sl": 0.18849,
-   "tp1": 0.18477,
-   "tp2": 0.1844,
-   "tp3": 0.18353,
-   "note": "auto: trade opened",
-   "sl_now": null,
-   "be": 0,
-   "sl_initial": 0.18849
   },
   {
    "id": 58,
