@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-17T12:20:55+07:00",
+ "newest_at": "2026-12-17T13:21:50+07:00",
  "count": 173,
  "items": [
+  {
+   "id": 264,
+   "symbol": "PHAROS-USDT",
+   "img": "setups/PHAROS-USDT_20261217-132150_3dd18c6e.png",
+   "local": 0,
+   "created_at": "2026-12-17T13:21:50+07:00",
+   "source": "v2",
+   "entry": 0.6988702857142857,
+   "sl": 0.68914,
+   "tp1": 0.7184,
+   "tp2": 0.72698,
+   "tp3": 0.73644,
+   "note": "auto: trade opened",
+   "sl_now": 0.68914,
+   "be": 0,
+   "sl_initial": 0.68914
+  },
+  {
+   "id": 263,
+   "symbol": "BR-USDT",
+   "img": "setups/BR-USDT_20261217-132144_3a7dfbf1.png",
+   "local": 0,
+   "created_at": "2026-12-17T13:21:44+07:00",
+   "source": "v2",
+   "entry": 0.3499807142857143,
+   "sl": 0.32962,
+   "tp1": 0.3999,
+   "tp2": 0.4059,
+   "tp3": 0.4178,
+   "note": "auto: trade opened",
+   "sl_now": 0.32962,
+   "be": 0,
+   "sl_initial": 0.32962
+  },
   {
    "id": 262,
    "symbol": "HYPE-USDT",
@@ -1788,23 +1822,6 @@
    "sl_initial": 0.75349
   },
   {
-   "id": 150,
-   "symbol": "BR-USDT",
-   "img": "setups/BR-USDT_20261215-164428_4d703f24.png",
-   "local": 0,
-   "created_at": "2026-12-15T16:44:28+07:00",
-   "source": "v2",
-   "entry": 0.30506171428571427,
-   "sl": 0.28785,
-   "tp1": 0.3375,
-   "tp2": 0.35405,
-   "tp3": 0.3706,
-   "note": "auto: trade opened",
-   "sl_now": 0.28785,
-   "be": 0,
-   "sl_initial": 0.28785
-  },
-  {
    "id": 146,
    "symbol": "WLD-USDT",
    "img": "setups/WLD-USDT_20261215-154353_a10f35c5.png",
@@ -2925,23 +2942,6 @@
    "sl_now": null,
    "be": 0,
    "sl_initial": 0.47781
-  },
-  {
-   "id": 7,
-   "symbol": "PHAROS-USDT",
-   "img": "setups/PHAROS-USDT_20261214-170340_dad0e85f.png",
-   "local": 0,
-   "created_at": "2026-12-14T17:03:40+07:00",
-   "source": "v3",
-   "entry": 0.7297138571428572,
-   "sl": 0.66427,
-   "tp1": 0.79259,
-   "tp2": 0.85675,
-   "tp3": 0.98507,
-   "note": "",
-   "sl_now": null,
-   "be": 0,
-   "sl_initial": 0.66427
   }
  ]
 }
