@@ -331,13 +331,15 @@ def build_news_carousel():
             '<span class="ntop"><b class="nsrc">%s</b>'
             '<span class="nwhen">%s WIB</span></span>'
             '<span class="nttl">%s</span>%s'
-            '<span class="ncta">Baca di %s ↗</span></a>'
+            '<span class="ncta">%s</span></a>'
             % (cls, esc(r.get("link", "")), "false" if i == 0 else "true",
                "0" if i == 0 else "-1", thumb,
                esc(r.get("source", "")), esc(r.get("wib", "")),
                esc(r.get("title", "")),
                ('<span class="ndesc">%s</span>' % esc(desc)) if desc else "",
-               esc(r.get("source", ""))))
+               # Telegram items link to a post, not an article -- say so.
+               "Baca di Telegram ↗" if r.get("via") == "telegram"
+               else "Baca di %s ↗" % esc(r.get("source", ""))))
     dots = "".join(
         '<button class="ndot%s" type="button" data-i="%d" aria-label="Berita %d dari %d">'
         '</button>' % (" on" if i == 0 else "", i, i + 1, len(rows))

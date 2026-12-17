@@ -84,9 +84,11 @@ OUTLET_LABEL = {
     "Investing": "Investing.com",
     "Cointelegraph": "Cointelegraph",
     "Bitcoin Magazine": "Bitcoin Magazine",
-    "Bloomberg": "Bloomberg · TG",
-    "Watcher Guru": "Watcher Guru · TG",
-    "FinancialJuice": "FinancialJuice · TG",
+    # Brand only; the dashboard marks Telegram provenance in the link label
+    # ("Baca di Telegram") so the small badge stays one line on a phone.
+    "Bloomberg": "Bloomberg",
+    "Watcher Guru": "Watcher Guru",
+    "FinancialJuice": "FinancialJuice",
 }
 
 
