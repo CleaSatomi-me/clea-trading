@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-17T20:29:18+07:00",
+ "newest_at": "2026-12-17T21:16:21+07:00",
  "count": 179,
  "items": [
+  {
+   "id": 275,
+   "symbol": "DGAI-USDT",
+   "img": "setups/DGAI-USDT_20261217-211621_05eed145.png",
+   "local": 0,
+   "created_at": "2026-12-17T21:16:21+07:00",
+   "source": "v2",
+   "entry": 0.8158792857142857,
+   "sl": 0.81014,
+   "tp1": 0.828,
+   "tp2": 0.83246,
+   "tp3": 0.83804,
+   "note": "auto: trade opened",
+   "sl_now": 0.81014,
+   "be": 0,
+   "sl_initial": 0.81014
+  },
   {
    "id": 274,
    "symbol": "TAO-USDT",
@@ -1888,23 +1905,6 @@
    "sl_now": 0.192555,
    "be": 1,
    "sl_initial": 0.19678
-  },
-  {
-   "id": 156,
-   "symbol": "DGAI-USDT",
-   "img": "setups/DGAI-USDT_20261215-174525_7820c105.png",
-   "local": 0,
-   "created_at": "2026-12-15T17:45:25+07:00",
-   "source": "v2",
-   "entry": 0.8262504285714286,
-   "sl": 0.83415,
-   "tp1": 0.81111,
-   "tp2": 0.7991,
-   "tp3": 0.79575,
-   "note": "auto: trade opened",
-   "sl_now": 0.83415,
-   "be": 0,
-   "sl_initial": 0.83415
   },
   {
    "id": 155,
