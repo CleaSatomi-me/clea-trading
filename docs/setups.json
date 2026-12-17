@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-17T19:27:45+07:00",
- "count": 178,
+ "newest_at": "2026-12-17T20:29:18+07:00",
+ "count": 179,
  "items": [
+  {
+   "id": 274,
+   "symbol": "TAO-USDT",
+   "img": "setups/TAO-USDT_20261217-202918_7ea170be.png",
+   "local": 0,
+   "created_at": "2026-12-17T20:29:18+07:00",
+   "source": "v2",
+   "entry": 159.93037142857142,
+   "sl": 158.48,
+   "tp1": 162.71,
+   "tp2": 164.12,
+   "tp3": 165.53,
+   "note": "auto: trade opened",
+   "sl_now": 158.48,
+   "be": 0,
+   "sl_initial": 158.48
+  },
+  {
+   "id": 273,
+   "symbol": "VVV-USDT",
+   "img": "setups/VVV-USDT_20261217-202905_95b0c239.png",
+   "local": 0,
+   "created_at": "2026-12-17T20:29:05+07:00",
+   "source": "v2",
+   "entry": 26.178808571428572,
+   "sl": 25.898,
+   "tp1": 26.761,
+   "tp2": 26.99,
+   "tp3": 27.162,
+   "note": "auto: trade opened",
+   "sl_now": 25.898,
+   "be": 0,
+   "sl_initial": 25.898
+  },
   {
    "id": 272,
    "symbol": "XTZ-USDT",
@@ -2330,23 +2364,6 @@
    "sl_now": 0.22627,
    "be": 0,
    "sl_initial": 0.22627
-  },
-  {
-   "id": 116,
-   "symbol": "TAO-USDT",
-   "img": "setups/TAO-USDT_20261215-073107_7c07df54.png",
-   "local": 0,
-   "created_at": "2026-12-15T07:31:07+07:00",
-   "source": "v2",
-   "entry": 144.8983,
-   "sl": 151.1,
-   "tp1": 132.68,
-   "tp2": 126.54,
-   "tp3": 120.4,
-   "note": "auto: trade opened",
-   "sl_now": 151.1,
-   "be": 0,
-   "sl_initial": 151.1
   },
   {
    "id": 114,

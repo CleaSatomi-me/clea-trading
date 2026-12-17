@@ -376,13 +376,103 @@ def load_feed(max_age_min=45, path=None):
 
 
 def _fingerprint(sig):
-    """Anchor identity on the structural level, not the pair name.
-
-    A pair can produce a genuinely new setup later; what makes a signal 'the
-    same one' is that it points at the same level. Without this the ledger
-    would reopen the identical trade every hour it stays in the feed.
-    """
+    """Anchor identity on the structural level, not the pair name."""
     return (sig["sym"], sig["side"], round(float(sig["sl"]), 6), round(float(sig["tp"][0]), 6))
+
+
+# How far a re-derived level may drift and still count as "the same setup".
+# 0.3% of price is ~1/15 of a typical stop (median stop here is 4-5% from
+# entry), so genuinely new levels -- which differ by a tenth of a stop or more
+# -- still pass; only recomputation noise on the SAME swing gets caught.
+# Measured on the closed book: 0.3% would have blocked 35 v2 entries worth
+# +$3.0k / +14.2R, all of which were the same move counted twice. Tighter
+# (0.2%) still catches 24 of them, looser (1%) starts eating distinct setups.
+DUP_TOL = 0.003
+SEEN_TTL_DAYS = 7
+
+
+def _geom(sig):
+    return (sig["sym"], sig["side"], float(sig["sl"]), float(sig["tp"][0]))
+
+
+def _same_level(a, b):
+    """Same pair, same direction, and both levels within DUP_TOL of each other."""
+    if a[0] != b[0] or a[1] != b[1]:
+        return False
+    for x, y in ((a[2], b[2]), (a[3], b[3])):
+        if not y or abs(x - y) / max(abs(y), 1e-12) > DUP_TOL:
+            return False
+    return True
+
+
+def _seen_geom(key):
+    """Parse a `seen` key back into geometry, or None if it is not parseable.
+
+    Two formats are in the wild: the current 5-field
+    `book|SYM|side|sl|tp1`, and legacy 4-field `SYM|side|sl|tp1` written
+    before seen was scoped per book. Legacy keys are treated as book-agnostic:
+    they were created when one fingerprint blocked both scoreboards, and
+    pretending otherwise would free levels that were already traded.
+    """
+    p = key.split("|")
+    try:
+        if len(p) == 5:
+            return p[0], p[1], p[2], float(p[3]), float(p[4])
+        if len(p) == 4:
+            return "*", p[0], p[1], float(p[2]), float(p[3])
+    except ValueError:
+        return None
+    return None
+
+
+def _closed_taken(d, sig, version):
+    """Durable fallback: the closed book is the permanent record.
+
+    `seen` is a 7-day ring that a restore-from-backup can wipe, and a wiped
+    ring means the next scan happily reopens every level it took last week.
+    The closed list carries the same geometry plus its book, so the rule can
+    always be re-derived from it. Symbols are compared as CONTRACTS here (the
+    ledger stores TAO-USDT, the feed says TAO/USDT).
+    """
+    g = _geom(sig)
+    c_sym = _api_symbol(sig["sym"], sig.get("api_sym")).upper()
+    cutoff = time.time() - SEEN_TTL_DAYS * 86400
+    for c in d.get("closed", []):
+        if c.get("source") != version:
+            continue
+        if (c.get("opened_at") or 0) < cutoff:
+            continue
+        sl = c.get("sl_initial") or c.get("sl")
+        tp = c.get("tp") or []
+        if not sl or not tp:
+            continue
+        if _same_level((c.get("symbol", "").upper(), (c.get("side") or "").lower(),
+                        float(sl), float(tp[0])),
+                       (c_sym, sig["side"].lower(), g[2], g[3])):
+            return True
+    return False
+
+
+def _already_taken(seen, sig, version):
+    """True if this book already took this exact level (within DUP_TOL).
+
+    Exact-string matching was the hole: a level recomputed a hair apart
+    (0.1402 vs 0.14021) produced a new fingerprint and reopened the same
+    trade. `d["seen"]` is shared by the v2 and v3 books, so the scan is
+    filtered to this book -- otherwise whichever book ran first would
+    starve the twin of the identical signal and the trade-for-trade
+    comparison would silently be between two different samples.
+    """
+    g = _geom(sig)
+    for k in seen:
+        s = _seen_geom(k)
+        if not s:
+            continue
+        if s[0] not in ("*", version):
+            continue
+        if _same_level((s[1], s[2], s[3], s[4]), g):
+            return True
+    return False
 
 
 def _api_symbol(sym, feed_sym=None):
@@ -434,8 +524,11 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
         if len(opened) >= max_open:
             skipped.append("cap %d posisi baru per tick" % max_open)
             break
-        key = "|".join(str(x) for x in _fingerprint(sig))
-        if key in seen:
+        key = "|".join([version] + [str(x) for x in _fingerprint(sig)])
+        # Tolerance match, per book: a re-derived level a hair away is the same
+        # trade, and v2 must not consume v3's copy of the identical signal.
+        if (key in seen or _already_taken(seen, sig, version)
+                or _closed_taken(d, sig, version)):
             continue
         # Compare CONTRACT to CONTRACT. The guard used to compare the ledger's
         # api symbol ("DGAI-USDT") with the feed's display label ("DGAI/USDT"),
@@ -486,7 +579,7 @@ def open_from_feed(d, max_open=6, feed_path=None, version="v2"):
                                    "tf4_stretch": sig.get("tf4_stretch")})
         seen[key] = int(time.time())
         opened.append(pos)
-    cutoff = int(time.time()) - 7*86400
+    cutoff = int(time.time()) - SEEN_TTL_DAYS*86400
     for k in [k for k, v in seen.items() if v < cutoff]:
         seen.pop(k, None)
     return opened, None, skipped
