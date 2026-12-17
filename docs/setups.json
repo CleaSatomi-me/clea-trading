@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-17T16:25:00+07:00",
+ "newest_at": "2026-12-17T19:27:45+07:00",
  "count": 178,
  "items": [
+  {
+   "id": 272,
+   "symbol": "XTZ-USDT",
+   "img": "setups/XTZ-USDT_20261217-192745_f77d50e4.png",
+   "local": 0,
+   "created_at": "2026-12-17T19:27:45+07:00",
+   "source": "v2",
+   "entry": 0.1771412857142857,
+   "sl": 0.17602,
+   "tp1": 0.17929,
+   "tp2": 0.18038,
+   "tp3": 0.18147,
+   "note": "auto: trade opened",
+   "sl_now": 0.17602,
+   "be": 0,
+   "sl_initial": 0.17602
+  },
   {
    "id": 271,
    "symbol": "PONS-USDT",
@@ -1429,23 +1446,6 @@
    "sl_now": 0.98092,
    "be": 0,
    "sl_initial": 0.98092
-  },
-  {
-   "id": 187,
-   "symbol": "XTZ-USDT",
-   "img": "setups/XTZ-USDT_20261216-150640_e373a401.png",
-   "local": 0,
-   "created_at": "2026-12-16T15:06:40+07:00",
-   "source": "v3",
-   "entry": 0.1762375714285714,
-   "sl": 0.17903,
-   "tp1": 0.17353,
-   "tp2": 0.1708,
-   "tp3": 0.16803,
-   "note": "auto: trade opened",
-   "sl_now": 0.17903,
-   "be": 0,
-   "sl_initial": 0.17903
   },
   {
    "id": 186,
