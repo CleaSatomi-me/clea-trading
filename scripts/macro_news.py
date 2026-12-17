@@ -20,6 +20,7 @@ Design notes
   up in both the business and the economy feed.
 """
 import email.utils
+import html as _html
 import json
 import os
 import re
@@ -62,13 +63,30 @@ KEYS = re.compile(
     r"spending|wage|wages|housing|mortgage|default|debt|deficit|surplus|"
     r"industrial|output|supply)\b", re.I)
 
-MAX_ITEMS = 12
+# Telegram channels with WEB PREVIEW enabled (t.me/s/<name>). Only official,
+# verified or brand-owned channels belong here: a "theblock" handle turned out
+# to be a random trader's diary and a "bitcoinnews" channel carries scam ads,
+# so the badge/title is checked before adding. Channels whose preview is
+# disabled (lookonchain, coindesk, zerohedge, DeItaone, firstsquawk, tier10k,
+# unusual_whales, barchart, reuters, cnbc, coinmarketcap, BitcoinMagazine)
+# return a profile page with no messages -- they cannot be read this way.
+TG_FEEDS = [
+    ("Bloomberg",     "https://t.me/s/bloomberg", 3),
+    ("Watcher Guru",  "https://t.me/s/watcherguru", 3),
+    ("FinancialJuice", "https://t.me/s/financialjuice", 3),
+]
+
+MAX_ITEMS = 16
+MAX_AGE_H = 72
 OUTLET_LABEL = {
     "CNBC": "CNBC",
     "BBC": "BBC",
     "Investing": "Investing.com",
     "Cointelegraph": "Cointelegraph",
     "Bitcoin Magazine": "Bitcoin Magazine",
+    "Bloomberg": "Bloomberg · TG",
+    "Watcher Guru": "Watcher Guru · TG",
+    "FinancialJuice": "FinancialJuice · TG",
 }
 
 
@@ -186,6 +204,74 @@ def parse_feed(raw, outlet, region, cap):
     return out
 
 
+def parse_telegram(raw, outlet, cap):
+    """Read messages off a public channel's web preview (t.me/s/<name>).
+
+    The preview is a plain HTML page: one `tgme_widget_message_wrap` block per
+    post, with the text in `tgme_widget_message_text`, the photo as a CSS
+    background-image and the time in a <time datetime=...>. No API, no login,
+    no bot token -- which is why this exists at all.
+
+    Extraction limits worth knowing: a post with the photo in an album carries
+    several blocks pointing at the same post id, so the id is de-duplicated;
+    a text that is only a link has no headline and is skipped.
+    """
+    out, seen_post = [], set()
+    html = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    label = OUTLET_LABEL.get(outlet, outlet)
+    for blk in html.split("tgme_widget_message_wrap")[1:]:
+        post = re.search(r'data-post="([^"]+)"', blk)
+        body = re.search(r'class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', blk, re.S)
+        if not post or not body:
+            continue
+        pid = post.group(1)
+        if pid in seen_post:
+            continue
+        tm = re.search(r'<time[^>]+datetime="([^"]+)"', blk)
+        ts = _parse_date(tm.group(1)) if tm else None
+        if not ts:
+            continue
+        txt = re.sub(r"<br\s*/?>", " ", body.group(1))
+        txt = re.sub(r"<[^>]+>", "", txt)
+        # Numeric entities (&#036; = $) arrive straight from Telegram; only a
+        # full unescape gets those, the manual &amp; swaps left "&#036;46,000".
+        txt = _html.unescape(txt).replace("\xa0", " ")
+        txt = " ".join(txt.split())
+        # FinancialJuice tags its headlines with a trailing "|FJ" marker (their
+        # house style on both TG and the site). It is not part of the headline.
+        txt = re.sub(r"\s*\|?\s*FJ\s*$", "", txt).strip()
+        if not txt:
+            continue
+        # First sentence becomes the headline, the rest the standfirst. A
+        # 3-line headline slot on a 200-char post would otherwise be one
+        # ellipsis with no information in it.
+        m = re.match(r"(.{40,190}?[.!?])\s+(.*)", txt)
+        title, desc = (m.group(1), m.group(2)) if m else (txt[:190], "")
+        if not KEYS.search(title + " " + desc):
+            continue
+        if len(out) >= cap:
+            break
+        ext = re.search(r"https?://(?!t\.me/)\S+", txt)
+        link = ext.group(0).rstrip(".,)") if ext else "https://t.me/" + pid
+        img = ""
+        mi = re.search(r"background-image:url\(['\"]?([^)'\"]+)", blk)
+        if mi:
+            img = mi.group(1).replace("&amp;", "&")
+        seen_post.add(pid)
+        out.append({
+            "title": title[:180],
+            "link": link,
+            "source": label,
+            "region": "TG",
+            "ts": ts,
+            "wib": datetime.fromtimestamp(ts, WIB).strftime("%d-%m %H:%M"),
+            "desc": desc[:240],
+            "img": img,
+            "via": "telegram",
+        })
+    return out
+
+
 def fetch_all():
     items = []
     for outlet, region, url, cap in FEEDS:
@@ -196,6 +282,19 @@ def fetch_all():
             print("  %-28s %2d kept" % (outlet + "/" + region, len(got)))
         except Exception as e:  # noqa: BLE001 - one bad outlet must not stop the rest
             print("  %-28s FAILED %s" % (outlet + "/" + region, type(e).__name__))
+    for outlet, url, cap in TG_FEEDS:
+        try:
+            got = parse_telegram(_fetch(url), outlet, cap)
+            items.extend(got)
+            print("  %-28s %2d kept" % (outlet + "/TG", len(got)))
+        except Exception as e:  # noqa: BLE001 - same isolation rule as RSS
+            print("  %-28s FAILED %s" % (outlet + "/TG", type(e).__name__))
+    # A headline older than three days is not "what is being written now".
+    # Without this, a dormant channel (Bloomberg's TG preview still shows
+    # posts from last February) or a feed that failed to refresh would slide
+    # months-old news into the rail on a quiet hour.
+    cutoff = time.time() - MAX_AGE_H * 3600
+    items = [it for it in items if it["ts"] >= cutoff]
     # Newest first, then drop duplicates by normalised title. Sorting before
     # dedupe keeps the freshest copy when a wire story appears in two feeds.
     items.sort(key=lambda x: -x["ts"])
