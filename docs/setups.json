@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-17T07:23:13+07:00",
- "count": 171,
+ "newest_at": "2026-12-17T12:20:55+07:00",
+ "count": 173,
  "items": [
+  {
+   "id": 262,
+   "symbol": "HYPE-USDT",
+   "img": "setups/HYPE-USDT_20261217-122055_cc07a17c.png",
+   "local": 0,
+   "created_at": "2026-12-17T12:20:55+07:00",
+   "source": "v2",
+   "entry": 65.71972428571429,
+   "sl": 65.01,
+   "tp1": 67.08,
+   "tp2": 67.77,
+   "tp3": 68.46,
+   "note": "auto: trade opened",
+   "sl_now": 65.01,
+   "be": 0,
+   "sl_initial": 65.01
+  },
+  {
+   "id": 261,
+   "symbol": "SOON-USDT",
+   "img": "setups/SOON-USDT_20261217-122049_f8498473.png",
+   "local": 0,
+   "created_at": "2026-12-17T12:20:49+07:00",
+   "source": "v2",
+   "entry": 0.222619,
+   "sl": 0.22518,
+   "tp1": 0.21771,
+   "tp2": 0.2168,
+   "tp3": 0.21522,
+   "note": "auto: trade opened",
+   "sl_now": 0.22518,
+   "be": 0,
+   "sl_initial": 0.22518
+  },
   {
    "id": 260,
    "symbol": "PEARL-USDT",
