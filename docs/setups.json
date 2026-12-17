@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-17T13:21:50+07:00",
- "count": 173,
+ "newest_at": "2026-12-17T14:22:44+07:00",
+ "count": 174,
  "items": [
+  {
+   "id": 265,
+   "symbol": "ENA-USDT",
+   "img": "setups/ENA-USDT_20261217-142244_fce7f74e.png",
+   "local": 0,
+   "created_at": "2026-12-17T14:22:44+07:00",
+   "source": "v2",
+   "entry": 0.10664754285714285,
+   "sl": 0.10529,
+   "tp1": 0.10925,
+   "tp2": 0.11057,
+   "tp3": 0.11189,
+   "note": "auto: trade opened",
+   "sl_now": 0.10529,
+   "be": 0,
+   "sl_initial": 0.10529
+  },
   {
    "id": 264,
    "symbol": "PHAROS-USDT",
