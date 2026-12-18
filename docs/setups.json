@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-18T10:43:44+07:00",
+ "newest_at": "2026-12-18T10:43:57+07:00",
  "count": 184,
  "items": [
+  {
+   "id": 297,
+   "symbol": "SOON-USDT",
+   "img": "setups/SOON-USDT_20261218-104357_a2fb32f7.png",
+   "local": 0,
+   "created_at": "2026-12-18T10:43:57+07:00",
+   "source": "v2",
+   "entry": 0.21756057142857144,
+   "sl": 0.21934,
+   "tp1": 0.21415,
+   "tp2": 0.21242,
+   "tp3": 0.211,
+   "note": "auto: trade opened",
+   "sl_now": 0.21934,
+   "be": 0,
+   "sl_initial": 0.21934
+  },
+  {
+   "id": 296,
+   "symbol": "COMP-USDT",
+   "img": "setups/COMP-USDT_20261218-104351_7d52c82f.png",
+   "local": 0,
+   "created_at": "2026-12-18T10:43:51+07:00",
+   "source": "v2",
+   "entry": 10.569242857142857,
+   "sl": 10.747,
+   "tp1": 10.222,
+   "tp2": 10.047,
+   "tp3": 9.872,
+   "note": "auto: trade opened",
+   "sl_now": 10.747,
+   "be": 0,
+   "sl_initial": 10.747
+  },
   {
    "id": 295,
    "symbol": "TRUMPSOL-USDT",
@@ -613,23 +647,6 @@
    "sl_now": 1.6071,
    "be": 0,
    "sl_initial": 1.6071
-  },
-  {
-   "id": 259,
-   "symbol": "SOON-USDT",
-   "img": "setups/SOON-USDT_20261216-221535_18ff8db3.png",
-   "local": 0,
-   "created_at": "2026-12-16T22:15:35+07:00",
-   "source": "v3",
-   "entry": 0.22270171428571428,
-   "sl": 0.2259,
-   "tp1": 0.21958,
-   "tp2": 0.2175,
-   "tp3": 0.21642,
-   "note": "auto: trade opened",
-   "sl_now": 0.2259,
-   "be": 0,
-   "sl_initial": 0.2259
   },
   {
    "id": 258,
@@ -2517,23 +2534,6 @@
    "sl_now": 0.75598,
    "be": 0,
    "sl_initial": 0.75598
-  },
-  {
-   "id": 121,
-   "symbol": "COMP-USDT",
-   "img": "setups/COMP-USDT_20261215-083201_5821366d.png",
-   "local": 0,
-   "created_at": "2026-12-15T08:32:01+07:00",
-   "source": "v2",
-   "entry": 10.808857142857143,
-   "sl": 10.886,
-   "tp1": 10.661,
-   "tp2": 10.58,
-   "tp3": 10.511,
-   "note": "auto: trade opened",
-   "sl_now": 10.886,
-   "be": 0,
-   "sl_initial": 10.886
   },
   {
    "id": 119,
