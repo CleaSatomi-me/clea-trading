@@ -31,10 +31,23 @@ META = "/home/hermes/.hermes/cache/charts/econ_events_meta.json"
 IMPACT_WEIGHT = {"High": 3, "Medium": 2, "Low": 1, "Holiday": 0}
 
 
-def fetch(url, timeout=20):
+def fetch(url, timeout=20, attempts=3):
+    """GET and decode the calendar JSON, retrying the CDN's rate limit.
+
+    faireconomy answers 429 when this box and a manual curl overlap; a single
+    attempt would then take the whole ticker down for an hour. Backoff is
+    short because the cron slot is hourly and the page degrades gracefully.
+    """
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (clea-dashboard)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    last = None
+    for i in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001 - 429/5xx/timeout share a path
+            last = exc
+            time.sleep(2 + 3 * i)
+    raise last
 
 
 def build(raw, now=None):
@@ -48,9 +61,10 @@ def build(raw, now=None):
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=WIB)
         dt = dt.astimezone(WIB)
-        if dt < now:
-            continue
         out.append({
+            # Release time is kept for past events too: pick() needs them as
+            # the weekend backfill, and dropping them here was what emptied
+            # the calendar every Friday night.
             "ts": int(dt.timestamp()),
             "wib": dt.strftime("%d %b %H:%M"),
             "day": dt.strftime("%a"),
@@ -64,27 +78,51 @@ def build(raw, now=None):
     return out
 
 
-def pick(events, horizon_h=72, limit=14):
-    """High impact first, nearest first; fall back to lighter events only to fill."""
-    hi = [e for e in events if e["impact"] == "High" and e["ts"] <= now_horizon(events, horizon_h)]
-    rest = [e for e in events if e["impact"] != "High" and e["impact"] != "Holiday"]
-    chosen = hi[:limit]
-    if len(chosen) < limit:
-        seen = {e["ts"] for e in chosen}
-        for e in rest:
+# Never hand the ticker a list so short it reads as broken. Below this many
+# upcoming events, the most recent prints are shown as context (the dashboard
+# already styles them "sudah rilis").
+MIN_ROWS = 5
+BACKFILL_H = 30          # how far back a released event may sit and still count
+
+
+def pick(events, horizon_h=96, limit=14, now_ts=None):
+    """Upcoming first (high impact, then the rest), backfilled with what just printed.
+
+    The weekly file ends Friday 10:00 New York (22:00 WIB). From then until the
+    next week rolls over -- about 50 hours -- every event is in the past, the
+    upcoming-only filter returned [], build_ticker() saw an empty list and
+    rendered nothing: the macro calendar silently vanished on Friday night.
+    Released events are context, never preferred over something still ahead.
+    """
+    now_ts = int(now_ts if now_ts is not None else time.time())
+    ahead = [e for e in events if e["ts"] > now_ts
+             and e["ts"] <= now_ts + horizon_h * 3600]
+    chosen, seen = [], set()
+    for e in ahead:
+        if len(chosen) >= limit or e["impact"] != "High":
+            continue
+        chosen.append(e)
+        seen.add(e["ts"])
+    for e in ahead:
+        if len(chosen) >= limit:
+            break
+        if e["ts"] in seen or e["impact"] == "Holiday":
+            continue
+        chosen.append(e)
+        seen.add(e["ts"])
+    if len(chosen) < MIN_ROWS:
+        back = [e for e in events if e["ts"] <= now_ts
+                and e["ts"] >= now_ts - BACKFILL_H * 3600 and e["impact"] != "Holiday"]
+        back.sort(key=lambda e: -e["ts"])
+        for e in back:
             if len(chosen) >= limit:
                 break
             if e["ts"] in seen:
                 continue
-            chosen.append(e)
-    # Trim anything absurdly far out; a ticker line about next month is noise.
-    chosen = [e for e in chosen if e["ts"] - int(time.time()) <= horizon_h * 3600]
+            chosen.append(dict(e, released=True))
+            seen.add(e["ts"])
     chosen.sort(key=lambda x: x["ts"])
     return chosen
-
-
-def now_horizon(events, horizon_h):
-    return int(time.time()) + horizon_h * 3600
 
 
 def main():
@@ -101,6 +139,19 @@ def main():
     events = build(raw, now)
     chosen = pick(events, horizon_h=96, limit=14)
 
+    # An empty result is a signal about the SOURCE (a holiday week, a truncated
+    # file), not permission to erase a calendar that still holds next week's
+    # releases. Keep the previous cache and say so on stderr.
+    if not chosen and os.path.exists(CACHE):
+        try:
+            prev = json.load(open(CACHE))
+        except Exception:  # noqa: BLE001
+            prev = []
+        if len(prev) > MIN_ROWS:
+            print("econ: no upcoming events in the feed; keeping %d cached"
+                  % len(prev), file=sys.stderr)
+            return 0
+
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     with open(CACHE, "w") as f:
         json.dump(chosen, f, indent=1)
@@ -113,8 +164,9 @@ def main():
             "high": sum(1 for e in chosen if e["impact"] == "High"),
         }, f, indent=1)
 
-    print("econ: %d picked of %d upcoming (high=%d)" % (
-        len(chosen), len(events), sum(1 for e in chosen if e["impact"] == "High")))
+    print("econ: %d picked of %d seen (high=%d, backfilled=%d)" % (
+        len(chosen), len(events), sum(1 for e in chosen if e["impact"] == "High"),
+        sum(1 for e in chosen if e.get("released"))))
     for e in chosen[:5]:
         print("  %s %-4s %-6s %s" % (e["wib"], e["impact"], e["country"], e["title"]))
     return 0
