@@ -12,6 +12,7 @@ that contains raw percent signs has already broken this file twice.
 Usage: /usr/bin/python3 dashboard.py [out.html]
 """
 import json
+import re
 import os
 import sys
 import time
@@ -30,7 +31,7 @@ KIND_ID = {
     "sl_bergerak_lalu_balik": "untung lalu balik",
     "sl_tidak_bergerak": "tidak bergerak",
     "sl_kena_sweep": "kena sapuan",
-    "tp1_lalu_be": "TP1 lalu BE",
+    "tp1_lalu_be": "Target 1 lalu titik impas",
     "tidak_terbaca": "tidak terbaca",
 }
 KCOL = {
@@ -89,6 +90,112 @@ def esc(s):
             .replace(">", "&gt;").replace('"', "&quot;"))
 
 
+# Prose written before the no-abbreviation rule (post-mortems, findings) is
+# already on disk, and rewriting history would falsify what was recorded. So the
+# expansion happens at RENDER time, on our own text only -- never on the news
+# rail, where the words belong to the outlet.
+SPELL = [
+    ("SL_BE", "stop loss di titik impas"),
+    ("TP1", "target 1"), ("TP2", "target 2"), ("TP3", "target 3"),
+    ("MFE", "pergerakan menguntungkan"), ("MAE", "pergerakan merugikan"),
+    ("ATR", "rentang gerak rata-rata"),
+    ("RR", "rasio risiko"),
+    ("avg", "rata-rata"),
+    ("BE", "titik impas"),
+    ("SL", "stop loss"),
+    ("TP", "target"),
+    # English shorthand that slipped into notes written earlier. Expanded for the
+    # same reason as the trading codes: the page is read in Indonesian, and a
+    # bare "vs"/"win"/"loss" makes the reader switch language mid-sentence.
+    ("adverse", "pergerakan melawan arah"),
+    ("bars", "bar"),
+    # Self-mappings: they pin an already-correct phrase behind a sentinel so a
+    # shorter word inside it ("loss" in "stop loss") cannot rewrite it into
+    # "stop rugi". Longest-key-first ordering puts these ahead of the short ones.
+    ("stop loss", "stop loss"),
+    ("take profit", "take profit"),
+    ("vs", "dibanding"),
+    ("win", "menang"),
+    ("loss", "rugi"),
+    ("leg", "porsi"),
+    ("equity", "nilai akun"),
+    ("winrate", "persentase menang"),
+    ("Payoff", "imbalan"),
+    ("payoff", "imbalan"),
+    ("bucket", "kelompok"),
+    ("baseline", "acuan"),
+    ("drift", "selisih"),
+    ("ratio", "rasio"),
+    ("symbol", "simbol"),
+    ("sym", "simbol"),
+    ("sig", "sinyal"),
+    ("field", "kolom"),
+]
+
+
+EXIT_LABEL = {
+    "SL": "kena stop loss",
+    "SL_BE": "stop di titik impas",
+    "TP1": "target 1 tercapai",
+    "TP2": "target 2 tercapai",
+    "TP3": "target 3 tercapai",
+}
+
+
+def exit_label(raw):
+    """Ledger exit codes are machine values; the table shows words.
+
+    "SL_BE" in a results column is read as a ticker symbol before it is read as
+    an outcome, and a reader should not need the post-mortem essay to decode a
+    cell. Unknown codes fall through unchanged so a new engine outcome is
+    visible rather than silently blanked.
+    """
+    return EXIT_LABEL.get((raw or "").strip(), (raw or "").replace("_", " ").lower())
+
+
+def hi(text):
+    """Emphasise the numbers in a sentence and spell out the jargon around them.
+
+    A sentence like "MFE 0.84R, lalu berbalik menembus stop" buries its one
+    measurable fact mid-line; the reader has to hunt for it. Numbers are wrapped
+    in <b> so the eye lands on them first, and abbreviations are expanded
+    because "MFE" and "BE" are internal shorthand, not words a reader should
+    have to decode.
+
+    Order matters: abbreviations become sentinels BEFORE numbers are wrapped,
+    otherwise the "1" in "target 1" would be bolded as if it were a measurement.
+    """
+    out = esc(text)
+    # Sentinels must contain NO digits: the number pass below would bold the
+    # index inside them. Private-use codepoints are safe and never appear in
+    # normal text.
+    sent = {}
+    # Longest key first, so "winrate" is not eaten by "win" and turned into
+    # "menangrate" -- a word that then no longer matches its own entry.
+    for i, (k, v) in enumerate(sorted(SPELL, key=lambda kv: -len(kv[0]))):
+        pat = r"(?<![A-Za-z0-9_])" + re.escape(k) + r"(?![A-Za-z0-9_])"
+        mark = chr(0xE000 + i % 4096)
+        out, n = re.subn(pat, mark, out)
+        if n:
+            sent[mark] = v
+    # A number: optional sign, then either a thousands-grouped integer
+    # (1.234) or a plain one, then one decimal group, then an optional unit.
+    # Written this way because the loose `[\d.,]*` version stopped at the
+    # decimal point ("0.84R" became <b>0</b>.84R) and swallowed the sentence
+    # comma ("bar 12," was bolded with its comma).
+    num = r"(?<![\w.,%>])[-+−]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d+)?\s?(?:%|R\b|×)?"
+
+    def _b(m):
+        raw = m.group(0)
+        core, tail = raw.rstrip(), raw[len(raw.rstrip()):]
+        return '<b class="dnum">%s</b>%s' % (core, tail)
+
+    out = re.sub(num, _b, out)
+    for mark, v in sent.items():
+        out = out.replace(mark, v)
+    return out
+
+
 def spark(values, w=680, h=132, pad=10):
     """SVG area + line with a vertical fade. No JS, no libraries."""
     if len(values) < 2:
@@ -121,18 +228,23 @@ def spark(values, w=680, h=132, pad=10):
 
 
 def fmt_countdown(secs):
-    """Coarse but unambiguous: the ticker answers 'how soon', not 'to the second'."""
+    """Coarse but unambiguous: the ticker answers 'how soon', not 'to the second'.
+
+    Spelled out ("menit"/"hari"), because a two-letter ticker shorthand
+    ("mnt", "hr") makes the reader decode before they can use the number.
+    """
     if secs < 0:
-        return "lewat"
+        return "sudah lewat"
     m = secs // 60
     if m < 1:
         return "sekarang"
     if m < 60:
-        return "%d mnt" % m
+        return "%d menit" % m
     h = m / 60.0
     if h < 24:
         return ("%.1f jam" % h).replace(".", ",")
-    return "%d hr" % (h / 24)
+    days = int(h / 24)
+    return "%d hari" % days
 
 
 def build_ticker():
@@ -160,7 +272,7 @@ def build_ticker():
             # data-ts lets the client recompute this every minute. A countdown
             # baked at build time is wrong within 60 seconds and the page is
             # left open for hours.
-            bits.append('<span class="when cd" data-ts="%d">dlm %s</span>'
+            bits.append('<span class="when cd" data-ts="%d">%s lagi</span>'
                         % (e["ts"], fmt_countdown(secs)))
         else:
             # Backfilled releases carry no countdown, so without this label a
@@ -172,9 +284,9 @@ def build_ticker():
         if fc or pv:
             tip = []
             if fc:
-                tip.append("f/c %s" % fc)
+                tip.append("perkiraan %s" % fc)
             if pv:
-                tip.append("prev %s" % pv)
+                tip.append("sebelumnya %s" % pv)
             bits.append('<span class="fc">%s</span>' % esc(" · ".join(tip)))
         items.append('<div class="tkick %s"><span class="tkin">%s</span></div>'
                      % (cls, "".join(bits)))
@@ -199,10 +311,10 @@ def build_ticker():
             cls += " past"
         vals = []
         if e.get("forecast"):
-            vals.append("f/c %s" % e["forecast"])
+            vals.append("perkiraan %s" % e["forecast"])
         if e.get("previous"):
-            vals.append("prev %s" % e["previous"])
-        left = (('<span class="tpl cd" data-ts="%d">dlm %s</span>'
+            vals.append("sebelumnya %s" % e["previous"])
+        left = (('<span class="tpl cd" data-ts="%d">%s lagi</span>'
                  % (e["ts"], fmt_countdown(secs))) if secs >= 0
                 else '<span class="tpl">sudah rilis</span>')
         prows.append(
@@ -471,7 +583,7 @@ def main():
                 '<tr><td>%s</td><td class="num">%d</td><td class="num dim2">—</td>'
                 '<td class="num dim2">—</td></tr>' % (FIB_LABEL.get(k, k), n))
         fib_head = "Sebaran kandidat saat ini"
-        fib_note = ("%d kandidat di feed terakhir membawa label fib. Kolom winrate dan R "
+        fib_note = ("%d kandidat di feed terakhir membawa label fib. Kolom persentase menang dan R "
                     "kosong karena belum ada satu pun trade berlabel fib yang tutup — "
                     "saringan ini baru dipasang, jadi belum bisa dinilai." % tot)
     fib_rows = fib_rows or ['<tr><td colspan="4" class="dim2">belum ada kandidat berlabel fib</td></tr>']
@@ -525,7 +637,7 @@ def main():
                 esc(p.get("symbol", "").replace("-USDT", "")),
                 "up" if p.get("side") == "long" else "down",
                 "LONG" if p.get("side") == "long" else "SHORT",
-                cls, esc(p.get("exit_reason", "")),
+                cls, esc(exit_label(p.get("exit_reason", ""))),
                 fmt_px(p.get("entry", 0)), cls, fmt_r(r, spc=False),
                 cls, "%+.2f" % p.get("pnl_usd", 0), esc(src)))
 
@@ -622,7 +734,7 @@ def main():
                 esc((x.get("side") or "").upper()),
                 "up" if r > 0 else "down", fmt_r(r, spc=False),
                 KCOL.get(k, "#8b98a8"), esc(KIND_ID.get(k, k)),
-                esc(x.get("detail", ""))))
+                hi(x.get("detail", ""))))
 
     pm_summary = " · ".join("%s %d" % (KIND_ID.get(k, k), v)
                             for k, v in sorted(cnt.items(), key=lambda kv: -kv[1]))
@@ -636,7 +748,7 @@ def main():
             '<span class="fdate">%s</span></div>'
             '<div class="ftitle">%s</div><div class="fbody">%s</div></div>' % (
                 esc(f.get("tag", "")), esc(f.get("date", "")),
-                esc(f.get("title", "")), esc(f.get("body", ""))))
+                hi(f.get("title", "")), hi(f.get("body", ""))))
 
     # One decimal, not rounded to an integer: at 297 trades a single win moves
     # 47.8% to 48.1%, which an integer display swallows -- the reader then asks
@@ -1078,6 +1190,10 @@ tr:last-child td{border-bottom:0}
 .barr{font-size:10.5px;font-weight:600;text-align:right;
   font-variant-numeric:tabular-nums;opacity:.95}
 
+/* Numbers inside prose. Body text is muted and long; a bold, brighter numeral
+   is what makes the measured fact readable before the sentence is. */
+.fbody b.dnum,.ftitle b.dnum,.dim2 b.dnum{color:#eaf2fa;font-weight:700;
+  font-variant-numeric:tabular-nums}
 /* ── findings ── */
 .finding{position:relative;border-left:2px solid var(--acc);padding:9px 0 9px 12px;
   margin-bottom:11px}
@@ -1306,17 +1422,17 @@ tr:last-child td{border-bottom:0}
 <div class="statpanel">
   <div class="sptop">
     <div class="ring" style="--p:@@WINPCT@@">
-      <div class="ringin"><b>@@WIN@@<span class="pct">%</span></b><span>winrate</span></div>
+      <div class="ringin"><b>@@WIN@@<span class="pct">%</span></b><span>persentase menang</span></div>
     </div>
     <div class="ringtxt">
       <!-- The ring is a SUBSET stat: v2 only, not every closed trade (v3 is a
            shadow book, the nulls are legacy). Without the count a reader takes
            47% as "of everything" and cannot tell the basis. Stated once, small,
            in the same muted colour as the rest of this block. -->
-      <span style="font-size:11px">winrate dari <b>@@NTRADE@@</b> trade v2 tertutup</span><br>
-      Profit factor <b style="color:var(--tx)">@@PF@@</b> ·
-      avg win <b class="up">@@AW@@</b> ·
-      avg loss <b class="down">@@AL@@</b><br>
+      <span style="font-size:11px">persentase menang dari <b>@@NTRADE@@</b> trade v2 tertutup</span><br>
+      Rasio untung-rugi <b style="color:var(--tx)">@@PF@@</b> ·
+      rata-rata menang <b class="up">@@AW@@</b> ·
+      rata-rata kalah <b class="down">@@AL@@</b><br>
       <span style="font-size:11px">Harga live: <span id="livestamp">memuat…</span> ·
       auto-refresh 60 detik</span>
     </div>
@@ -1360,15 +1476,15 @@ tr:last-child td{border-bottom:0}
 <div class="card">
   <h2>Posisi terbuka <span class="cnt">@@NO@@ posisi</span></h2>
   <div class="tblbar"><input class="q" data-for="open" placeholder="Cari pair…" autocomplete="off"><span class="pginfo" id="info-open"></span></div><div class="scrollbox" id="box-open"><table class="wide">
-    <thead><tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th>
-        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Locked</th><th>Status</th></tr></thead><tbody id="tb-open">
+    <thead><tr><th>Simbol</th><th>Arah</th><th>Entry</th><th>Stop loss</th><th>Target 1</th>
+        <th>Harga</th><th>R berjalan</th><th>Buka</th><th>Terkunci</th><th>Status</th></tr></thead><tbody id="tb-open">
     @@OPENROWS@@
   </tbody></table></div><div class="pg" id="pg-open"></div>
 </div>
 
 <div class="card">
   <h2>Laporan makro <span class="cnt">@@NRES@@ rilis high-impact</span></h2>
-  <div class="mlead" style="display:block;margin:0 0 7px">Hasil rilis · actual vs forecast</div>
+  <div class="mlead" style="display:block;margin:0 0 7px">Hasil rilis · aktual dibanding perkiraan</div>
   @@MACROPILLS@@
 </div>
 
@@ -1377,7 +1493,7 @@ tr:last-child td{border-bottom:0}
   <div class="tblbar"><input class="q" data-for="hourly" placeholder="Cari tanggal…" autocomplete="off"><span class="pginfo" id="info-hourly"></span></div><div class="scrollbox" id="box-hourly"><table>
     <thead><tr><th>Jam</th><th class="num">Pair</th><th class="num">V2</th>
         <th class="num">V3</th><th class="num">Buka</th><th class="num">Equity</th>
-        <th class="num">Δ USD</th><th class="num">Return</th></tr></thead><tbody id="tb-hourly">
+        <th class="num">Selisih dolar</th><th class="num">Imbal hasil</th></tr></thead><tbody id="tb-hourly">
     @@HROWS@@
   </tbody></table></div><div class="pg" id="pg-hourly"></div>
 </div>
@@ -1385,8 +1501,8 @@ tr:last-child td{border-bottom:0}
 <div class="card">
   <h2>Riwayat trading <span class="cnt">@@NCLOSED@@ trade tertutup</span></h2>
   <div class="tblbar"><input class="q" data-for="closed" placeholder="Cari pair / hasil…" autocomplete="off"><span class="pginfo" id="info-closed"></span></div><div class="scrollbox" id="box-closed"><table class="wide">
-    <thead><tr><th>Simbol</th><th>Arah</th><th>Exit</th><th>Entry</th><th>R</th>
-        <th>USD</th><th>Sumber</th></tr></thead><tbody id="tb-closed">
+    <thead><tr><th>Simbol</th><th>Arah</th><th>Keluar</th><th>Entry</th><th>R</th>
+        <th>Dolar</th><th>Sumber</th></tr></thead><tbody id="tb-closed">
     @@CLOSEDROWS@@
   </tbody></table></div><div class="pg" id="pg-closed"></div>
 </div>
@@ -1396,18 +1512,18 @@ tr:last-child td{border-bottom:0}
 <div id="pane-teknis" class="pane" hidden>
 
 <div class="card">
-  <h2>v2 vs v3 — perubahan dari evaluasi</h2>
+  <h2>v2 dibanding v3 — perubahan dari evaluasi</h2>
   <div class="dim2" style="font-size:11.5px;margin-bottom:11px">
-    v2 = geometri lama (TP1 ≈ 1,9R, stop ≈ 0,7 ATR). v3 = TP1 1,0R dan stop 0,9 ATR,
+    v2 = geometri lama (target 1 ≈ 1,9R, stop ≈ 0,7 × rentang gerak rata-rata). v3 = target 1 sebesar 1,0R dan stop 0,9 × rentang gerak rata-rata,
     keduanya diambil dari 91 trade tertutup. Dua buku terpisah, mesin sama —
     supaya bisa dibandingkan, bukan dirata-rata.
   </div>
   <div class="wrap"><table>
     <tr><th></th><th class="num">v2</th><th class="num">v3</th><th>Bedanya</th></tr>
-    <tr><td class="dim2">TP1 yang dipasang</td><td class="num">≈1,92R</td>
-        <td class="num up">1,00R</td><td class="dim2">median MFE 47 SL cuma 0,48R</td></tr>
-    <tr><td class="dim2">Stop</td><td class="num">≈0,72 ATR</td>
-        <td class="num up">0,9 ATR</td><td class="dim2">88% stop v2 di bawah 1 ATR</td></tr>
+    <tr><td class="dim2">Target 1 yang dipasang</td><td class="num">≈1,92R</td>
+        <td class="num up">1,00R</td><td class="dim2">median pergerakan menguntungkan sebelum stop cuma 0,48R</td></tr>
+    <tr><td class="dim2">Stop</td><td class="num">≈0,72 × rentang rata-rata</td>
+        <td class="num up">0,9 × rentang rata-rata</td><td class="dim2">88% stop v2 di bawah satu rentang rata-rata</td></tr>
     <tr><td class="dim2">Trade tertutup</td><td class="num">@@N@@</td>
         <td class="num">@@N3@@</td><td class="dim2">v3 baru mulai</td></tr>
     <tr><td class="dim2">Total R</td><td class="num @@RCLS@@">@@TOTR@@</td>
@@ -1429,7 +1545,7 @@ tr:last-child td{border-bottom:0}
     Di atas 0,5 = mengejar breakout; di bawah 0,786 = struktur terlalu rusak.
   </div>
   <div class="wrap"><table>
-    <tr><th>@@FIBHEAD@@</th><th class="num">n</th><th class="num">win</th><th class="num">R</th></tr>
+    <tr><th>@@FIBHEAD@@</th><th class="num">Jumlah</th><th class="num">Menang</th><th class="num">R</th></tr>
     @@FIBROWS@@
   </table></div>
   <div class="dim2" style="margin-top:10px;font-size:11.5px">@@FIBNOTE@@</div>
@@ -1459,7 +1575,7 @@ tr:last-child td{border-bottom:0}
     <span class="chip">@@NPAIR2@@ pair terbaca</span>
   </div>
   <div class="wrap"><table>
-    <tr><th>Pair</th><th>Arah</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP basis</th></tr>
+    <tr><th>Pair</th><th>Arah</th><th>Entry</th><th>Stop loss</th><th>Target 1</th><th>Dasar target</th></tr>
     @@SIGROWS@@
   </table></div>
   <div class="dim2" style="margin-top:11px;font-size:11px">Gugur: @@REJ@@</div>
@@ -1695,10 +1811,10 @@ tr:last-child td{border-bottom:0}
     if (s < 0) return 'lewat';
     var m = Math.floor(s / 60);
     if (m < 1) return 'sekarang';
-    if (m < 60) return m + ' mnt';
+    if (m < 60) return m + ' menit';
     var h = m / 60;
     if (h < 24) return h.toFixed(1).replace('.', ',') + ' jam';
-    return Math.floor(h / 24) + ' hr';
+    return Math.floor(h / 24) + ' hari';
   }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function wibStamp(ts){
@@ -1715,7 +1831,7 @@ tr:last-child td{border-bottom:0}
       var el = els[i], ts = parseInt(el.getAttribute('data-ts'), 10);
       if (!ts) continue;
       var s = ts - now;
-      el.textContent = s >= 0 ? ('dlm ' + fmtLeft(s)) : 'sudah rilis';
+      el.textContent = s >= 0 ? (fmtLeft(s) + ' lagi') : 'sudah rilis';
       var kick = el.closest('.tkick');
       if (kick) {
         if (s < 0) kick.classList.add('past');
@@ -1830,7 +1946,7 @@ tr:last-child td{border-bottom:0}
     if (!live) return;
     // Force WIB (UTC+7) rather than the device clock: the countdowns are computed
     // in WIB, so a phone set to another zone would show a "now" that disagrees
-    // with every "dlm ..." in the list.
+    // with every countdown in the list.
     var d = new Date(Date.now() + (7*60 + (new Date().getTimezoneOffset()))*60000);
     var p = function(n){ return (n<10?'0':'')+n; };
     var now = p(d.getHours()) + ':' + p(d.getMinutes());
@@ -1934,7 +2050,7 @@ tr:last-child td{border-bottom:0}
         # scanner; this says the silence is intentional and until when.
         "@@QUIETBAR@@": ("""<div class="quietbar">🌙 <b>Jeda malam 23:00-07:00 WIB</b>
       — scanner berhenti, tidak ada sinyal atau posisi baru. Posisi terbuka tetap
-      dipantau dan tetap bisa kena SL/TP.</div>""" if feed.get("quiet") else ""),
+      dipantau dan tetap bisa kena stop loss atau target.</div>""" if feed.get("quiet") else ""),
         "@@TICKER@@": build_ticker(),
         "@@FAVICON_SVG@@": favicon_b64("svg"),
         "@@FAVICON_32@@": favicon_b64("32"),
@@ -1965,7 +2081,10 @@ tr:last-child td{border-bottom:0}
         "@@NLEGACY@@": str(So["n"]),
         "@@FIBHEAD@@": fib_head,
         "@@FIBROWS@@": "".join(fib_rows),
-        "@@FIBNOTE@@": fib_note,
+        # Own analysis prose, so its numbers get the same emphasis as the
+        # post-mortems. News titles are NOT passed through hi(): those are the
+        # outlet's words and bolding digits inside a headline would edit them.
+        "@@FIBNOTE@@": hi(fib_note),
         "@@NCLOSED@@": str(len(closed)),
         "@@N3@@": str(S3["n"]),
         "@@V3NOTE@@": (
