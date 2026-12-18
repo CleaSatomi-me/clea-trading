@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-18T10:43:57+07:00",
+ "newest_at": "2026-12-18T11:44:44+07:00",
  "count": 184,
  "items": [
+  {
+   "id": 298,
+   "symbol": "MNT-USDT",
+   "img": "setups/MNT-USDT_20261218-114444_8b521b18.png",
+   "local": 0,
+   "created_at": "2026-12-18T11:44:44+07:00",
+   "source": "v2",
+   "entry": 0.19900014285714285,
+   "sl": 0.21143,
+   "tp1": 0.1825,
+   "tp2": 0.17468,
+   "tp3": 0.1636,
+   "note": "auto: trade opened",
+   "sl_now": 0.21143,
+   "be": 0,
+   "sl_initial": 0.21143
+  },
   {
    "id": 297,
    "symbol": "SOON-USDT",
@@ -2925,23 +2942,6 @@
    "sl_now": 0.37002,
    "be": 0,
    "sl_initial": 0.37002
-  },
-  {
-   "id": 74,
-   "symbol": "MNT-USDT",
-   "img": "setups/MNT-USDT_20261214-212117_09e30faf.png",
-   "local": 0,
-   "created_at": "2026-12-14T21:21:17+07:00",
-   "source": "v2",
-   "entry": 0.21872214285714286,
-   "sl": 0.22081,
-   "tp1": 0.21472,
-   "tp2": 0.21269,
-   "tp3": 0.21066,
-   "note": "auto: trade opened",
-   "sl_now": 0.22081,
-   "be": 0,
-   "sl_initial": 0.22081
   },
   {
    "id": 72,
