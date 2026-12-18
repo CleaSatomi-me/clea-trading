@@ -162,6 +162,11 @@ def build_ticker():
             # left open for hours.
             bits.append('<span class="when cd" data-ts="%d">dlm %s</span>'
                         % (e["ts"], fmt_countdown(secs)))
+        else:
+            # Backfilled releases carry no countdown, so without this label a
+            # past print reads exactly like something still ahead. The wording
+            # matches the panel row.
+            bits.append('<span class="when">sudah rilis</span>')
         fc = e.get("forecast") or ""
         pv = e.get("previous") or ""
         if fc or pv:

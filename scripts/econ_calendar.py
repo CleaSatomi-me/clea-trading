@@ -121,7 +121,10 @@ def pick(events, horizon_h=96, limit=14, now_ts=None):
                 continue
             chosen.append(dict(e, released=True))
             seen.add(e["ts"])
-    chosen.sort(key=lambda x: x["ts"])
+    # Upcoming first, then what already printed (most recent release first).
+    # A calendar that opens on yesterday's numbers buries the countdown the
+    # ticker exists for.
+    chosen.sort(key=lambda x: (x["ts"] <= now_ts, -x["ts"] if x["ts"] <= now_ts else x["ts"]))
     return chosen
 
 
