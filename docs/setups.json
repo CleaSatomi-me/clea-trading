@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-18T22:07:25+07:00",
+ "newest_at": "2026-12-19T07:03:49+07:00",
  "count": 184,
  "items": [
+  {
+   "id": 305,
+   "symbol": "LINK-USDT",
+   "img": "setups/LINK-USDT_20261219-070349_21d1b75e.png",
+   "local": 0,
+   "created_at": "2026-12-19T07:03:49+07:00",
+   "source": "v2",
+   "entry": 7.810637142857144,
+   "sl": 7.7336,
+   "tp1": 7.9583,
+   "tp2": 8.0332,
+   "tp3": 8.1081,
+   "note": "auto: trade opened",
+   "sl_now": 7.7336,
+   "be": 0,
+   "sl_initial": 7.7336
+  },
+  {
+   "id": 304,
+   "symbol": "LDO-USDT",
+   "img": "setups/LDO-USDT_20261219-070343_1d4f71cc.png",
+   "local": 0,
+   "created_at": "2026-12-19T07:03:43+07:00",
+   "source": "v2",
+   "entry": 0.2135047142857143,
+   "sl": 0.21154,
+   "tp1": 0.21727,
+   "tp2": 0.21918,
+   "tp3": 0.22109,
+   "note": "auto: trade opened",
+   "sl_now": 0.21154,
+   "be": 0,
+   "sl_initial": 0.21154
+  },
   {
    "id": 303,
    "symbol": "COMP-USDT",
@@ -1652,23 +1686,6 @@
    "sl_initial": 146.79
   },
   {
-   "id": 202,
-   "symbol": "LINK-USDT",
-   "img": "setups/LINK-USDT_20261216-170921_a93159a4.png",
-   "local": 0,
-   "created_at": "2026-12-16T17:09:21+07:00",
-   "source": "v3",
-   "entry": 6.953235714285714,
-   "sl": 7.0499,
-   "tp1": 6.8595,
-   "tp2": 6.763,
-   "tp3": 6.6691,
-   "note": "auto: trade opened",
-   "sl_now": 7.0499,
-   "be": 0,
-   "sl_initial": 7.0499
-  },
-  {
    "id": 201,
    "symbol": "VIRTUAL-USDT",
    "img": "setups/VIRTUAL-USDT_20261216-170914_cdc901dc.png",
@@ -2364,23 +2381,6 @@
    "sl_now": 181.42,
    "be": 0,
    "sl_initial": 181.42
-  },
-  {
-   "id": 138,
-   "symbol": "LDO-USDT",
-   "img": "setups/LDO-USDT_20261215-134119_f0357876.png",
-   "local": 0,
-   "created_at": "2026-12-15T13:41:19+07:00",
-   "source": "v2",
-   "entry": 0.18042014285714286,
-   "sl": 0.18291,
-   "tp1": 0.17556,
-   "tp2": 0.17311,
-   "tp3": 0.17066,
-   "note": "auto: trade opened",
-   "sl_now": 0.18291,
-   "be": 0,
-   "sl_initial": 0.18291
   },
   {
    "id": 137,
