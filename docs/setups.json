@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-19T14:10:48+07:00",
+ "newest_at": "2026-12-19T15:11:41+07:00",
  "count": 194,
  "items": [
+  {
+   "id": 327,
+   "symbol": "GRAMTON-USDT",
+   "img": "setups/GRAMTON-USDT_20261219-151141_577223a6.png",
+   "local": 0,
+   "created_at": "2026-12-19T15:11:41+07:00",
+   "source": "v3",
+   "entry": 0.7555264285714286,
+   "sl": 0.74322,
+   "tp1": 0.76746,
+   "tp2": 0.773,
+   "tp3": 0.783,
+   "note": "auto: trade opened",
+   "sl_now": 0.74322,
+   "be": 0,
+   "sl_initial": 0.74322
+  },
+  {
+   "id": 326,
+   "symbol": "PIEVERSE-USDT",
+   "img": "setups/PIEVERSE-USDT_20261219-151138_a1177416.png",
+   "local": 0,
+   "created_at": "2026-12-19T15:11:38+07:00",
+   "source": "v2",
+   "entry": 3.9103254285714284,
+   "sl": 3.9679,
+   "tp1": 3.8002,
+   "tp2": 3.7443,
+   "tp3": 3.6884,
+   "note": "auto: trade opened",
+   "sl_now": 3.9679,
+   "be": 0,
+   "sl_initial": 3.9679
+  },
   {
    "id": 325,
    "symbol": "TRX-USDT",
@@ -2485,23 +2519,6 @@
    "sl_initial": 58.251
   },
   {
-   "id": 159,
-   "symbol": "PIEVERSE-USDT",
-   "img": "setups/PIEVERSE-USDT_20261215-220724_855f1970.png",
-   "local": 0,
-   "created_at": "2026-12-15T22:07:24+07:00",
-   "source": "v2",
-   "entry": 4.693941285714286,
-   "sl": 4.4,
-   "tp1": 5.1905,
-   "tp2": 5.2697,
-   "tp3": 5.5596,
-   "note": "arsip harian",
-   "sl_now": 4.4,
-   "be": 0,
-   "sl_initial": 4.4
-  },
-  {
    "id": 158,
    "symbol": "LDO-USDT",
    "img": "setups/LDO-USDT_20261215-220710_9a64f43d.png",
@@ -2857,23 +2874,6 @@
    "sl_now": 2.0119,
    "be": 0,
    "sl_initial": 2.0119
-  },
-  {
-   "id": 114,
-   "symbol": "GRAMTON-USDT",
-   "img": "setups/GRAMTON-USDT_20261215-073055_748bde5c.png",
-   "local": 0,
-   "created_at": "2026-12-15T07:30:55+07:00",
-   "source": "v2",
-   "entry": 0.7425185714285715,
-   "sl": 0.74905,
-   "tp1": 0.73,
-   "tp2": 0.72365,
-   "tp3": 0.7173,
-   "note": "auto: trade opened",
-   "sl_now": 0.74905,
-   "be": 0,
-   "sl_initial": 0.74905
   },
   {
    "id": 109,
