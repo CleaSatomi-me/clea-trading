@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-19T12:08:45+07:00",
- "count": 190,
+ "newest_at": "2026-12-19T13:09:39+07:00",
+ "count": 192,
  "items": [
+  {
+   "id": 320,
+   "symbol": "WLD-USDT",
+   "img": "setups/WLD-USDT_20261219-130939_95a10803.png",
+   "local": 0,
+   "created_at": "2026-12-19T13:09:39+07:00",
+   "source": "v2",
+   "entry": 0.25366571428571427,
+   "sl": 0.24988,
+   "tp1": 0.26092,
+   "tp2": 0.2646,
+   "tp3": 0.26828,
+   "note": "auto: trade opened",
+   "sl_now": 0.24988,
+   "be": 0,
+   "sl_initial": 0.24988
+  },
+  {
+   "id": 319,
+   "symbol": "FIL-USDT",
+   "img": "setups/FIL-USDT_20261219-130937_ac706aa5.png",
+   "local": 0,
+   "created_at": "2026-12-19T13:09:37+07:00",
+   "source": "v2",
+   "entry": 0.45996785714285715,
+   "sl": 0.45392,
+   "tp1": 0.47156,
+   "tp2": 0.47744,
+   "tp3": 0.48332,
+   "note": "auto: trade opened",
+   "sl_now": 0.45392,
+   "be": 0,
+   "sl_initial": 0.45392
+  },
   {
    "id": 318,
    "symbol": "MORPHO-USDT",
