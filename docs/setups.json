@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-20T15:14:28+07:00",
+ "newest_at": "2026-12-20T16:14:55+07:00",
  "count": 211,
  "items": [
+  {
+   "id": 374,
+   "symbol": "BNLIFE-USDT",
+   "img": "setups/BNLIFE-USDT_20261220-161455_54df7974.png",
+   "local": 0,
+   "created_at": "2026-12-20T16:14:55+07:00",
+   "source": "v2",
+   "entry": 0.48751628571428574,
+   "sl": 0.48294,
+   "tp1": 0.4974,
+   "tp2": 0.50102,
+   "tp3": 0.50554,
+   "note": "auto: trade opened",
+   "sl_now": 0.48294,
+   "be": 0,
+   "sl_initial": 0.48294
+  },
   {
    "id": 373,
    "symbol": "PONS-USDT",
@@ -3350,23 +3367,6 @@
    "sl_now": 0.12824,
    "be": 0,
    "sl_initial": 0.12824
-  },
-  {
-   "id": 88,
-   "symbol": "BNLIFE-USDT",
-   "img": "setups/BNLIFE-USDT_20261214-220808_15c4a83f.png",
-   "local": 0,
-   "created_at": "2026-12-14T22:08:08+07:00",
-   "source": "v3",
-   "entry": 0.47260114285714283,
-   "sl": 0.47781,
-   "tp1": 0.46755,
-   "tp2": 0.4658,
-   "tp3": 0.4573,
-   "note": "arsip harian",
-   "sl_now": 0.47781,
-   "be": 0,
-   "sl_initial": 0.47781
   },
   {
    "id": 87,
