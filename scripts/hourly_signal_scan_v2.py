@@ -607,7 +607,8 @@ def main():
     n_pass=len(results)
     mins=time.time()-t0
     hj=HARI[now.weekday()]
-    head=[f"**SINYAL TRADING CLEA**",
+    head=["━━━ 📄 SINYAL · MESIN PAPER ━━━",
+          f"**SINYAL TRADING CLEA**",
           f"**{now.strftime('%H:%M')} WIB, {hj} {now.day} {BULAN[now.month-1]} {now.year}** : "
           f"**{len(picks)} setup valid.** Durasi run ±{mins:.0f} mnt.",
           "⚠️ **Status: BELUM TERBUKTI.** Uji 100 hari (477 fill): **-0,047R**, lawan entri acak "
