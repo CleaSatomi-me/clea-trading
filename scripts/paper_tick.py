@@ -117,6 +117,19 @@ if opened:
     except Exception as _e:
         lines.append(f"⚠️ arsip setup: {_e}")
 
+# 4b. post-mortem every stop that just closed -- the user asked for this to be
+#     automatic, not a manual note: "setiap entri yang terkena stop loss kamu
+#     langsung evaluasi". Appends to findings.json, which the dashboard renders.
+try:
+    import postmortem
+    for _pm in postmortem.run(d):
+        if _pm["kind"] != "tp1_lalu_be":
+            lines.append("🔍 %s %s — %s (%.2fR)" % (
+                _pm["symbol"], _pm["side"].upper(), _pm["headline"],
+                _pm["pnl_r"] or 0))
+except Exception as e:
+    lines.append(f"⚠️ postmortem: {e}")
+
 # 4. one-line equity footer, only when something happened.
 #
 # `d["equity"]` is the ledger's stored value: start + realized + marks already
@@ -160,20 +173,9 @@ if lines:
     # percent explicitly and leave fmt()'s output alone.
     pct = f"{tot:+.2f}".replace(".", ",")
     lines.append("💰 " + pt.fmt(eq) + " USD (" + pct + "%" + extra + ")")
+    # Divider so the reader can tell this feed apart from the real-asset one at a glance.
+    lines.insert(0, "━━━ 📄 PAPER TRADE · SIMULASI ━━━")
     print("\n".join(lines))
-
-# 4b. post-mortem every stop that just closed -- the user asked for this to be
-#     automatic, not a manual note: "setiap entri yang terkena stop loss kamu
-#     langsung evaluasi". Appends to findings.json, which the dashboard renders.
-try:
-    import postmortem
-    for _pm in postmortem.run(d):
-        if _pm["kind"] != "tp1_lalu_be":
-            lines.append("🔍 %s %s — %s (%.2fR)" % (
-                _pm["symbol"], _pm["side"].upper(), _pm["headline"],
-                _pm["pnl_r"] or 0))
-except Exception as e:
-    lines.append(f"⚠️ postmortem: {e}")
 
 # 5. refresh the single xlsx ledger (overwrite, never accumulate files)
 import subprocess
