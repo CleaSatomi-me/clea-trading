@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-21T13:38:25+07:00",
+ "newest_at": "2026-12-21T14:39:27+07:00",
  "count": 223,
  "items": [
+  {
+   "id": 438,
+   "symbol": "SOON-USDT",
+   "img": "setups/SOON-USDT_20261221-143927_1a93eee3.png",
+   "local": 0,
+   "created_at": "2026-12-21T14:39:27+07:00",
+   "source": "v2",
+   "entry": 0.1909632857142857,
+   "sl": 0.19301,
+   "tp1": 0.18704,
+   "tp2": 0.18505,
+   "tp3": 0.18306,
+   "note": "auto: trade opened",
+   "sl_now": 0.19301,
+   "be": 0,
+   "sl_initial": 0.19301
+  },
+  {
+   "id": 437,
+   "symbol": "ICP-USDT",
+   "img": "setups/ICP-USDT_20261221-143920_4f35455b.png",
+   "local": 0,
+   "created_at": "2026-12-21T14:39:20+07:00",
+   "source": "v2",
+   "entry": 1.4669328571428573,
+   "sl": 1.4802,
+   "tp1": 1.4415,
+   "tp2": 1.438,
+   "tp3": 1.4157,
+   "note": "auto: trade opened",
+   "sl_now": 1.4802,
+   "be": 0,
+   "sl_initial": 1.4802
+  },
   {
    "id": 436,
    "symbol": "ETH-USDT",
@@ -817,23 +851,6 @@
    "sl_now": 0.24953,
    "be": 0,
    "sl_initial": 0.24953
-  },
-  {
-   "id": 387,
-   "symbol": "SOON-USDT",
-   "img": "setups/SOON-USDT_20261220-202111_d7fe5171.png",
-   "local": 0,
-   "created_at": "2026-12-20T20:21:11+07:00",
-   "source": "v2",
-   "entry": 0.20240385714285716,
-   "sl": 0.20479,
-   "tp1": 0.19783,
-   "tp2": 0.19551,
-   "tp3": 0.19319,
-   "note": "auto: trade opened",
-   "sl_now": 0.20479,
-   "be": 0,
-   "sl_initial": 0.20479
   },
   {
    "id": 386,
@@ -3214,23 +3231,6 @@
    "sl_now": 434.58,
    "be": 0,
    "sl_initial": 434.58
-  },
-  {
-   "id": 180,
-   "symbol": "ICP-USDT",
-   "img": "setups/ICP-USDT_20261216-140530_a4c7e1d1.png",
-   "local": 0,
-   "created_at": "2026-12-16T14:05:30+07:00",
-   "source": "v2",
-   "entry": 1.4170514285714286,
-   "sl": 1.4332,
-   "tp1": 1.385,
-   "tp2": 1.3704,
-   "tp3": 1.366,
-   "note": "auto: trade opened",
-   "sl_now": 1.4332,
-   "be": 0,
-   "sl_initial": 1.4332
   },
   {
    "id": 178,
