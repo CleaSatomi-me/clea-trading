@@ -175,6 +175,8 @@ if lines:
     lines.append("💰 " + pt.fmt(eq) + " USD (" + pct + "%" + extra + ")")
     # Divider so the reader can tell this feed apart from the real-asset one at a glance.
     lines.insert(0, "━━━ 📄 PAPER TRADE · SIMULASI ━━━")
+    _ex = (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=7)).strftime("%d-%m-%Y %H:%M:%S")
+    lines.insert(1, "\U0001F550 dieksekusi " + _ex + " WIB")
     print("\n".join(lines))
 
 # 5. refresh the single xlsx ledger (overwrite, never accumulate files)
