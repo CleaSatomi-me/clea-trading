@@ -35,7 +35,9 @@ fi
 # bergantung pada jam dinding host.
 PROMPT_FILE="${DIARY_PROMPT_FILE:-$BASE/cron/prompts/diary_bg.md}"
 PROMPT="$(cat "$PROMPT_FILE")"
-TODAY="$(TZ=Asia/Jakarta date '+%Y-%m-%d')"
+TODAY="${DIARY_TODAY:-$(TZ=Asia/Jakarta date '+%Y-%m-%d')}"
+# DIARY_TODAY pins the day for a late re-run: without it a re-run after
+# midnight WIB would write tomorrow's file and skip the missed day entirely.
 PROMPT="${PROMPT//__TODAY__/$TODAY}"
 
 echo "$STAMP ===== mulai ===== " >> "$LOG"
