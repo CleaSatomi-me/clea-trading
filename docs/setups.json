@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-22T22:23:45+07:00",
+ "newest_at": "2026-12-23T07:32:16+07:00",
  "count": 233,
  "items": [
+  {
+   "id": 574,
+   "symbol": "JUP-USDT",
+   "img": "setups/JUP-USDT_20261223-073216_74280c71.png",
+   "local": 0,
+   "created_at": "2026-12-23T07:32:16+07:00",
+   "source": "v2",
+   "entry": 0.19811471428571428,
+   "sl": 0.19578,
+   "tp1": 0.2027,
+   "tp2": 0.20486,
+   "tp3": 0.206,
+   "note": "auto: trade opened",
+   "sl_now": 0.19578,
+   "be": 0,
+   "sl_initial": 0.19578
+  },
   {
    "id": 573,
    "symbol": "ZRO-USDT",
@@ -2160,23 +2177,6 @@
    "sl_now": 0.37951,
    "be": 0,
    "sl_initial": 0.37951
-  },
-  {
-   "id": 427,
-   "symbol": "JUP-USDT",
-   "img": "setups/JUP-USDT_20261221-103519_81b82dff.png",
-   "local": 0,
-   "created_at": "2026-12-21T10:35:19+07:00",
-   "source": "v2",
-   "entry": 0.19284014285714288,
-   "sl": 0.19463,
-   "tp1": 0.1902,
-   "tp2": 0.18941,
-   "tp3": 0.18593,
-   "note": "auto: trade opened",
-   "sl_now": 0.19463,
-   "be": 0,
-   "sl_initial": 0.19463
   },
   {
    "id": 425,
