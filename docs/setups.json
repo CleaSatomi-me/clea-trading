@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-23T12:37:28+07:00",
+ "newest_at": "2026-12-23T15:40:24+07:00",
  "count": 236,
  "items": [
+  {
+   "id": 615,
+   "symbol": "BNLIFE-USDT",
+   "img": "setups/BNLIFE-USDT_20261223-154024_754a155e.png",
+   "local": 0,
+   "created_at": "2026-12-23T15:40:24+07:00",
+   "source": "v3",
+   "entry": 0.5238925714285715,
+   "sl": 0.51118,
+   "tp1": 0.53622,
+   "tp2": 0.54874,
+   "tp3": 0.556,
+   "note": "auto: trade opened",
+   "sl_now": 0.51118,
+   "be": 0,
+   "sl_initial": 0.51118
+  },
+  {
+   "id": 614,
+   "symbol": "COMP-USDT",
+   "img": "setups/COMP-USDT_20261223-154017_0ed60c25.png",
+   "local": 0,
+   "created_at": "2026-12-23T15:40:17+07:00",
+   "source": "v2",
+   "entry": 9.771771428571428,
+   "sl": 9.6792,
+   "tp1": 9.9492,
+   "tp2": 10.0392,
+   "tp3": 10.1292,
+   "note": "auto: trade opened",
+   "sl_now": 9.6792,
+   "be": 0,
+   "sl_initial": 9.6792
+  },
   {
    "id": 613,
    "symbol": "LIGHTER-USDT",
@@ -2927,23 +2961,6 @@
    "sl_initial": 335.37
   },
   {
-   "id": 392,
-   "symbol": "COMP-USDT",
-   "img": "setups/COMP-USDT_20261220-220805_5694f155.png",
-   "local": 0,
-   "created_at": "2026-12-20T21:22:11+07:00",
-   "source": "v2",
-   "entry": 10.09897142857143,
-   "sl": 10.172,
-   "tp1": 9.959,
-   "tp2": 9.888,
-   "tp3": 9.817,
-   "note": "auto: trade opened",
-   "sl_now": 10.172,
-   "be": 0,
-   "sl_initial": 10.172
-  },
-  {
    "id": 386,
    "symbol": "LINK-USDT",
    "img": "setups/LINK-USDT_20261220-202051_c20f4133.png",
@@ -3282,23 +3299,6 @@
    "sl_now": 0.12288,
    "be": 0,
    "sl_initial": 0.12288
-  },
-  {
-   "id": 335,
-   "symbol": "BNLIFE-USDT",
-   "img": "setups/BNLIFE-USDT_20261219-201649_f2677291.png",
-   "local": 0,
-   "created_at": "2026-12-19T20:16:49+07:00",
-   "source": "v2",
-   "entry": 0.49023300000000003,
-   "sl": 0.48652,
-   "tp1": 0.4974,
-   "tp2": 0.50096,
-   "tp3": 0.50457,
-   "note": "auto: trade opened",
-   "sl_now": 0.48652,
-   "be": 0,
-   "sl_initial": 0.48652
   },
   {
    "id": 332,
