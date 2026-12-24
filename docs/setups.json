@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-24T13:02:01+07:00",
+ "newest_at": "2026-12-24T14:02:57+07:00",
  "count": 236,
  "items": [
+  {
+   "id": 648,
+   "symbol": "JST-USDT",
+   "img": "setups/JST-USDT_20261224-140257_7c1bd447.png",
+   "local": 0,
+   "created_at": "2026-12-24T14:02:57+07:00",
+   "source": "v2",
+   "entry": 0.16928682857142857,
+   "sl": 0.16868,
+   "tp1": 0.17045,
+   "tp2": 0.17104,
+   "tp3": 0.17163,
+   "note": "auto: trade opened",
+   "sl_now": 0.16868,
+   "be": 0,
+   "sl_initial": 0.16868
+  },
   {
    "id": 647,
    "symbol": "RENDER-USDT",
@@ -3537,23 +3554,6 @@
    "sl_now": 0.18163842857142856,
    "be": 1,
    "sl_initial": 0.18676
-  },
-  {
-   "id": 267,
-   "symbol": "JST-USDT",
-   "img": "setups/JST-USDT_20261217-152352_922175fb.png",
-   "local": 0,
-   "created_at": "2026-12-17T15:23:52+07:00",
-   "source": "v2",
-   "entry": 0.1601583285714286,
-   "sl": 0.1595,
-   "tp1": 0.16142,
-   "tp2": 0.16206,
-   "tp3": 0.1627,
-   "note": "auto: trade opened",
-   "sl_now": 0.1595,
-   "be": 0,
-   "sl_initial": 0.1595
   },
   {
    "id": 264,
