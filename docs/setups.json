@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-24T15:03:57+07:00",
+ "newest_at": "2026-12-24T16:05:08+07:00",
  "count": 236,
  "items": [
+  {
+   "id": 650,
+   "symbol": "ATOM-USDT",
+   "img": "setups/ATOM-USDT_20261224-160508_ccab9c0b.png",
+   "local": 0,
+   "created_at": "2026-12-24T16:05:08+07:00",
+   "source": "v2",
+   "entry": 0.9556942857142856,
+   "sl": 0.95014,
+   "tp1": 0.96634,
+   "tp2": 0.968,
+   "tp3": 0.97714,
+   "note": "auto: trade opened",
+   "sl_now": 0.95014,
+   "be": 0,
+   "sl_initial": 0.95014
+  },
   {
    "id": 649,
    "symbol": "SUI-USDT",
@@ -2041,23 +2058,6 @@
    "sl_now": 0.7253,
    "be": 0,
    "sl_initial": 0.7253
-  },
-  {
-   "id": 519,
-   "symbol": "ATOM-USDT",
-   "img": "setups/ATOM-USDT_20261222-151248_af311724.png",
-   "local": 0,
-   "created_at": "2026-12-22T15:12:48+07:00",
-   "source": "v3",
-   "entry": 0.8996299999999999,
-   "sl": 0.91019,
-   "tp1": 0.88939,
-   "tp2": 0.883,
-   "tp3": 0.87899,
-   "note": "auto: trade opened",
-   "sl_now": 0.91019,
-   "be": 0,
-   "sl_initial": 0.91019
   },
   {
    "id": 518,
