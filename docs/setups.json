@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-24T19:08:01+07:00",
+ "newest_at": "2026-12-24T20:09:10+07:00",
  "count": 237,
  "items": [
+  {
+   "id": 657,
+   "symbol": "M-USDT",
+   "img": "setups/M-USDT_20261224-200910_d9045275.png",
+   "local": 0,
+   "created_at": "2026-12-24T20:09:10+07:00",
+   "source": "v2",
+   "entry": 0.4923978571428571,
+   "sl": 0.49608,
+   "tp1": 0.48534,
+   "tp2": 0.482,
+   "tp3": 0.47818,
+   "note": "auto: trade opened",
+   "sl_now": 0.49608,
+   "be": 0,
+   "sl_initial": 0.49608
+  },
   {
    "id": 656,
    "symbol": "PENDLE-USDT",
@@ -2041,23 +2058,6 @@
    "sl_now": 0.69999,
    "be": 0,
    "sl_initial": 0.69999
-  },
-  {
-   "id": 531,
-   "symbol": "M-USDT",
-   "img": "setups/M-USDT_20261222-181655_ce4c251b.png",
-   "local": 0,
-   "created_at": "2026-12-22T18:16:55+07:00",
-   "source": "v2",
-   "entry": 0.5355201428571429,
-   "sl": 0.54254,
-   "tp1": 0.5197,
-   "tp2": 0.5121,
-   "tp3": 0.50804,
-   "note": "auto: trade opened",
-   "sl_now": 0.54254,
-   "be": 0,
-   "sl_initial": 0.54254
   },
   {
    "id": 530,
