@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-24T18:07:04+07:00",
- "count": 236,
+ "newest_at": "2026-12-24T19:08:01+07:00",
+ "count": 237,
  "items": [
+  {
+   "id": 656,
+   "symbol": "PENDLE-USDT",
+   "img": "setups/PENDLE-USDT_20261224-190801_36b4ac43.png",
+   "local": 0,
+   "created_at": "2026-12-24T19:08:01+07:00",
+   "source": "v2",
+   "entry": 0.948317,
+   "sl": 0.93211,
+   "tp1": 0.9715,
+   "tp2": 0.9802,
+   "tp3": 0.99623,
+   "note": "auto: trade opened",
+   "sl_now": 0.93211,
+   "be": 0,
+   "sl_initial": 0.93211
+  },
+  {
+   "id": 655,
+   "symbol": "DGAI-USDT",
+   "img": "setups/DGAI-USDT_20261224-190758_0d9bdba4.png",
+   "local": 0,
+   "created_at": "2026-12-24T19:07:58+07:00",
+   "source": "v2",
+   "entry": 0.7048602857142857,
+   "sl": 0.7099,
+   "tp1": 0.6952,
+   "tp2": 0.6903,
+   "tp3": 0.6854,
+   "note": "auto: trade opened",
+   "sl_now": 0.7099,
+   "be": 0,
+   "sl_initial": 0.7099
+  },
   {
    "id": 654,
    "symbol": "ADA-USDT",
@@ -2959,23 +2993,6 @@
    "sl_now": 1.3667,
    "be": 0,
    "sl_initial": 1.3667
-  },
-  {
-   "id": 418,
-   "symbol": "DGAI-USDT",
-   "img": "setups/DGAI-USDT_20261221-083333_25dde739.png",
-   "local": 0,
-   "created_at": "2026-12-21T08:33:33+07:00",
-   "source": "v2",
-   "entry": 0.7190488571428572,
-   "sl": 0.72306,
-   "tp1": 0.71136,
-   "tp2": 0.70746,
-   "tp3": 0.7042,
-   "note": "auto: trade opened",
-   "sl_now": 0.72306,
-   "be": 0,
-   "sl_initial": 0.72306
   },
   {
    "id": 417,
