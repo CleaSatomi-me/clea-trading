@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-24T22:11:26+07:00",
+ "newest_at": "2026-12-25T07:19:57+07:00",
  "count": 237,
  "items": [
+  {
+   "id": 677,
+   "symbol": "DRV-USDT",
+   "img": "setups/DRV-USDT_20261225-071957_62dfaf9f.png",
+   "local": 0,
+   "created_at": "2026-12-25T07:19:57+07:00",
+   "source": "v2",
+   "entry": 0.3327884285714286,
+   "sl": 0.33032,
+   "tp1": 0.33752,
+   "tp2": 0.3416,
+   "tp3": 0.34232,
+   "note": "auto: trade opened",
+   "sl_now": 0.33032,
+   "be": 0,
+   "sl_initial": 0.33032
+  },
+  {
+   "id": 676,
+   "symbol": "DGAI-USDT",
+   "img": "setups/DGAI-USDT_20261225-071955_5e82b94a.png",
+   "local": 0,
+   "created_at": "2026-12-25T07:19:55+07:00",
+   "source": "v2",
+   "entry": 0.6596647142857144,
+   "sl": 0.66634,
+   "tp1": 0.64687,
+   "tp2": 0.6424,
+   "tp3": 0.64038,
+   "note": "auto: trade opened",
+   "sl_now": 0.66634,
+   "be": 0,
+   "sl_initial": 0.66634
+  },
   {
    "id": 675,
    "symbol": "ETH-USDT",
@@ -1125,23 +1159,6 @@
    "sl_initial": 1.2312
   },
   {
-   "id": 606,
-   "symbol": "DGAI-USDT",
-   "img": "setups/DGAI-USDT_20261223-113625_3c8c1044.png",
-   "local": 0,
-   "created_at": "2026-12-23T11:36:25+07:00",
-   "source": "v2",
-   "entry": 0.7347419999999999,
-   "sl": 0.71912,
-   "tp1": 0.76547,
-   "tp2": 0.7869,
-   "tp3": 0.79637,
-   "note": "auto: trade opened",
-   "sl_now": 0.71912,
-   "be": 0,
-   "sl_initial": 0.71912
-  },
-  {
    "id": 605,
    "symbol": "GRAMTON-USDT",
    "img": "setups/GRAMTON-USDT_20261223-113623_3302e175.png",
@@ -1905,23 +1922,6 @@
    "sl_now": 13.635,
    "be": 0,
    "sl_initial": 13.635
-  },
-  {
-   "id": 556,
-   "symbol": "DRV-USDT",
-   "img": "setups/DRV-USDT_20261222-220846_b2be105b.png",
-   "local": 0,
-   "created_at": "2026-12-22T22:08:46+07:00",
-   "source": "v2",
-   "entry": 0.31444471428571424,
-   "sl": 0.31788,
-   "tp1": 0.30786,
-   "tp2": 0.30452,
-   "tp3": 0.30118,
-   "note": "arsip harian",
-   "sl_now": 0.31788,
-   "be": 0,
-   "sl_initial": 0.31788
   },
   {
    "id": 555,
