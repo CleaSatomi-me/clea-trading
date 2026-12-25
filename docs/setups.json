@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-25T13:26:20+07:00",
- "count": 237,
+ "newest_at": "2026-12-25T16:29:24+07:00",
+ "count": 238,
  "items": [
+  {
+   "id": 697,
+   "symbol": "RUNE-USDT",
+   "img": "setups/RUNE-USDT_20261225-162924_69274138.png",
+   "local": 0,
+   "created_at": "2026-12-25T16:29:24+07:00",
+   "source": "v2",
+   "entry": 0.48809642857142854,
+   "sl": 0.48462,
+   "tp1": 0.49476,
+   "tp2": 0.49814,
+   "tp3": 0.50152,
+   "note": "auto: trade opened",
+   "sl_now": 0.48462,
+   "be": 0,
+   "sl_initial": 0.48462
+  },
+  {
+   "id": 696,
+   "symbol": "GRASS-USDT",
+   "img": "setups/GRASS-USDT_20261225-162913_f3972366.png",
+   "local": 0,
+   "created_at": "2026-12-25T16:29:13+07:00",
+   "source": "v2",
+   "entry": 0.3203855714285714,
+   "sl": 0.31478,
+   "tp1": 0.3317,
+   "tp2": 0.33686,
+   "tp3": 0.34238,
+   "note": "auto: trade opened",
+   "sl_now": 0.31478,
+   "be": 0,
+   "sl_initial": 0.31478
+  },
   {
    "id": 695,
    "symbol": "ETC-USDT",
@@ -1497,23 +1531,6 @@
    "sl_now": 1.11485,
    "be": 0,
    "sl_initial": 1.11485
-  },
-  {
-   "id": 598,
-   "symbol": "RUNE-USDT",
-   "img": "setups/RUNE-USDT_20261223-103526_f56f7225.png",
-   "local": 0,
-   "created_at": "2026-12-23T10:35:26+07:00",
-   "source": "v2",
-   "entry": 0.458061,
-   "sl": 0.45262,
-   "tp1": 0.46849,
-   "tp2": 0.47378,
-   "tp3": 0.4781,
-   "note": "auto: trade opened",
-   "sl_now": 0.45262,
-   "be": 0,
-   "sl_initial": 0.45262
   },
   {
    "id": 597,
