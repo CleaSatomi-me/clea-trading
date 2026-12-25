@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-25T17:30:33+07:00",
+ "newest_at": "2026-12-25T18:31:22+07:00",
  "count": 238,
  "items": [
+  {
+   "id": 702,
+   "symbol": "BNLIFE-USDT",
+   "img": "setups/BNLIFE-USDT_20261225-183122_b54a6f8f.png",
+   "local": 0,
+   "created_at": "2026-12-25T18:31:22+07:00",
+   "source": "v2",
+   "entry": 0.5430447142857142,
+   "sl": 0.53928,
+   "tp1": 0.55026,
+   "tp2": 0.55392,
+   "tp3": 0.556,
+   "note": "auto: trade opened",
+   "sl_now": 0.53928,
+   "be": 0,
+   "sl_initial": 0.53928
+  },
+  {
+   "id": 701,
+   "symbol": "WIF-USDT",
+   "img": "setups/WIF-USDT_20261225-183115_425fb193.png",
+   "local": 0,
+   "created_at": "2026-12-25T18:31:15+07:00",
+   "source": "v2",
+   "entry": 0.11902428571428571,
+   "sl": 0.11815,
+   "tp1": 0.1207,
+   "tp2": 0.12155,
+   "tp3": 0.1223,
+   "note": "auto: trade opened",
+   "sl_now": 0.11815,
+   "be": 0,
+   "sl_initial": 0.11815
+  },
   {
    "id": 700,
    "symbol": "TRX-USDT",
@@ -987,23 +1021,6 @@
    "sl_now": 2.0263,
    "be": 0,
    "sl_initial": 2.0263
-  },
-  {
-   "id": 640,
-   "symbol": "BNLIFE-USDT",
-   "img": "setups/BNLIFE-USDT_20261223-204605_22205086.png",
-   "local": 0,
-   "created_at": "2026-12-23T22:09:57+07:00",
-   "source": "v2",
-   "entry": 0.5309394285714285,
-   "sl": 0.5309394285714285,
-   "tp1": 0.54263,
-   "tp2": 0.54856,
-   "tp3": 0.55449,
-   "note": "arsip harian",
-   "sl_now": 0.5309394285714285,
-   "be": 1,
-   "sl_initial": 0.52484
   },
   {
    "id": 639,
@@ -3010,23 +3027,6 @@
    "sl_now": 0.25646,
    "be": 0,
    "sl_initial": 0.25646
-  },
-  {
-   "id": 460,
-   "symbol": "WIF-USDT",
-   "img": "setups/WIF-USDT_20261221-194505_d155bec8.png",
-   "local": 0,
-   "created_at": "2026-12-21T19:45:05+07:00",
-   "source": "v2",
-   "entry": 0.10975614285714286,
-   "sl": 0.11062,
-   "tp1": 0.1081,
-   "tp2": 0.10726,
-   "tp3": 0.10642,
-   "note": "auto: trade opened",
-   "sl_now": 0.11062,
-   "be": 0,
-   "sl_initial": 0.11062
   },
   {
    "id": 457,
