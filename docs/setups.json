@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-25T10:23:07+07:00",
+ "newest_at": "2026-12-25T11:24:11+07:00",
  "count": 237,
  "items": [
+  {
+   "id": 694,
+   "symbol": "ENA-USDT",
+   "img": "setups/ENA-USDT_20261225-112411_85eddf78.png",
+   "local": 0,
+   "created_at": "2026-12-25T11:24:11+07:00",
+   "source": "v2",
+   "entry": 0.1324038142857143,
+   "sl": 0.13082,
+   "tp1": 0.13462,
+   "tp2": 0.13544,
+   "tp3": 0.13852,
+   "note": "auto: trade opened",
+   "sl_now": 0.13082,
+   "be": 0,
+   "sl_initial": 0.13082
+  },
+  {
+   "id": 693,
+   "symbol": "TIA-USDT",
+   "img": "setups/TIA-USDT_20261225-112405_0e22712a.png",
+   "local": 0,
+   "created_at": "2026-12-25T11:24:05+07:00",
+   "source": "v2",
+   "entry": 0.24141614285714286,
+   "sl": 0.2394,
+   "tp1": 0.24528,
+   "tp2": 0.24724,
+   "tp3": 0.2492,
+   "note": "auto: trade opened",
+   "sl_now": 0.2394,
+   "be": 0,
+   "sl_initial": 0.2394
+  },
   {
    "id": 692,
    "symbol": "ATOM-USDT",
@@ -3505,23 +3539,6 @@
    "sl_initial": 0.09891
   },
   {
-   "id": 336,
-   "symbol": "ENA-USDT",
-   "img": "setups/ENA-USDT_20261219-201657_6312b698.png",
-   "local": 0,
-   "created_at": "2026-12-19T20:16:57+07:00",
-   "source": "v2",
-   "entry": 0.12426834285714285,
-   "sl": 0.12288,
-   "tp1": 0.12693,
-   "tp2": 0.12828,
-   "tp3": 0.12963,
-   "note": "auto: trade opened",
-   "sl_now": 0.12288,
-   "be": 0,
-   "sl_initial": 0.12288
-  },
-  {
    "id": 332,
    "symbol": "FLUID-USDT",
    "img": "setups/FLUID-USDT_20261219-191612_ca9d36ba.png",
@@ -3792,23 +3809,6 @@
    "sl_now": 0.2338,
    "be": 0,
    "sl_initial": 0.2338
-  },
-  {
-   "id": 212,
-   "symbol": "TIA-USDT",
-   "img": "setups/TIA-USDT_20261216-191136_c2d5c6e1.png",
-   "local": 0,
-   "created_at": "2026-12-16T19:11:36+07:00",
-   "source": "v3",
-   "entry": 0.23036942857142859,
-   "sl": 0.23503,
-   "tp1": 0.22585,
-   "tp2": 0.2213,
-   "tp3": 0.21667,
-   "note": "auto: trade opened",
-   "sl_now": 0.23503,
-   "be": 0,
-   "sl_initial": 0.23503
   },
   {
    "id": 189,
