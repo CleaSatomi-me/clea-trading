@@ -25,7 +25,8 @@ FILES=(hourly_signal_scan_v2.py paper_trade.py paper_tick.py dashboard.py export
   diary_bg.sh chart.py trim_journal.py 9router_watchdog.sh paper_flex.py
   setup_shot.py setup_page.py archive_new.py setup_backfill.py chop_guard.py dry_scan.py
   setups_gallery.py setup_archive_daily.sh
-  hourly_level_eval.py hourly_signal_scan.py hourly_signal_scan_bingx.py)
+  hourly_level_eval.py hourly_signal_scan.py hourly_signal_scan_bingx.py
+  bingx_report.py)
 changed=0
 for f in "${FILES[@]}"; do
     if ! cmp -s "$SRC/$f" "scripts/$f"; then
@@ -44,6 +45,12 @@ done
 # public in README (winrate, R totals, equity curve).
 if [ -f "$DATA/dashboard.html" ] && ! cmp -s "$DATA/dashboard.html" "docs/index.html"; then
     cp "$DATA/dashboard.html" "docs/index.html"
+    changed=1
+fi
+# BingX live report: exchange income ledger + tick log, inline SVG diagrams
+BINGX_REPORT="$HOME/.hermes/cache/bingx_live_test/report.html"
+if [ -f "$BINGX_REPORT" ] && ! cmp -s "$BINGX_REPORT" "docs/bingx.html"; then
+    cp "$BINGX_REPORT" "docs/bingx.html"
     changed=1
 fi
 if [ -f "$HOME/.hermes/cache/setup.html" ] && ! cmp -s "$HOME/.hermes/cache/setup.html" "docs/setup.html"; then

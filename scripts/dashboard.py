@@ -1390,6 +1390,7 @@ tr:last-child td{border-bottom:0}
     <a class="btn" href="./setup.html">Setup chart →</a>
     <a class="btn" href="./tv.html">Chart TV →</a>
     <a class="btn" href="./setups.html">Arsip setup →</a>
+    <a class="btn" href="./bingx.html">BingX live →</a>
   </div>
 
   <div class="eqlabel">Equity</div>
