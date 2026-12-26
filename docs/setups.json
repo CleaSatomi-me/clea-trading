@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-25T22:35:07+07:00",
+ "newest_at": "2026-12-26T07:43:57+07:00",
  "count": 239,
  "items": [
+  {
+   "id": 731,
+   "symbol": "ZEC-USDT",
+   "img": "setups/ZEC-USDT_20261226-074357_1b3199b3.png",
+   "local": 0,
+   "created_at": "2026-12-26T07:43:57+07:00",
+   "source": "v2",
+   "entry": 807.8355285714287,
+   "sl": 788.58,
+   "tp1": 842.81,
+   "tp2": 864.54,
+   "tp3": 883.53,
+   "note": "auto: trade opened",
+   "sl_now": 788.58,
+   "be": 0,
+   "sl_initial": 788.58
+  },
+  {
+   "id": 730,
+   "symbol": "BNLIFE-USDT",
+   "img": "setups/BNLIFE-USDT_20261226-074355_2e71d333.png",
+   "local": 0,
+   "created_at": "2026-12-26T07:43:55+07:00",
+   "source": "v2",
+   "entry": 0.542862,
+   "sl": 0.5358,
+   "tp1": 0.556,
+   "tp2": 0.56376,
+   "tp3": 0.57075,
+   "note": "auto: trade opened",
+   "sl_now": 0.5358,
+   "be": 0,
+   "sl_initial": 0.5358
+  },
   {
    "id": 729,
    "symbol": "CRV-USDT",
@@ -800,23 +834,6 @@
    "sl_now": 1.2702,
    "be": 0,
    "sl_initial": 1.2702
-  },
-  {
-   "id": 681,
-   "symbol": "BNLIFE-USDT",
-   "img": "setups/BNLIFE-USDT_20261225-082107_6ffdb010.png",
-   "local": 0,
-   "created_at": "2026-12-25T08:21:07+07:00",
-   "source": "v2",
-   "entry": 0.5439832857142858,
-   "sl": 0.54099,
-   "tp1": 0.54972,
-   "tp2": 0.55263,
-   "tp3": 0.55554,
-   "note": "auto: trade opened",
-   "sl_now": 0.54099,
-   "be": 0,
-   "sl_initial": 0.54099
   },
   {
    "id": 680,
@@ -3894,23 +3911,6 @@
    "sl_now": 0.75337,
    "be": 0,
    "sl_initial": 0.75337
-  },
-  {
-   "id": 162,
-   "symbol": "ZEC-USDT",
-   "img": "setups/ZEC-USDT_20261215-220807_188905fa.png",
-   "local": 0,
-   "created_at": "2026-12-15T22:08:07+07:00",
-   "source": "v2",
-   "entry": 649.2868285714286,
-   "sl": 649.2868285714286,
-   "tp1": 630.06,
-   "tp2": 620.29,
-   "tp3": 610.52,
-   "note": "arsip harian",
-   "sl_now": 649.2868285714286,
-   "be": 1,
-   "sl_initial": 659.37
   },
   {
    "id": 152,
