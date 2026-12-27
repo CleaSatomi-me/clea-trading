@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-26T22:07:25+07:00",
+ "newest_at": "2026-12-27T14:41:05+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 743,
+   "symbol": "RUNE-USDT",
+   "img": "setups/RUNE-USDT_20261227-144105_e44e01c5.png",
+   "local": 0,
+   "created_at": "2026-12-27T14:41:05+07:00",
+   "source": "v2",
+   "entry": 0.48247814285714286,
+   "sl": 0.48002,
+   "tp1": 0.48719,
+   "tp2": 0.48958,
+   "tp3": 0.49197,
+   "note": "auto: trade opened",
+   "sl_now": 0.48002,
+   "be": 0,
+   "sl_initial": 0.48002
+  },
   {
    "id": 742,
    "symbol": "ZEC-USDT",
@@ -1378,23 +1395,6 @@
    "sl_now": 0.93211,
    "be": 0,
    "sl_initial": 0.93211
-  },
-  {
-   "id": 653,
-   "symbol": "RUNE-USDT",
-   "img": "setups/RUNE-USDT_20261224-180702_e2a376cd.png",
-   "local": 0,
-   "created_at": "2026-12-24T18:07:02+07:00",
-   "source": "v2",
-   "entry": 0.46919714285714287,
-   "sl": 0.46606,
-   "tp1": 0.47521,
-   "tp2": 0.4781,
-   "tp3": 0.48131,
-   "note": "auto: trade opened",
-   "sl_now": 0.46606,
-   "be": 0,
-   "sl_initial": 0.46606
   },
   {
    "id": 651,
