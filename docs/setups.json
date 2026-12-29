@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-28T22:09:02+07:00",
+ "newest_at": "2026-12-29T08:22:58+07:00",
  "count": 239,
  "items": [
+  {
+   "id": 810,
+   "symbol": "DOT-USDT",
+   "img": "setups/DOT-USDT_20261229-082258_8bac51d0.png",
+   "local": 0,
+   "created_at": "2026-12-29T08:22:58+07:00",
+   "source": "v2",
+   "entry": 0.5144487142857143,
+   "sl": 0.5181,
+   "tp1": 0.5083,
+   "tp2": 0.5039,
+   "tp3": 0.50035,
+   "note": "auto: trade opened",
+   "sl_now": 0.5181,
+   "be": 0,
+   "sl_initial": 0.5181
+  },
+  {
+   "id": 809,
+   "symbol": "LIGHTER-USDT",
+   "img": "setups/LIGHTER-USDT_20261229-082256_e308f207.png",
+   "local": 0,
+   "created_at": "2026-12-29T08:22:56+07:00",
+   "source": "v2",
+   "entry": 2.5157075714285715,
+   "sl": 2.5623,
+   "tp1": 2.4328,
+   "tp2": 2.4032,
+   "tp3": 2.3323,
+   "note": "auto: trade opened",
+   "sl_now": 2.5623,
+   "be": 0,
+   "sl_initial": 2.5623
+  },
   {
    "id": 808,
    "symbol": "TIA-USDT",
@@ -2196,23 +2230,6 @@
    "sl_initial": 0.31547
   },
   {
-   "id": 637,
-   "symbol": "DOT-USDT",
-   "img": "setups/DOT-USDT_20261223-220922_64a310f2.png",
-   "local": 0,
-   "created_at": "2026-12-23T22:09:22+07:00",
-   "source": "v2",
-   "entry": 0.5413305714285714,
-   "sl": 0.55491,
-   "tp1": 0.5185,
-   "tp2": 0.51474,
-   "tp3": 0.50135,
-   "note": "arsip harian",
-   "sl_now": 0.55491,
-   "be": 0,
-   "sl_initial": 0.55491
-  },
-  {
    "id": 636,
    "symbol": "ZRO-USDT",
    "img": "setups/ZRO-USDT_20261223-220910_f80def8d.png",
@@ -2721,23 +2738,6 @@
    "sl_now": 0.31382,
    "be": 0,
    "sl_initial": 0.31382
-  },
-  {
-   "id": 581,
-   "symbol": "LIGHTER-USDT",
-   "img": "setups/LIGHTER-USDT_20261223-083309_6031a82c.png",
-   "local": 0,
-   "created_at": "2026-12-23T08:33:09+07:00",
-   "source": "v2",
-   "entry": 2.2740175714285713,
-   "sl": 2.3079,
-   "tp1": 2.2092,
-   "tp2": 2.1603,
-   "tp3": 2.1434,
-   "note": "auto: trade opened",
-   "sl_now": 2.3079,
-   "be": 0,
-   "sl_initial": 2.3079
   },
   {
    "id": 578,
