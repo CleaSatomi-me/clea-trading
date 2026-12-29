@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-29T08:22:58+07:00",
- "count": 239,
+ "newest_at": "2026-12-29T09:23:56+07:00",
+ "count": 238,
  "items": [
+  {
+   "id": 811,
+   "symbol": "VVV-USDT",
+   "img": "setups/VVV-USDT_20261229-092356_4a5ed28d.png",
+   "local": 0,
+   "created_at": "2026-12-29T09:23:56+07:00",
+   "source": "v2",
+   "entry": 36.87141999999999,
+   "sl": 36.214,
+   "tp1": 38.119,
+   "tp2": 38.754,
+   "tp3": 39.389,
+   "note": "auto: trade opened",
+   "sl_now": 36.214,
+   "be": 0,
+   "sl_initial": 36.214
+  },
   {
    "id": 810,
    "symbol": "DOT-USDT",
@@ -3879,23 +3896,6 @@
    "sl_initial": 27.945
   },
   {
-   "id": 294,
-   "symbol": "VVV-USDT",
-   "img": "setups/VVV-USDT_20261218-094250_3ada0500.png",
-   "local": 0,
-   "created_at": "2026-12-18T09:42:50+07:00",
-   "source": "v2",
-   "entry": 26.60477857142857,
-   "sl": 26.289,
-   "tp1": 27.162,
-   "tp2": 27.517,
-   "tp3": 27.824,
-   "note": "auto: trade opened",
-   "sl_now": 26.289,
-   "be": 0,
-   "sl_initial": 26.289
-  },
-  {
    "id": 280,
    "symbol": "PHAROS-USDT",
    "img": "setups/PHAROS-USDT_20261217-220701_819959a2.png",
@@ -4047,23 +4047,6 @@
    "sl_now": 2.7657,
    "be": 0,
    "sl_initial": 2.7657
-  },
-  {
-   "id": 125,
-   "symbol": "CAP-USDT",
-   "img": "setups/CAP-USDT_20261215-093240_5a14f4a1.png",
-   "local": 0,
-   "created_at": "2026-12-15T09:32:40+07:00",
-   "source": "v2",
-   "entry": 0.12965101428571427,
-   "sl": 0.12615,
-   "tp1": 0.13446,
-   "tp2": 0.1365,
-   "tp3": 0.1434,
-   "note": "auto: trade opened",
-   "sl_now": 0.12615,
-   "be": 0,
-   "sl_initial": 0.12615
   }
  ]
 }
