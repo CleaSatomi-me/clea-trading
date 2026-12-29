@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-29T17:31:57+07:00",
- "count": 237,
+ "newest_at": "2026-12-29T19:34:13+07:00",
+ "count": 238,
  "items": [
+  {
+   "id": 826,
+   "symbol": "ENS-USDT",
+   "img": "setups/ENS-USDT_20261229-193413_521d1b1e.png",
+   "local": 0,
+   "created_at": "2026-12-29T19:34:13+07:00",
+   "source": "v2",
+   "entry": 2.7674785714285712,
+   "sl": 2.7863,
+   "tp1": 2.728,
+   "tp2": 2.7131,
+   "tp3": 2.6948,
+   "note": "auto: trade opened",
+   "sl_now": 2.7863,
+   "be": 0,
+   "sl_initial": 2.7863
+  },
   {
    "id": 825,
    "symbol": "OKB-USDT",
