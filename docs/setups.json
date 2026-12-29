@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-29T15:30:06+07:00",
+ "newest_at": "2026-12-29T17:31:57+07:00",
  "count": 237,
  "items": [
+  {
+   "id": 825,
+   "symbol": "OKB-USDT",
+   "img": "setups/OKB-USDT_20261229-173157_018590cf.png",
+   "local": 0,
+   "created_at": "2026-12-29T17:31:57+07:00",
+   "source": "v2",
+   "entry": 88.66470000000001,
+   "sl": 88.028,
+   "tp1": 89.885,
+   "tp2": 90.46,
+   "tp3": 91.123,
+   "note": "auto: trade opened",
+   "sl_now": 88.028,
+   "be": 0,
+   "sl_initial": 88.028
+  },
   {
    "id": 824,
    "symbol": "XLM-USDT",
@@ -2160,23 +2177,6 @@
    "sl_now": 0.7048602857142857,
    "be": 1,
    "sl_initial": 0.7099
-  },
-  {
-   "id": 669,
-   "symbol": "OKB-USDT",
-   "img": "setups/OKB-USDT_20261224-220726_a7b0765c.png",
-   "local": 0,
-   "created_at": "2026-12-24T22:07:26+07:00",
-   "source": "v2",
-   "entry": 83.29958571428571,
-   "sl": 83.29958571428571,
-   "tp1": 84.031,
-   "tp2": 84.402,
-   "tp3": 84.773,
-   "note": "arsip harian",
-   "sl_now": 83.29958571428571,
-   "be": 1,
-   "sl_initial": 82.918
   },
   {
    "id": 668,
