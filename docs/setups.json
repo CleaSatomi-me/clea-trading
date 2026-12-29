@@ -1,7 +1,58 @@
 {
- "newest_at": "2026-12-29T12:26:56+07:00",
+ "newest_at": "2026-12-29T13:28:01+07:00",
  "count": 237,
  "items": [
+  {
+   "id": 819,
+   "symbol": "GRAMTON-USDT",
+   "img": "setups/GRAMTON-USDT_20261229-132801_add37906.png",
+   "local": 0,
+   "created_at": "2026-12-29T13:28:01+07:00",
+   "source": "v2",
+   "entry": 0.7041617142857143,
+   "sl": 0.70806,
+   "tp1": 0.69669,
+   "tp2": 0.6929,
+   "tp3": 0.6915,
+   "note": "auto: trade opened",
+   "sl_now": 0.70806,
+   "be": 0,
+   "sl_initial": 0.70806
+  },
+  {
+   "id": 818,
+   "symbol": "XRP-USDT",
+   "img": "setups/XRP-USDT_20261229-132759_5f7b4018.png",
+   "local": 0,
+   "created_at": "2026-12-29T13:27:59+07:00",
+   "source": "v2",
+   "entry": 0.7685138571428571,
+   "sl": 0.77198,
+   "tp1": 0.76187,
+   "tp2": 0.7587,
+   "tp3": 0.75513,
+   "note": "auto: trade opened",
+   "sl_now": 0.77198,
+   "be": 0,
+   "sl_initial": 0.77198
+  },
+  {
+   "id": 817,
+   "symbol": "DOT-USDT",
+   "img": "setups/DOT-USDT_20261229-132757_6f5804fb.png",
+   "local": 0,
+   "created_at": "2026-12-29T13:27:57+07:00",
+   "source": "v2",
+   "entry": 0.5194234285714286,
+   "sl": 0.52327,
+   "tp1": 0.51205,
+   "tp2": 0.5083,
+   "tp3": 0.50457,
+   "note": "auto: trade opened",
+   "sl_now": 0.52327,
+   "be": 0,
+   "sl_initial": 0.52327
+  },
   {
    "id": 816,
    "symbol": "SPX-USDT",
@@ -970,23 +1021,6 @@
    "sl_now": 0.1802,
    "be": 0,
    "sl_initial": 0.1802
-  },
-  {
-   "id": 759,
-   "symbol": "DOT-USDT",
-   "img": "setups/DOT-USDT_20261228-170700_cd8393fe.png",
-   "local": 0,
-   "created_at": "2026-12-28T17:07:00+07:00",
-   "source": "v2",
-   "entry": 0.516421,
-   "sl": 0.52071,
-   "tp1": 0.5083,
-   "tp2": 0.50403,
-   "tp3": 0.49986,
-   "note": "auto: trade opened",
-   "sl_now": 0.52071,
-   "be": 0,
-   "sl_initial": 0.52071
   },
   {
    "id": 758,
@@ -2296,23 +2330,6 @@
    "sl_now": 0.629134,
    "be": 1,
    "sl_initial": 0.63825
-  },
-  {
-   "id": 635,
-   "symbol": "GRAMTON-USDT",
-   "img": "setups/GRAMTON-USDT_20261223-220858_a0e42190.png",
-   "local": 0,
-   "created_at": "2026-12-23T22:08:58+07:00",
-   "source": "v3",
-   "entry": 0.7214894285714286,
-   "sl": 0.73474,
-   "tp1": 0.70864,
-   "tp2": 0.69559,
-   "tp3": 0.691,
-   "note": "arsip harian",
-   "sl_now": 0.73474,
-   "be": 0,
-   "sl_initial": 0.73474
   },
   {
    "id": 633,
@@ -4013,23 +4030,6 @@
    "sl_now": 44756.31,
    "be": 0,
    "sl_initial": 44756.31
-  },
-  {
-   "id": 168,
-   "symbol": "XRP-USDT",
-   "img": "setups/XRP-USDT_20261216-120311_50d55907.png",
-   "local": 0,
-   "created_at": "2026-12-16T12:03:11+07:00",
-   "source": "v2",
-   "entry": 0.7488032857142857,
-   "sl": 0.75337,
-   "tp1": 0.7393,
-   "tp2": 0.73561,
-   "tp3": 0.73117,
-   "note": "auto: trade opened",
-   "sl_now": 0.75337,
-   "be": 0,
-   "sl_initial": 0.75337
   }
  ]
 }
