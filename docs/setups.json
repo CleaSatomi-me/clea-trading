@@ -1,7 +1,24 @@
 {
- "newest_at": "2026-12-29T11:25:57+07:00",
+ "newest_at": "2026-12-29T12:26:56+07:00",
  "count": 237,
  "items": [
+  {
+   "id": 816,
+   "symbol": "SPX-USDT",
+   "img": "setups/SPX-USDT_20261229-122656_f2fe047c.png",
+   "local": 0,
+   "created_at": "2026-12-29T12:26:56+07:00",
+   "source": "v2",
+   "entry": 0.27430757142857143,
+   "sl": 0.27151,
+   "tp1": 0.27967,
+   "tp2": 0.2814,
+   "tp3": 0.28239,
+   "note": "auto: trade opened",
+   "sl_now": 0.27151,
+   "be": 0,
+   "sl_initial": 0.27151
+  },
   {
    "id": 815,
    "symbol": "OKB-USDT",
@@ -2364,23 +2381,6 @@
    "sl_now": 179.1905857142857,
    "be": 1,
    "sl_initial": 175.84
-  },
-  {
-   "id": 629,
-   "symbol": "SPX-USDT",
-   "img": "setups/SPX-USDT_20261223-220745_c735b493.png",
-   "local": 0,
-   "created_at": "2026-12-23T22:07:45+07:00",
-   "source": "v2",
-   "entry": 0.2463995714285714,
-   "sl": 0.23718,
-   "tp1": 0.2602,
-   "tp2": 0.26454,
-   "tp3": 0.2688,
-   "note": "arsip harian",
-   "sl_now": 0.23718,
-   "be": 0,
-   "sl_initial": 0.23718
   },
   {
    "id": 626,
