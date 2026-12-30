@@ -1,7 +1,58 @@
 {
- "newest_at": "2026-12-29T22:37:16+07:00",
- "count": 241,
+ "newest_at": "2026-12-30T22:05:41+07:00",
+ "count": 239,
  "items": [
+  {
+   "id": 882,
+   "symbol": "BNB-USDT",
+   "img": "setups/BNB-USDT_20261230-220541_437a21ea.png",
+   "local": 0,
+   "created_at": "2026-12-30T22:05:41+07:00",
+   "source": "v2",
+   "entry": 460.0234571428571,
+   "sl": 464.24,
+   "tp1": 451.73,
+   "tp2": 447.87,
+   "tp3": 443.39,
+   "note": "arsip harian",
+   "sl_now": 464.24,
+   "be": 0,
+   "sl_initial": 464.24
+  },
+  {
+   "id": 881,
+   "symbol": "MNT-USDT",
+   "img": "setups/MNT-USDT_20261230-220535_15989fd6.png",
+   "local": 0,
+   "created_at": "2026-12-30T22:05:35+07:00",
+   "source": "v2",
+   "entry": 0.19900014285714285,
+   "sl": 0.19900014285714285,
+   "tp1": 0.1825,
+   "tp2": 0.17468,
+   "tp3": 0.1636,
+   "note": "arsip harian",
+   "sl_now": 0.19900014285714285,
+   "be": 1,
+   "sl_initial": 0.21143
+  },
+  {
+   "id": 880,
+   "symbol": "ADA-USDT",
+   "img": "setups/ADA-USDT_20261230-220529_2ce6e408.png",
+   "local": 0,
+   "created_at": "2026-12-30T22:05:29+07:00",
+   "source": "manual",
+   "entry": 0.1402,
+   "sl": 0.1402,
+   "tp1": 0.1296,
+   "tp2": 0.119,
+   "tp3": 0.1084,
+   "note": "arsip harian",
+   "sl_now": 0.1402,
+   "be": 1,
+   "sl_initial": 0.1508
+  },
   {
    "id": 879,
    "symbol": "LIGHTER-USDT",
@@ -836,23 +887,6 @@
    "sl_initial": 0.533
   },
   {
-   "id": 830,
-   "symbol": "BNB-USDT",
-   "img": "setups/BNB-USDT_20261229-193451_11beee98.png",
-   "local": 0,
-   "created_at": "2026-12-29T19:34:51+07:00",
-   "source": "v2",
-   "entry": 460.0234571428571,
-   "sl": 464.24,
-   "tp1": 451.73,
-   "tp2": 447.87,
-   "tp3": 443.39,
-   "note": "auto: trade opened",
-   "sl_now": 464.24,
-   "be": 0,
-   "sl_initial": 464.24
-  },
-  {
    "id": 829,
    "symbol": "TRX-USDT",
    "img": "setups/TRX-USDT_20261229-193442_9869bb5e.png",
@@ -1533,23 +1567,6 @@
    "sl_initial": 64.776
   },
   {
-   "id": 783,
-   "symbol": "MNT-USDT",
-   "img": "setups/MNT-USDT_20261228-220614_17698d2d.png",
-   "local": 0,
-   "created_at": "2026-12-28T22:06:14+07:00",
-   "source": "v2",
-   "entry": 0.19900014285714285,
-   "sl": 0.19900014285714285,
-   "tp1": 0.1825,
-   "tp2": 0.17468,
-   "tp3": 0.1636,
-   "note": "arsip harian",
-   "sl_now": 0.19900014285714285,
-   "be": 1,
-   "sl_initial": 0.21143
-  },
-  {
    "id": 782,
    "symbol": "ADA-USDT",
    "img": "setups/ADA-USDT_20261228-220607_ac809515.png",
@@ -1939,23 +1956,6 @@
    "sl_now": 66.69318571428572,
    "be": 1,
    "sl_initial": 64.776
-  },
-  {
-   "id": 751,
-   "symbol": "ADA-USDT",
-   "img": "setups/ADA-USDT_20261227-220618_f821b046.png",
-   "local": 0,
-   "created_at": "2026-12-27T22:06:18+07:00",
-   "source": "manual",
-   "entry": 0.1402,
-   "sl": 0.1402,
-   "tp1": 0.1296,
-   "tp2": 0.119,
-   "tp3": 0.1084,
-   "note": "arsip harian",
-   "sl_now": 0.1402,
-   "be": 1,
-   "sl_initial": 0.1508
   },
   {
    "id": 750,
@@ -4064,40 +4064,6 @@
    "sl_now": 0.68914,
    "be": 0,
    "sl_initial": 0.68914
-  },
-  {
-   "id": 257,
-   "symbol": "BTC-USDT",
-   "img": "setups/BTC-USDT_20261216-221516_b9d18fb1.png",
-   "local": 0,
-   "created_at": "2026-12-16T22:15:16+07:00",
-   "source": "v2",
-   "entry": 43637.588,
-   "sl": 43985.78,
-   "tp1": 42970.22,
-   "tp2": 42631.7,
-   "tp3": 42293.18,
-   "note": "auto: trade opened",
-   "sl_now": 43985.78,
-   "be": 0,
-   "sl_initial": 43985.78
-  },
-  {
-   "id": 235,
-   "symbol": "GRASS-USDT",
-   "img": "setups/GRASS-USDT_20261216-220853_e188e39b.png",
-   "local": 0,
-   "created_at": "2026-12-16T22:08:53+07:00",
-   "source": "v2",
-   "entry": 0.28996500000000003,
-   "sl": 0.28996500000000003,
-   "tp1": 0.2849,
-   "tp2": 0.28215,
-   "tp3": 0.27952,
-   "note": "arsip harian",
-   "sl_now": 0.28996500000000003,
-   "be": 1,
-   "sl_initial": 0.29267
   }
  ]
 }
