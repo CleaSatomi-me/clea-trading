@@ -60,7 +60,8 @@ def parse_log():
             symbol=d["symbol"], side=d["side"], entry=d["entry_fill"], sl=0.11962,
             tp=d["exit_trigger"], qty=d["qty"], risk=d["planned_risk_usd"],
             fill_ts=ts_of("21-12-2026 00:02:47"), close_ts=ts_of("21-12-2026 08:03:55"),
-            mode="uji manual", exit="Target TP", log_net=d["net_pnl_usd"], log_r=d["net_r"]))
+            mode="uji manual", exit="Target TP", log_net=d["net_pnl_usd"], log_r=d["net_r"],
+            log_fee=d["fee_entry_usd"] + d["fee_exit_usd"], log_fund=d["funding_usd"]))
     for line in LOG.read_text().splitlines():
         m = re.match(r"^(\d\d-\d\d-\d{4} \d\d:\d\d:\d\d) (.*)$", line)
         if not m:
@@ -105,12 +106,38 @@ def parse_log():
 def build():
     import bingx_auto_exec as bx
     trades = parse_log()
-    rows = []
-    for kind in ("REALIZED_PNL", "TRADING_FEE", "FUNDING_FEE"):
-        r = bx.signed("/openApi/swap/v2/user/income",
-                      {"incomeType": kind, "startTime": "0", "limit": "1000"})
-        rows += r.get("data") or []
-    rows.sort(key=lambda x: x["time"])
+    # The income endpoint only serves a rolling window (about a week) and is rate
+    # limited (code 100410), so keep a local copy on disk: rows merge by tranId,
+    # and the cache is only rewritten after a successful, non-empty response.
+    cache_path = BASE / "income_cache.json"
+    cache, stamp = [], 0.0
+    try:
+        blob = json.loads(cache_path.read_text())
+        cache, stamp = blob.get("rows", []), float(blob.get("ts") or 0)
+    except Exception:
+        cache, stamp = [], 0.0
+    if cache and time.time() - stamp < 600:
+        rows = sorted(cache, key=lambda x: x["time"])
+    else:
+        fresh, ok = [], True
+        for kind in ("REALIZED_PNL", "TRADING_FEE", "FUNDING_FEE"):
+            r = bx.signed("/openApi/swap/v2/user/income",
+                          {"incomeType": kind, "startTime": "0", "limit": "1000"})
+            if r.get("code") != 0:
+                ok = False
+                break
+            fresh += r.get("data") or []
+        if ok and fresh:
+            merged = {x.get("tranId") or (x["symbol"] + str(x["time"])): x for x in cache}
+            for x in fresh:
+                merged[x.get("tranId") or (x["symbol"] + str(x["time"]))] = x
+            rows = sorted(merged.values(), key=lambda x: x["time"])
+            try:
+                cache_path.write_text(json.dumps({"ts": time.time(), "rows": rows}))
+            except Exception:
+                pass
+        else:
+            rows = sorted(cache, key=lambda x: x["time"])
     # Income rows are keyed by symbol. Every live trade so far used a fresh
     # symbol (the loop skips the last 8 symbols), so summing a symbol's rows is
     # exact and does not depend on tick timestamps (the 11:46 opening fee was
@@ -122,6 +149,17 @@ def build():
     for tr in trades:
         take = bysym.get(tr["symbol"], [])
         seen.add(tr["symbol"])
+        if not take and tr.get("log_net") is not None:
+            # The income endpoint keeps only a rolling window (XLM from 21-12 is
+            # already gone), so fall back to the value captured on the test day.
+            tr["net"] = tr["log_net"]
+            tr["gross"] = tr.get("log_net", 0.0) - tr.get("log_fee", 0.0)
+            tr["fees"] = tr.get("log_fee", 0.0)
+            tr["fund"] = tr.get("log_fund", 0.0)
+            tr["risk"] = tr["qty"] * abs(tr["entry"] - tr["sl"])
+            tr["r"] = tr["net"] / tr["risk"] if tr["risk"] else 0.0
+            tr["src"] = "log"
+            continue
         tr["net"] = sum(float(x["income"]) for x in take)
         tr["risk"] = tr["qty"] * abs(tr["entry"] - tr["sl"])
         tr["r"] = tr["net"] / tr["risk"] if tr["risk"] else 0.0
@@ -465,9 +503,10 @@ def main():
     wins = sum(1 for t in closed if t["r"] > 0.10)
     losses = sum(1 for t in closed if t["r"] < -0.10)
     flats = len(closed) - wins - losses
-    gross = sum(float(x["income"]) for x in rows if x["incomeType"] == "REALIZED_PNL")
-    fees = sum(float(x["income"]) for x in rows if x["incomeType"] == "TRADING_FEE")
-    fund = sum(float(x["income"]) for x in rows if x["incomeType"] == "FUNDING_FEE")
+    fallback = [t for t in trades if t.get("src") == "log"]
+    gross = sum(float(x["income"]) for x in rows if x["incomeType"] == "REALIZED_PNL") + sum(t["gross"] for t in fallback)
+    fees = sum(float(x["income"]) for x in rows if x["incomeType"] == "TRADING_FEE") + sum(t["fees"] for t in fallback)
+    fund = sum(float(x["income"]) for x in rows if x["incomeType"] == "FUNDING_FEE") + sum(t["fund"] for t in fallback)
     retard = (equity / START_EQUITY - 1) * 100
     retcls = "var(--pos)" if retard >= 0 else "var(--neg)"
     rettxt = ("%+.2f" % retard).replace(".", ",") + "%"
