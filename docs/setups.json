@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-31T16:17:23+07:00",
+ "newest_at": "2026-12-31T17:18:21+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 914,
+   "symbol": "XTZ-USDT",
+   "img": "setups/XTZ-USDT_20261231-171821_764cf1f7.png",
+   "local": 0,
+   "created_at": "2026-12-31T17:18:21+07:00",
+   "source": "v2",
+   "entry": 0.19799642857142857,
+   "sl": 0.19596,
+   "tp1": 0.2019,
+   "tp2": 0.20388,
+   "tp3": 0.20586,
+   "note": "auto: trade opened",
+   "sl_now": 0.19596,
+   "be": 0,
+   "sl_initial": 0.19596
+  },
+  {
+   "id": 913,
+   "symbol": "BTW-USDT",
+   "img": "setups/BTW-USDT_20261231-171819_81666c42.png",
+   "local": 0,
+   "created_at": "2026-12-31T17:18:19+07:00",
+   "source": "v2",
+   "entry": 0.31420842857142856,
+   "sl": 0.32127,
+   "tp1": 0.3009,
+   "tp2": 0.29411,
+   "tp3": 0.28732,
+   "note": "auto: trade opened",
+   "sl_now": 0.32127,
+   "be": 0,
+   "sl_initial": 0.32127
+  },
   {
    "id": 912,
    "symbol": "PIEVERSE-USDT",
@@ -154,23 +188,6 @@
    "sl_now": 0.95217,
    "be": 0,
    "sl_initial": 0.95217
-  },
-  {
-   "id": 903,
-   "symbol": "BTW-USDT",
-   "img": "setups/BTW-USDT_20261231-141526_c9b2a864.png",
-   "local": 0,
-   "created_at": "2026-12-31T14:15:26+07:00",
-   "source": "v2",
-   "entry": 0.35201885714285713,
-   "sl": 0.35843,
-   "tp1": 0.33989,
-   "tp2": 0.33371,
-   "tp3": 0.32753,
-   "note": "auto: trade opened",
-   "sl_now": 0.35843,
-   "be": 0,
-   "sl_initial": 0.35843
   },
   {
    "id": 902,
@@ -2636,23 +2653,6 @@
    "sl_now": 1.0514,
    "be": 0,
    "sl_initial": 1.0514
-  },
-  {
-   "id": 726,
-   "symbol": "XTZ-USDT",
-   "img": "setups/XTZ-USDT_20261225-203341_995c6eb5.png",
-   "local": 0,
-   "created_at": "2026-12-25T22:08:05+07:00",
-   "source": "v2",
-   "entry": 0.19650828571428572,
-   "sl": 0.19513,
-   "tp1": 0.19915,
-   "tp2": 0.20049,
-   "tp3": 0.2017,
-   "note": "arsip harian",
-   "sl_now": 0.19513,
-   "be": 0,
-   "sl_initial": 0.19513
   },
   {
    "id": 722,
