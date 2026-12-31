@@ -1,7 +1,41 @@
 {
- "newest_at": "2026-12-31T12:13:22+07:00",
+ "newest_at": "2026-12-31T13:14:21+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 899,
+   "symbol": "AERO-USDT",
+   "img": "setups/AERO-USDT_20261231-131421_b6b4bec3.png",
+   "local": 0,
+   "created_at": "2026-12-31T13:14:21+07:00",
+   "source": "v2",
+   "entry": 0.4266357142857143,
+   "sl": 0.41162,
+   "tp1": 0.4562,
+   "tp2": 0.47106,
+   "tp3": 0.48592,
+   "note": "auto: trade opened",
+   "sl_now": 0.41162,
+   "be": 0,
+   "sl_initial": 0.41162
+  },
+  {
+   "id": 898,
+   "symbol": "CC-USDT",
+   "img": "setups/CC-USDT_20261231-131419_586b4f8b.png",
+   "local": 0,
+   "created_at": "2026-12-31T13:14:19+07:00",
+   "source": "v2",
+   "entry": 0.10328798571428571,
+   "sl": 0.10169,
+   "tp1": 0.10634,
+   "tp2": 0.10687,
+   "tp3": 0.10789,
+   "note": "auto: trade opened",
+   "sl_now": 0.10169,
+   "be": 0,
+   "sl_initial": 0.10169
+  },
   {
    "id": 897,
    "symbol": "CRV-USDT",
@@ -3930,23 +3964,6 @@
    "sl_initial": 0.15292
   },
   {
-   "id": 366,
-   "symbol": "AERO-USDT",
-   "img": "setups/AERO-USDT_20261220-082859_a3fce655.png",
-   "local": 0,
-   "created_at": "2026-12-20T08:28:59+07:00",
-   "source": "v2",
-   "entry": 0.4133597142857143,
-   "sl": 0.40941,
-   "tp1": 0.42093,
-   "tp2": 0.42477,
-   "tp3": 0.42861,
-   "note": "auto: trade opened",
-   "sl_now": 0.40941,
-   "be": 0,
-   "sl_initial": 0.40941
-  },
-  {
    "id": 358,
    "symbol": "PIEVERSE-USDT",
    "img": "setups/PIEVERSE-USDT_20261220-072745_163dbb04.png",
@@ -4064,23 +4081,6 @@
    "sl_now": 0.18163842857142856,
    "be": 1,
    "sl_initial": 0.18676
-  },
-  {
-   "id": 264,
-   "symbol": "PHAROS-USDT",
-   "img": "setups/PHAROS-USDT_20261217-132150_3dd18c6e.png",
-   "local": 0,
-   "created_at": "2026-12-17T13:21:50+07:00",
-   "source": "v2",
-   "entry": 0.6988702857142857,
-   "sl": 0.68914,
-   "tp1": 0.7184,
-   "tp2": 0.72698,
-   "tp3": 0.73644,
-   "note": "auto: trade opened",
-   "sl_now": 0.68914,
-   "be": 0,
-   "sl_initial": 0.68914
   }
  ]
 }
