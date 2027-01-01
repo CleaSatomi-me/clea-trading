@@ -1,7 +1,24 @@
 {
- "newest_at": "2027-01-01T16:41:20+07:00",
+ "newest_at": "2027-01-01T17:42:17+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 963,
+   "symbol": "PIEVERSE-USDT",
+   "img": "setups/PIEVERSE-USDT_20270101-174217_27cd369b.png",
+   "local": 0,
+   "created_at": "2027-01-01T17:42:17+07:00",
+   "source": "v2",
+   "entry": 4.0991797142857145,
+   "sl": 4.1395,
+   "tp1": 4.0127,
+   "tp2": 3.9628,
+   "tp3": 3.9435,
+   "note": "auto: trade opened",
+   "sl_now": 4.1395,
+   "be": 0,
+   "sl_initial": 4.1395
+  },
   {
    "id": 962,
    "symbol": "TIA-USDT",
@@ -4030,23 +4047,6 @@
    "sl_now": 0.15292,
    "be": 0,
    "sl_initial": 0.15292
-  },
-  {
-   "id": 358,
-   "symbol": "PIEVERSE-USDT",
-   "img": "setups/PIEVERSE-USDT_20261220-072745_163dbb04.png",
-   "local": 0,
-   "created_at": "2026-12-20T07:27:45+07:00",
-   "source": "v2",
-   "entry": 3.6069364285714287,
-   "sl": 3.6525,
-   "tp1": 3.5196,
-   "tp2": 3.4753,
-   "tp3": 3.431,
-   "note": "auto: trade opened",
-   "sl_now": 3.6525,
-   "be": 0,
-   "sl_initial": 3.6525
   },
   {
    "id": 355,
