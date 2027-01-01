@@ -1,7 +1,41 @@
 {
- "newest_at": "2027-01-01T14:39:18+07:00",
+ "newest_at": "2027-01-01T16:41:20+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 962,
+   "symbol": "TIA-USDT",
+   "img": "setups/TIA-USDT_20270101-164120_89cbb572.png",
+   "local": 0,
+   "created_at": "2027-01-01T16:41:20+07:00",
+   "source": "v2",
+   "entry": 0.2521192857142857,
+   "sl": 0.24999,
+   "tp1": 0.2562,
+   "tp2": 0.2587,
+   "tp3": 0.26034,
+   "note": "auto: trade opened",
+   "sl_now": 0.24999,
+   "be": 0,
+   "sl_initial": 0.24999
+  },
+  {
+   "id": 961,
+   "symbol": "ZEC-USDT",
+   "img": "setups/ZEC-USDT_20270101-164117_9a1fdc82.png",
+   "local": 0,
+   "created_at": "2027-01-01T16:41:17+07:00",
+   "source": "v2",
+   "entry": 1020.7839,
+   "sl": 1009.48,
+   "tp1": 1042.45,
+   "tp2": 1053.44,
+   "tp3": 1064.43,
+   "note": "auto: trade opened",
+   "sl_now": 1009.48,
+   "be": 0,
+   "sl_initial": 1009.48
+  },
   {
    "id": 960,
    "symbol": "ASTER-USDT",
@@ -2230,23 +2264,6 @@
    "sl_initial": 36.214
   },
   {
-   "id": 808,
-   "symbol": "TIA-USDT",
-   "img": "setups/TIA-USDT_20261228-220902_b2de78d3.png",
-   "local": 0,
-   "created_at": "2026-12-28T22:09:02+07:00",
-   "source": "v2",
-   "entry": 0.23143885714285714,
-   "sl": 0.23614,
-   "tp1": 0.224,
-   "tp2": 0.22219,
-   "tp3": 0.21754,
-   "note": "arsip harian",
-   "sl_now": 0.23614,
-   "be": 0,
-   "sl_initial": 0.23614
-  },
-  {
    "id": 803,
    "symbol": "RUNE-USDT",
    "img": "setups/RUNE-USDT_20261228-220828_21b3014c.png",
@@ -2857,23 +2874,6 @@
    "sl_now": 0.17166,
    "be": 0,
    "sl_initial": 0.17166
-  },
-  {
-   "id": 731,
-   "symbol": "ZEC-USDT",
-   "img": "setups/ZEC-USDT_20261226-074357_1b3199b3.png",
-   "local": 0,
-   "created_at": "2026-12-26T07:43:57+07:00",
-   "source": "v2",
-   "entry": 807.8355285714287,
-   "sl": 788.58,
-   "tp1": 842.81,
-   "tp2": 864.54,
-   "tp3": 883.53,
-   "note": "auto: trade opened",
-   "sl_now": 788.58,
-   "be": 0,
-   "sl_initial": 788.58
   },
   {
    "id": 730,
