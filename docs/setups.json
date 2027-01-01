@@ -1,7 +1,24 @@
 {
- "newest_at": "2027-01-01T17:42:17+07:00",
+ "newest_at": "2027-01-01T18:43:16+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 964,
+   "symbol": "ADA-USDT",
+   "img": "setups/ADA-USDT_20270101-184316_a3289f4e.png",
+   "local": 0,
+   "created_at": "2027-01-01T18:43:16+07:00",
+   "source": "v2",
+   "entry": 0.12853142857142857,
+   "sl": 0.12776,
+   "tp1": 0.13001,
+   "tp2": 0.1313,
+   "tp3": 0.13151,
+   "note": "auto: trade opened",
+   "sl_now": 0.12776,
+   "be": 0,
+   "sl_initial": 0.12776
+  },
   {
    "id": 963,
    "symbol": "PIEVERSE-USDT",
@@ -2500,23 +2517,6 @@
    "sl_now": 66.69318571428572,
    "be": 1,
    "sl_initial": 64.776
-  },
-  {
-   "id": 782,
-   "symbol": "ADA-USDT",
-   "img": "setups/ADA-USDT_20261228-220607_ac809515.png",
-   "local": 0,
-   "created_at": "2026-12-28T22:06:07+07:00",
-   "source": "manual",
-   "entry": 0.1402,
-   "sl": 0.1402,
-   "tp1": 0.1296,
-   "tp2": 0.119,
-   "tp3": 0.1084,
-   "note": "arsip harian",
-   "sl_now": 0.1402,
-   "be": 1,
-   "sl_initial": 0.1508
   },
   {
    "id": 774,
