@@ -1,7 +1,24 @@
 {
- "newest_at": "2027-01-01T13:38:17+07:00",
+ "newest_at": "2027-01-01T14:39:18+07:00",
  "count": 240,
  "items": [
+  {
+   "id": 960,
+   "symbol": "ASTER-USDT",
+   "img": "setups/ASTER-USDT_20270101-143918_a0967d7f.png",
+   "local": 0,
+   "created_at": "2027-01-01T14:39:18+07:00",
+   "source": "v2",
+   "entry": 0.3949522857142857,
+   "sl": 0.3928,
+   "tp1": 0.39913,
+   "tp2": 0.4005,
+   "tp3": 0.40335,
+   "note": "auto: trade opened",
+   "sl_now": 0.3928,
+   "be": 0,
+   "sl_initial": 0.3928
+  },
   {
    "id": 959,
    "symbol": "OKB-USDT",
@@ -4064,23 +4081,6 @@
    "sl_now": 1.1874,
    "be": 0,
    "sl_initial": 1.1874
-  },
-  {
-   "id": 309,
-   "symbol": "ASTER-USDT",
-   "img": "setups/ASTER-USDT_20261219-090541_58264d65.png",
-   "local": 0,
-   "created_at": "2026-12-19T09:05:41+07:00",
-   "source": "v2",
-   "entry": 0.40803,
-   "sl": 0.40515,
-   "tp1": 0.41355,
-   "tp2": 0.41635,
-   "tp3": 0.41915,
-   "note": "auto: trade opened",
-   "sl_now": 0.40515,
-   "be": 0,
-   "sl_initial": 0.40515
   }
  ]
 }
