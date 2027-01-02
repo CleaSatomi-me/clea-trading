@@ -1,7 +1,24 @@
 {
- "newest_at": "2027-01-02T19:09:11+07:00",
- "count": 241,
+ "newest_at": "2027-01-02T20:10:05+07:00",
+ "count": 240,
  "items": [
+  {
+   "id": 985,
+   "symbol": "ETHFI-USDT",
+   "img": "setups/ETHFI-USDT_20270102-201005_2307ed9e.png",
+   "local": 0,
+   "created_at": "2027-01-02T20:10:05+07:00",
+   "source": "v2",
+   "entry": 0.2946141428571429,
+   "sl": 0.29734,
+   "tp1": 0.28939,
+   "tp2": 0.28674,
+   "tp3": 0.28409,
+   "note": "auto: trade opened",
+   "sl_now": 0.29734,
+   "be": 0,
+   "sl_initial": 0.29734
+  },
   {
    "id": 984,
    "symbol": "PIEVERSE-USDT",
@@ -2213,23 +2230,6 @@
    "sl_initial": 0.23851
   },
   {
-   "id": 832,
-   "symbol": "ETHFI-USDT",
-   "img": "setups/ETHFI-USDT_20261229-193508_12729c26.png",
-   "local": 0,
-   "created_at": "2026-12-29T19:35:08+07:00",
-   "source": "v3",
-   "entry": 0.32986314285714285,
-   "sl": 0.3356,
-   "tp1": 0.3243,
-   "tp2": 0.31865,
-   "tp3": 0.313,
-   "note": "auto: trade opened",
-   "sl_now": 0.3356,
-   "be": 0,
-   "sl_initial": 0.3356
-  },
-  {
    "id": 831,
    "symbol": "ZRO-USDT",
    "img": "setups/ZRO-USDT_20261229-193459_08e2805c.png",
@@ -4081,23 +4081,6 @@
    "sl_now": 0.09891,
    "be": 0,
    "sl_initial": 0.09891
-  },
-  {
-   "id": 332,
-   "symbol": "FLUID-USDT",
-   "img": "setups/FLUID-USDT_20261219-191612_ca9d36ba.png",
-   "local": 0,
-   "created_at": "2026-12-19T19:16:12+07:00",
-   "source": "v2",
-   "entry": 1.2054200000000002,
-   "sl": 1.1874,
-   "tp1": 1.2399,
-   "tp2": 1.2574,
-   "tp3": 1.273,
-   "note": "auto: trade opened",
-   "sl_now": 1.1874,
-   "be": 0,
-   "sl_initial": 1.1874
   }
  ]
 }
